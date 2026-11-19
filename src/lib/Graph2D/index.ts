@@ -1,0 +1,89 @@
+import Renderer from './Renderer.svelte';
+import { Graph2D, type Graph2DConstructorProps } from './Graph.svelte';
+import { Point } from './Point.svelte';
+import { type LineSegment, LineSegmentPoints, LineSegmentValues } from './LineSegment.svelte';
+import { HorizontalLine } from './HorizontalLine';
+import { VerticalLine } from './VerticalLine';
+import { type Rectangle, Rectangle_Dimensions, Rectangle_Bounds, Circle } from '$lib/regions';
+import {
+	PointLikeGraphic,
+	type PointStyle,
+	type PointLikeGraphicObj,
+	type PointLikeGraphicProps
+} from './PointLikeGraphic.svelte';
+import {
+	LineLikeGraphic,
+	type LineStyle,
+	type LineLikeGraphicObj,
+	type LineLikeGraphicProps
+} from './LineLikeGraphic.svelte';
+import {
+	AreaLikeGraphic,
+	type FillStyle,
+	type AreaLikeGraphicObj,
+	type AreaLikeGraphicProps
+} from './AreaLikeGraphic.svelte';
+import { EquationColorMap } from './EquationColorMapGraphic.svelte';
+import { VectorFieldVisualizer } from './VectorFieldVisualizer.svelte';
+import { CompoundObject } from './CompoundObject.svelte';
+import { DraggablePoint } from './interactables/DraggablePoint';
+import { ValueDisplay2_1 } from './interactables/ValueDisplay2_1';
+import { MoveableRectangle } from './interactables/MoveableRectangle';
+import { MoveableCircle } from './interactables/MoveableCircle';
+
+type VisualObject =
+	| PointLikeGraphic
+	| LineLikeGraphic
+	| AreaLikeGraphic
+	| EquationColorMap
+	| CompoundObject
+	| VectorFieldVisualizer;
+type Interactable = DraggablePoint | ValueDisplay2_1 | MoveableRectangle | MoveableCircle;
+
+export {
+	Renderer,
+	Graph2D as Graph,
+	type Graph2DConstructorProps as GraphConstructorProps,
+	//
+	Point,
+	type LineSegment,
+	LineSegmentPoints,
+	LineSegmentValues,
+	HorizontalLine,
+	VerticalLine,
+	//
+	type Rectangle,
+	Rectangle_Dimensions,
+	Rectangle_Bounds,
+	//
+	Circle,
+	//
+	PointLikeGraphic,
+	type PointStyle,
+	type PointLikeGraphicObj,
+	type PointLikeGraphicProps,
+	//
+	LineLikeGraphic,
+	type LineStyle,
+	type LineLikeGraphicObj,
+	type LineLikeGraphicProps,
+	//
+	AreaLikeGraphic,
+	type FillStyle,
+	type AreaLikeGraphicObj,
+	type AreaLikeGraphicProps,
+	//
+	EquationColorMap,
+	//
+	VectorFieldVisualizer,
+	//
+	CompoundObject,
+	//
+	type VisualObject,
+	//
+	DraggablePoint,
+	ValueDisplay2_1,
+	MoveableRectangle,
+	MoveableCircle,
+	type Interactable
+};
