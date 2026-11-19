@@ -4,9 +4,26 @@ export { Operations };
 
 export type Argument = Operation | Variable;
 
+export type Point = Record<string, number>;
+// This definition is flexible for any combination of variables
+// (2, 4) => { x: 2, y: 4 }
+// (1, 2, 3) => { x: 1, y: 2, z: 3 }
+
 export interface Operation {
 	arguments: Argument[];
-	evaluate: (...args: number[]) => number;
+	fn: (...args: number[]) => number;
+	evaluate: (point: Point) => number;
 }
 
-export class Variable {}
+export class Variable {
+	name: string;
+	constructor(name: string) {
+		this.name = name;
+	}
+	evaluate(point: Point): number {
+		for (const key in point) {
+			if (key === this.name) return point[key];
+		}
+		return NaN;
+	}
+}
