@@ -3,6 +3,7 @@ import type { Operation, Argument, Point } from '.';
 // Arithmetic
 export class Add implements Operation {
 	arguments: [Argument, Argument];
+	static numArguments = 2;
 
 	fn(a: number, b: number) {
 		return a + b;
@@ -17,6 +18,7 @@ export class Add implements Operation {
 }
 export class Sub implements Operation {
 	arguments: [Argument, Argument];
+	static numArguments = 2;
 
 	fn(a: number, b: number) {
 		return a - b;
@@ -31,6 +33,7 @@ export class Sub implements Operation {
 }
 export class Mul implements Operation {
 	arguments: [Argument, Argument];
+	static numArguments = 2;
 
 	fn(a: number, b: number) {
 		return a * b;
@@ -45,6 +48,7 @@ export class Mul implements Operation {
 }
 export class Div implements Operation {
 	arguments: [Argument, Argument];
+	static numArguments = 2;
 
 	fn(a: number, b: number) {
 		if (b === 0) return NaN;
@@ -60,6 +64,7 @@ export class Div implements Operation {
 }
 export class Square implements Operation {
 	arguments: [Argument];
+	static numArguments = 2;
 
 	fn(a: number) {
 		return a * a;
@@ -74,6 +79,7 @@ export class Square implements Operation {
 }
 export class Cube implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return a * a * a;
@@ -88,6 +94,7 @@ export class Cube implements Operation {
 }
 export class Sqrt implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.sqrt(a);
@@ -104,6 +111,7 @@ export class Sqrt implements Operation {
 // Exponentiation
 export class LogE implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.log(a);
@@ -118,6 +126,7 @@ export class LogE implements Operation {
 }
 export class Log2 implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.log2(a);
@@ -132,6 +141,7 @@ export class Log2 implements Operation {
 }
 export class Log10 implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.log10(a);
@@ -146,6 +156,7 @@ export class Log10 implements Operation {
 }
 export class LogN implements Operation {
 	arguments: [Argument, Argument];
+	static numArguments = 2;
 
 	fn(arg: number, base: number) {
 		return Math.log(arg) / Math.log(base);
@@ -160,6 +171,7 @@ export class LogN implements Operation {
 }
 export class Exp implements Operation {
 	arguments: [Argument, Argument];
+	static numArguments = 2;
 
 	fn(base: number, exponent: number) {
 		return Math.pow(base, exponent);
@@ -174,6 +186,7 @@ export class Exp implements Operation {
 }
 export class NthRoot implements Operation {
 	arguments: [Argument, Argument];
+	static numArguments = 2;
 
 	fn(degree: number, radicand: number) {
 		return Math.pow(radicand, 1 / degree);
@@ -190,6 +203,7 @@ export class NthRoot implements Operation {
 // Numbers
 export class Abs implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.abs(a);
@@ -204,6 +218,7 @@ export class Abs implements Operation {
 }
 export class Floor implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.floor(a);
@@ -216,22 +231,9 @@ export class Floor implements Operation {
 		this.arguments = [a];
 	}
 }
-export class Round implements Operation {
-	arguments: [Argument];
-
-	fn(a: number) {
-		return Math.round(a);
-	}
-	evaluate(point: Point) {
-		return this.fn(this.arguments[0].evaluate(point));
-	}
-
-	constructor(a: Argument) {
-		this.arguments = [a];
-	}
-}
 export class Ceil implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.ceil(a);
@@ -244,8 +246,24 @@ export class Ceil implements Operation {
 		this.arguments = [a];
 	}
 }
+export class Round implements Operation {
+	arguments: [Argument];
+	static numArguments = 1;
+
+	fn(a: number) {
+		return Math.round(a);
+	}
+	evaluate(point: Point) {
+		return this.fn(this.arguments[0].evaluate(point));
+	}
+
+	constructor(a: Argument) {
+		this.arguments = [a];
+	}
+}
 export class Factorial implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		// TODO: implement fractional factorials with the gamma function
@@ -265,6 +283,7 @@ export class Factorial implements Operation {
 }
 export class Sign implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.sign(a);
@@ -279,6 +298,7 @@ export class Sign implements Operation {
 }
 export class Min implements Operation {
 	arguments: Argument[];
+	static numArguments = undefined;
 
 	fn(...args: number[]) {
 		return Math.min(...args);
@@ -293,6 +313,7 @@ export class Min implements Operation {
 }
 export class Max implements Operation {
 	arguments: Argument[];
+	static numArguments = undefined;
 
 	fn(...args: number[]) {
 		return Math.max(...args);
@@ -307,6 +328,7 @@ export class Max implements Operation {
 }
 export class Mod implements Operation {
 	arguments: [Argument, Argument];
+	static numArguments = 2;
 
 	fn(arg: number, modulus: number) {
 		return arg % modulus;
@@ -323,6 +345,7 @@ export class Mod implements Operation {
 // Trig
 export class Sin implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.sin(a);
@@ -337,6 +360,7 @@ export class Sin implements Operation {
 }
 export class Cos implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.cos(a);
@@ -351,6 +375,7 @@ export class Cos implements Operation {
 }
 export class Tan implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.tan(a);
@@ -365,6 +390,7 @@ export class Tan implements Operation {
 }
 export class Csc implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return 1 / Math.sin(a);
@@ -379,6 +405,7 @@ export class Csc implements Operation {
 }
 export class Sec implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return 1 / Math.cos(a);
@@ -393,6 +420,7 @@ export class Sec implements Operation {
 }
 export class Cot implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return 1 / Math.tan(a);
@@ -409,6 +437,7 @@ export class Cot implements Operation {
 // Inverse trig
 export class Asin implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.asin(a);
@@ -423,6 +452,7 @@ export class Asin implements Operation {
 }
 export class Acos implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.acos(a);
@@ -437,6 +467,7 @@ export class Acos implements Operation {
 }
 export class Atan implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.atan(a);
@@ -451,6 +482,7 @@ export class Atan implements Operation {
 }
 export class Atan2 implements Operation {
 	arguments: [Argument, Argument];
+	static numArguments = 2;
 
 	fn(y: number, x: number) {
 		return Math.atan2(y, x);
@@ -465,6 +497,7 @@ export class Atan2 implements Operation {
 }
 export class Acsc implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.asin(1 / a);
@@ -479,6 +512,7 @@ export class Acsc implements Operation {
 }
 export class Asec implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.acos(1 / a);
@@ -493,6 +527,7 @@ export class Asec implements Operation {
 }
 export class Acot implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.PI / 2 - Math.atan(a);
@@ -509,6 +544,7 @@ export class Acot implements Operation {
 // Hyperbolic trig
 export class Sinh implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.sinh(a);
@@ -523,6 +559,7 @@ export class Sinh implements Operation {
 }
 export class Cosh implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.cosh(a);
@@ -537,6 +574,7 @@ export class Cosh implements Operation {
 }
 export class Tanh implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.tanh(a);
@@ -551,6 +589,7 @@ export class Tanh implements Operation {
 }
 export class Csch implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return 1 / Math.sinh(a);
@@ -565,6 +604,7 @@ export class Csch implements Operation {
 }
 export class Sech implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return 1 / Math.cosh(a);
@@ -579,6 +619,7 @@ export class Sech implements Operation {
 }
 export class Coth implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return 1 / Math.tanh(a);
@@ -595,6 +636,7 @@ export class Coth implements Operation {
 // Inverse hyperbolic trig
 export class Asinh implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.asinh(a);
@@ -609,6 +651,7 @@ export class Asinh implements Operation {
 }
 export class Acosh implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.acosh(a);
@@ -623,6 +666,7 @@ export class Acosh implements Operation {
 }
 export class Atanh implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.atanh(a);
@@ -637,6 +681,7 @@ export class Atanh implements Operation {
 }
 export class Acsch implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.asinh(1 / a);
@@ -651,6 +696,7 @@ export class Acsch implements Operation {
 }
 export class Asech implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.acosh(1 / a);
@@ -665,6 +711,7 @@ export class Asech implements Operation {
 }
 export class Acoth implements Operation {
 	arguments: [Argument];
+	static numArguments = 1;
 
 	fn(a: number) {
 		return Math.atanh(1 / a);
