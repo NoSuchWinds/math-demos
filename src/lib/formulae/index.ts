@@ -1,8 +1,8 @@
-import * as Operations from './operations';
+import * as Operations from './operations.ts';
 
 export { Operations };
 
-export type Argument = Operation | Variable;
+export type Argument = Operation | Variable | Num;
 
 export type Point = Record<string, number>;
 // This definition is flexible for any combination of variables
@@ -25,5 +25,15 @@ export class Variable {
 			if (key === this.name) return point[key];
 		}
 		return NaN;
+	}
+}
+
+export class Num {
+	value: number;
+	constructor(value: number) {
+		this.value = value;
+	}
+	evaluate(point: Point): number {
+		return this.value;
 	}
 }
