@@ -98,6 +98,7 @@ export function parse(input: string, varList: Record<string, Argument>): Argumen
 		if (matchingFn !== undefined) {
 			// "4+" given "4+sin(1+2)"
 			const beforeFnStr = beforeParenStr.substring(0, beforeParenStr.length - matchingFn.length);
+			if (beforeFnStr.length > 0) splitByParens.push(beforeFnStr);
 
 			if (matchingFn in singleVarParenthesesFns) {
 				const argument = parse(innerParenStr, varList);
@@ -105,7 +106,7 @@ export function parse(input: string, varList: Record<string, Argument>): Argumen
 				const operation = new singleVarParenthesesFns[
 					matchingFn as keyof typeof singleVarParenthesesFns
 				](argument);
-				splitByParens.push(beforeFnStr, operation);
+				splitByParens.push(operation);
 				continue;
 			} else if (
 				matchingFn === 'logn' ||
@@ -120,7 +121,7 @@ export function parse(input: string, varList: Record<string, Argument>): Argumen
 				if (args.length !== 2) return null;
 				if (args[0] === null || args[1] === null) return null;
 				const operation = new multiVarParenthesesFns[matchingFn](args[0], args[1]);
-				splitByParens.push(beforeFnStr, operation);
+				splitByParens.push(operation);
 				continue;
 			} else if (matchingFn === 'min' || matchingFn === 'max') {
 				const argumentStrs = splitByCommas(innerParenStr);
@@ -129,14 +130,15 @@ export function parse(input: string, varList: Record<string, Argument>): Argumen
 				});
 				if (args.some((e) => e === null)) return null;
 				const operation = new multiVarParenthesesFns[matchingFn](...(args as Argument[]));
-				splitByParens.push(beforeFnStr, operation);
+				splitByParens.push(operation);
 				continue;
 			}
 		}
 
 		const innerParenValue = parse(innerParenStr, varList);
 		if (innerParenValue === null) return null;
-		splitByParens.push(beforeParenStr, innerParenValue);
+		if (beforeParenStr.length > 0) splitByParens.push(beforeParenStr);
+		splitByParens.push(innerParenValue);
 	}
 
 	const combinedByExponent = parseInfixes(splitByParens, ['^'], [Operations.Exp]);
