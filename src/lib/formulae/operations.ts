@@ -128,15 +128,15 @@ export class LogN implements Operation {
 	arguments: [Argument, Argument];
 	static numArguments = 2;
 
-	fn(arg: number, base: number) {
+	fn(base: number, arg: number) {
 		return Math.log(arg) / Math.log(base);
 	}
 	evaluate(point: Point) {
 		return this.fn(this.arguments[0].evaluate(point), this.arguments[1].evaluate(point));
 	}
 
-	constructor(arg: Argument, base: Argument) {
-		this.arguments = [arg, base];
+	constructor(base: Argument, arg: Argument) {
+		this.arguments = [base, arg];
 	}
 }
 export class Exp implements Operation {
