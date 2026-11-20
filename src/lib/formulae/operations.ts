@@ -1,4 +1,4 @@
-import type { Operation, Argument, Point } from '.';
+import type { Operation, Argument, Point } from './types';
 
 // Arithmetic
 export class Add implements Operation {

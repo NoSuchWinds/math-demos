@@ -1,20 +1,4 @@
-import { Operations, type Argument, Variable, Num, type Operation } from './index.ts';
-
-export function parseXY(input: string): Argument | null {
-	const x = new Variable('x');
-	const y = new Variable('y');
-	const r = new Operations.Sqrt(new Operations.Add(new Operations.Sqrt(x), new Operations.Sqrt(y)));
-	const theta = new Operations.Atan2(y, x);
-	const varList = { x, y, r, theta };
-	return parse(input, varList);
-}
-export function parseXYZ(input: string): Argument | null {
-	const x = new Variable('x');
-	const y = new Variable('y');
-	const z = new Variable('z');
-	const varList = { x, y, z };
-	return parse(input, varList);
-}
+import { Operations, type Argument, Variable, Num, type Operation } from './types.ts';
 
 // prettier-ignore
 // const parenFns = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'asin', 'acos', 'atan', 'acsc', 'asec', 'acot', 'sinh', 'cosh', 'tanh', 'csch', 'sech', 'coth', 'asinh', 'acosh', 'atanh', 'acsch', 'asech', 'acoth', 'sqrt', 'log', 'ln', 'log2', 'log10', 'abs', 'floor', 'ceil', 'round', 'sign', 'logn', 'min', 'max', 'mod', 'atan2'];
@@ -290,5 +274,3 @@ function findParenPairs(str: string, lookFrom: number = 0): [number, number][] {
 		return [[openPos, closePos], ...children];
 	}
 }
-
-parseXY('2*(702)^abs(3*(1+2))+min(1,2,3,4)');
