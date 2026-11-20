@@ -62,36 +62,6 @@ export class Div implements Operation {
 		this.arguments = [a, b];
 	}
 }
-export class Square implements Operation {
-	arguments: [Argument];
-	static numArguments = 2;
-
-	fn(a: number) {
-		return a * a;
-	}
-	evaluate(point: Point) {
-		return this.fn(this.arguments[0].evaluate(point));
-	}
-
-	constructor(a: Argument) {
-		this.arguments = [a];
-	}
-}
-export class Cube implements Operation {
-	arguments: [Argument];
-	static numArguments = 1;
-
-	fn(a: number) {
-		return a * a * a;
-	}
-	evaluate(point: Point) {
-		return this.fn(this.arguments[0].evaluate(point));
-	}
-
-	constructor(a: Argument) {
-		this.arguments = [a];
-	}
-}
 export class Sqrt implements Operation {
 	arguments: [Argument];
 	static numArguments = 1;
