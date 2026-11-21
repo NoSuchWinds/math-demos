@@ -45,10 +45,11 @@
 			delete graphics[id];
 			delete deleteFns[id];
 			if (hadFocus) {
-				if (ids.length === 0) return;
-				if (index === 0) focusFns[ids[0]]();
+				if (ids.length === 0) newFormula();
+				else if (index === 0) focusFns[ids[0]]();
 				else focusFns[ids[index - 1]]();
 			}
+			if (ids.length === 0) newFormula();
 		};
 		if (afterId) {
 			const index = ids.findIndex((e) => e === afterId);
