@@ -11,25 +11,12 @@
 	import { LineLikeGraphic } from '.';
 	import { cn } from '../utils';
 	import { Check } from '@nosuchwinds/unidentified-sv/icons';
+	import { petroff10 } from '$lib/palettes/categorical';
 
 	let { graphic, class: className = '' }: LineLikeStyleEditorProps = $props();
 
-	// from https://arxiv.org/abs/2107.02270
-	const palette = [
-		{ name: 'blue', color: C(63, 144, 218) },
-		{ name: 'yellow', color: C(255, 169, 14) },
-		{ name: 'red', color: C(189, 31, 1) },
-		{ name: 'light grey', color: C(148, 164, 162) },
-		{ name: 'purple', color: C(131, 45, 182) },
-		{ name: 'brown', color: C(169, 107, 89) },
-		{ name: 'orange', color: C(231, 99, 0) },
-		{ name: 'tan', color: C(185, 172, 112) },
-		{ name: 'dark grey', color: C(113, 117, 129) },
-		{ name: 'light blue', color: C(146, 218, 221) }
-	];
-
 	// svelte-ignore state_referenced_locally
-	graphic.color = palette[0].color;
+	graphic.color = petroff10[0].color;
 </script>
 
 <div class={cn('flex flex-row items-center gap-1', className)}>
@@ -80,7 +67,7 @@
 				</div>
 			</div>
 			<div class="grid grid-cols-5 gap-1">
-				{#each palette as color}
+				{#each petroff10 as color}
 					<button
 						class="flex aspect-square items-center justify-center rounded focus-ring text-background"
 						style="background-color: {color.color.hex};"
