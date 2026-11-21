@@ -8,7 +8,7 @@ export function parseXY(input: string): ((x: number, y: number) => number) | nul
 	const r = new Operations.Sqrt(new Operations.Add(new Operations.Sqrt(x), new Operations.Sqrt(y)));
 	const theta = new Operations.Atan2(y, x);
 	const varList = { x, y, r, theta };
-	const parsed = parseEquality(input, varList);
+	const parsed = parseEquality(input, varList, y);
 	if (parsed === null) return null;
 	return (x: number, y: number) => {
 		return parsed.evaluate({ x, y });
@@ -20,7 +20,7 @@ export function parseXYZ(input: string): ((x: number, y: number, z: number) => n
 	const y = new Variable('y');
 	const z = new Variable('z');
 	const varList = { x, y, z };
-	const parsed = parseEquality(input, varList);
+	const parsed = parseEquality(input, varList, z);
 	if (parsed === null) return null;
 	return (x: number, y: number, z: number) => {
 		return parsed.evaluate({ x, y, z });

@@ -96,6 +96,8 @@ export function parse(
 	varList: Record<string, Argument>,
 	constList: Record<string, Num> = constants
 ): Argument | null {
+	if (input === '') return null;
+
 	// Numbers end recursion
 	const asFloat = Number(input);
 	if (!isNaN(asFloat)) return new Num(asFloat);
