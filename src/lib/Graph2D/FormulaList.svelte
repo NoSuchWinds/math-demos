@@ -12,6 +12,7 @@
 	import * as G2D from '.';
 	import FormulaEditor from './FormulaEditor.svelte';
 	import { uuid } from '@nosuchwinds/unidentified-sv/utils';
+	import { petroff10 } from '$lib/palettes/categorical';
 
 	let { graph }: FormulaListProps = $props();
 
@@ -24,12 +25,17 @@
 	// $inspect(ids);
 	// $inspect(graphics);
 
+	const palette = petroff10;
+	let colorForNewFormulaIndex = 0;
+
 	graph.add(new G2D.CompoundObject(G(() => Object.values(graphics))));
 
 	function newFormula(afterId?: string) {
 		const id = uuid();
 		textValues[id] = '';
-		graphics[id] = new Equation2_1(G(() => parseXY(textValues[id]) ?? (() => NaN))).toLineLike2D();
+		graphics[id] = new Equation2_1(G(() => parseXY(textValues[id]) ?? (() => NaN))).toLineLike2D({
+			color: palette[colorForNewFormulaIndex].color
+		});
 		deleteFns[id] = () => {
 			const index = ids.findIndex((e) => e === id);
 			if (index !== -1) ids.splice(index, 1);
@@ -45,6 +51,9 @@
 		setTimeout(() => {
 			focusFns[id]();
 		}, 0);
+
+		colorForNewFormulaIndex++;
+		if (colorForNewFormulaIndex >= palette.length) colorForNewFormulaIndex = 0;
 	}
 
 	onMount(() => {

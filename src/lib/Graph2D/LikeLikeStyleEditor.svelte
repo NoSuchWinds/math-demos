@@ -14,9 +14,6 @@
 	import { petroff10 } from '$lib/palettes/categorical';
 
 	let { graphic, class: className = '' }: LineLikeStyleEditorProps = $props();
-
-	// svelte-ignore state_referenced_locally
-	graphic.color = petroff10[0].color;
 </script>
 
 <div class={cn('flex flex-row items-center gap-1', className)}>
