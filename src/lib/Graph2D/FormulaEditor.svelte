@@ -17,7 +17,7 @@
 	import LineLikeEditor from '$lib/Graph2D/LikeLikeStyleEditor.svelte';
 	import { Input } from '@nosuchwinds/unidentified-sv';
 	import { parseXY } from '../formulae';
-	import { X } from '@nosuchwinds/unidentified-sv/icons';
+	import { Key, X } from '@nosuchwinds/unidentified-sv/icons';
 	import { onMount, type SvelteComponent } from 'svelte';
 
 	let {
@@ -33,8 +33,9 @@
 
 	onMount(() => {
 		focusFn = () => input?.focus();
-		input?.addEventListener('keypress', (e) => {
+		input?.addEventListener('keydown', (e) => {
 			if (e.key === 'Enter') newFormulaFn(id);
+			if (e.key === 'Backspace' && textValue === '') deleteFn();
 		});
 	});
 </script>
