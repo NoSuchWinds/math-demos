@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { C } from '$lib/Color.svelte';
 	import { ColorMapStops } from '$lib/ColorMap.svelte';
-	import { viridis } from '$lib/colormaps';
+	import { viridis } from '$lib/palettes/gradients';
 	import * as G2D from '$lib/Graph2D';
 	import { Equation2_1 } from '$lib/Equation2_1';
 
