@@ -1,4 +1,5 @@
 import Renderer from './Renderer.svelte';
+import FormulaList from './FormulaList.svelte';
 import { Graph2D, type Graph2DConstructorProps } from './Graph.svelte';
 import { Point } from './Point.svelte';
 import { type LineSegment, LineSegmentPoints, LineSegmentValues } from './LineSegment.svelte';
@@ -42,6 +43,7 @@ type Interactable = DraggablePoint | ValueDisplay2_1 | MoveableRectangle | Movea
 
 export {
 	Renderer,
+	FormulaList,
 	Graph2D as Graph,
 	type Graph2DConstructorProps as GraphConstructorProps,
 	//

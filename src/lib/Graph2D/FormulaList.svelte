@@ -1,0 +1,78 @@
+<script lang="ts" module>
+	export type FormulaListProps = {
+		graph: G2D.Graph;
+	};
+</script>
+
+<script lang="ts">
+	import { Equation2_1 } from '$lib/Equation2_1';
+	import { G } from '$lib/FlexVal.svelte';
+	import { parseXY } from '$lib/formulae';
+	import { onMount } from 'svelte';
+	import * as G2D from '.';
+	import FormulaEditor from './FormulaEditor.svelte';
+	import { uuid } from '@nosuchwinds/unidentified-sv/utils';
+
+	let { graph }: FormulaListProps = $props();
+
+	let ids: string[] = $state([]);
+	let textValues: Record<string, string> = $state({});
+	let graphics: Record<string, G2D.LineLikeGraphic> = $state({});
+	let deleteFns: Record<string, () => void> = {};
+	let focusFns: Record<string, () => void> = $state({});
+
+	// $inspect(ids);
+	// $inspect(graphics);
+
+	graph.add(new G2D.CompoundObject(G(() => Object.values(graphics))));
+
+	function newFormula(afterId?: string) {
+		const id = uuid();
+		textValues[id] = '';
+		graphics[id] = new Equation2_1(G(() => parseXY(textValues[id]) ?? (() => NaN))).toLineLike2D();
+		deleteFns[id] = () => {
+			const index = ids.findIndex((e) => e === id);
+			if (index !== -1) ids.splice(index, 1);
+			delete textValues[id];
+			delete graphics[id];
+			delete deleteFns[id];
+		};
+		if (afterId) {
+			const index = ids.findIndex((e) => e === afterId);
+			if (index === -1) ids.push(id);
+			else ids.splice(index + 1, 0, id);
+		} else ids.push(id);
+		setTimeout(() => {
+			focusFns[id]();
+		}, 0);
+	}
+
+	onMount(() => {
+		newFormula();
+	});
+</script>
+
+<div class="flex flex-col">
+	<!-- <div class="h-10 bg-secondary"></div> -->
+	<div class="flex flex-col">
+		{#each ids as id (id)}
+			<FormulaEditor
+				bind:textValue={textValues[id]}
+				graphic={graphics[id]}
+				deleteFn={deleteFns[id]}
+				bind:focusFn={focusFns[id]}
+				{id}
+				newFormulaFn={newFormula}
+			/>
+		{/each}
+		<button class="relative" aria-label="New formula" onclick={() => newFormula()}>
+			<div class="flex h-10 flex-row items-stretch">
+				<div class="w-15 bg-secondary"></div>
+				<div class="border-l"></div>
+			</div>
+			<div
+				class="absolute inset-0 bg-[linear-gradient(to_top,var(--background),color(from_var(--background)_srgb_r_g_b/0)_100%)]"
+			></div>
+		</button>
+	</div>
+</div>
