@@ -7,9 +7,9 @@
 
 <script lang="ts">
 	import { Checkbox, Popover, NumberInput, Label } from '@nosuchwinds/unidentified-sv';
-	import { C } from './Color.svelte';
-	import { LineLikeGraphic } from './Graph2D';
-	import { cn } from './utils';
+	import { C } from '../Color.svelte';
+	import { LineLikeGraphic } from '.';
+	import { cn } from '../utils';
 	import { Check } from '@nosuchwinds/unidentified-sv/icons';
 
 	let { graphic, class: className = '' }: LineLikeStyleEditorProps = $props();

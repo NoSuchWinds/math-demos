@@ -14,7 +14,7 @@
 	import { G } from '$lib/FlexVal.svelte';
 
 	import type { LineLikeGraphic } from '$lib/Graph2D';
-	import LineLikeEditor from '$lib/LikeLikeStyleEditor.svelte';
+	import LineLikeEditor from '$lib/Graph2D/LikeLikeStyleEditor.svelte';
 	import { Input } from '@nosuchwinds/unidentified-sv';
 	import { parseXY } from '../formulae';
 	import { X } from '@nosuchwinds/unidentified-sv/icons';
