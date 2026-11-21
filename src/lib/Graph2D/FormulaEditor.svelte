@@ -2,7 +2,7 @@
 	export type FormulaEditorProps = {
 		textValue: string;
 		graphic: LineLikeGraphic;
-		deleteFn: () => void;
+		deleteFn: (hadFocus: boolean) => void;
 		focusFn: () => void;
 		id: string;
 		newFormulaFn: (afterId?: string) => void;
@@ -35,7 +35,7 @@
 		focusFn = () => input?.focus();
 		input?.addEventListener('keydown', (e) => {
 			if (e.key === 'Enter') newFormulaFn(id);
-			if (e.key === 'Backspace' && textValue === '') deleteFn();
+			if (e.key === 'Backspace' && textValue === '') deleteFn(true);
 		});
 	});
 </script>
@@ -58,7 +58,7 @@
 		<button
 			class="absolute top-1 right-1 cursor-pointer opacity-50 hover:opacity-100"
 			aria-label="Delete formula"
-			onclick={deleteFn}
+			onclick={() => deleteFn(false)}
 		>
 			<X strokeWidth={3} size={20} />
 		</button>

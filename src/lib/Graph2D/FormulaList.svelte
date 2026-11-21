@@ -19,7 +19,7 @@
 	let ids: string[] = $state([]);
 	let textValues: Record<string, string> = $state({});
 	let graphics: Record<string, G2D.LineLikeGraphic> = $state({});
-	let deleteFns: Record<string, () => void> = {};
+	let deleteFns: Record<string, (hadFocus: boolean) => void> = {};
 	let focusFns: Record<string, () => void> = $state({});
 
 	// $inspect(ids);
@@ -36,12 +36,17 @@
 		graphics[id] = new Equation2_1(G(() => parseXY(textValues[id]) ?? (() => NaN))).toLineLike2D({
 			color: palette[colorForNewFormulaIndex].color
 		});
-		deleteFns[id] = () => {
+		deleteFns[id] = (hadFocus: boolean) => {
 			const index = ids.findIndex((e) => e === id);
 			if (index !== -1) ids.splice(index, 1);
 			delete textValues[id];
 			delete graphics[id];
 			delete deleteFns[id];
+			if (hadFocus) {
+				if (ids.length === 0) return;
+				if (index === 0) focusFns[ids[0]]();
+				else focusFns[ids[index - 1]]();
+			}
 		};
 		if (afterId) {
 			const index = ids.findIndex((e) => e === afterId);
