@@ -44,7 +44,7 @@
 </script>
 
 <div
-	class="group flex flex-row items-stretch border-y transition-colors not-first:-mt-px focus-within:z-10 focus-within:border-primary"
+	class="group flex flex-row items-stretch border-y border-r border-r-transparent transition-colors not-first:-mt-px focus-within:z-10 focus-within:border-primary"
 >
 	<div
 		class="flex w-15 flex-row items-stretch bg-secondary pr-2 pl-1 transition-colors group-focus-within:bg-primary"
