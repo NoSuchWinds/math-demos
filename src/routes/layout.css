@@ -1,3 +1,7 @@
 @import 'tailwindcss';
 @source '../../node_modules/@nosuchwinds/unidentified-sv/dist';
 @import '../../node_modules/@nosuchwinds/unidentified-sv/dist/theme.css';
+
+:root {
+	--primary: oklch(0.7409 0.1433 15.88);
+}
