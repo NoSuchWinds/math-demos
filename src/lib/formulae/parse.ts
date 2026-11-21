@@ -1,3 +1,4 @@
+import { constants } from './constants.ts';
 import { Operations, type Argument, Variable, Num, type Operation } from './types.ts';
 
 // prettier-ignore
@@ -57,23 +58,26 @@ type binaryInfixOperation =
 	| typeof Operations.Div
 	| typeof Operations.Exp;
 
-// PEMDAS
-// 4+2^(2*3)
-// 4*(2+3)^2
-
 /**
  * Parses a string into an Argument. Returns null if the input contains syntax errors.
  * @param input A formula represented as a string
  * @param varList A dictionary of all valid named variables
  * @returns An Operation or Variable, or null if the input is invalid
  */
-export function parse(input: string, varList: Record<string, Argument>): Argument | null {
+export function parse(
+	input: string,
+	varList: Record<string, Argument>,
+	constList: Record<string, Num> = constants
+): Argument | null {
 	// Numbers end recursion
 	const asFloat = Number(input);
 	if (!isNaN(asFloat)) return new Num(asFloat);
 
 	// Variables end recursion
 	if (input in varList) return varList[input];
+
+	// Constants end recursion
+	if (input in constList) return constList[input];
 
 	// Parentheses
 	if (input.matchAll(/\(/g).toArray().length !== input.matchAll(/\)/g).toArray().length)
@@ -101,7 +105,7 @@ export function parse(input: string, varList: Record<string, Argument>): Argumen
 			if (beforeFnStr.length > 0) splitByParens.push(beforeFnStr);
 
 			if (matchingFn in singleVarParenthesesFns) {
-				const argument = parse(innerParenStr, varList);
+				const argument = parse(innerParenStr, varList, constList);
 				if (argument === null) return null;
 				const operation = new singleVarParenthesesFns[
 					matchingFn as keyof typeof singleVarParenthesesFns
@@ -116,7 +120,7 @@ export function parse(input: string, varList: Record<string, Argument>): Argumen
 			) {
 				const argumentStrs = splitByCommas(innerParenStr);
 				const args = argumentStrs.map((e) => {
-					return parse(e, varList);
+					return parse(e, varList, constList);
 				});
 				if (args.length !== 2) return null;
 				if (args[0] === null || args[1] === null) return null;
@@ -126,7 +130,7 @@ export function parse(input: string, varList: Record<string, Argument>): Argumen
 			} else if (matchingFn === 'min' || matchingFn === 'max') {
 				const argumentStrs = splitByCommas(innerParenStr);
 				const args = argumentStrs.map((e) => {
-					return parse(e, varList);
+					return parse(e, varList, constList);
 				});
 				if (args.some((e) => e === null)) return null;
 				const operation = new multiVarParenthesesFns[matchingFn](...(args as Argument[]));
@@ -135,7 +139,7 @@ export function parse(input: string, varList: Record<string, Argument>): Argumen
 			}
 		}
 
-		const innerParenValue = parse(innerParenStr, varList);
+		const innerParenValue = parse(innerParenStr, varList, constList);
 		if (innerParenValue === null) return null;
 		if (beforeParenStr.length > 0) splitByParens.push(beforeParenStr);
 		splitByParens.push(innerParenValue);
@@ -189,12 +193,12 @@ export function parse(input: string, varList: Record<string, Argument>): Argumen
 				const previous = output.pop();
 				if (previous === undefined) return null;
 				if (typeof previous === 'string') {
-					const previousParsed = parse(previous, varList);
+					const previousParsed = parse(previous, varList, constList);
 					if (previousParsed === null) return null;
 					preOpArg = previousParsed;
 				} else preOpArg = previous;
 			} else {
-				const preOpParsed = parse(preOpStr, varList);
+				const preOpParsed = parse(preOpStr, varList, constList);
 				if (preOpParsed === null) return null;
 				preOpArg = preOpParsed;
 			}
@@ -206,12 +210,12 @@ export function parse(input: string, varList: Record<string, Argument>): Argumen
 				const next = input[i];
 				if (next === undefined) return null;
 				if (typeof next === 'string') {
-					const nextParsed = parse(next, varList);
+					const nextParsed = parse(next, varList, constList);
 					if (nextParsed === null) return null;
 					postOpArg = nextParsed;
 				} else postOpArg = next;
 			} else {
-				const postOpParsed = parse(postOpStr, varList);
+				const postOpParsed = parse(postOpStr, varList, constList);
 				if (postOpParsed === null) return null;
 				postOpArg = postOpParsed;
 			}
