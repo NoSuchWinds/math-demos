@@ -174,19 +174,22 @@ export function parse(
 		splitByParens.push(innerParenValue);
 	}
 
-	const combinedByExponent = parseInfixes(splitByParens, ['^'], [Operations.Exp]);
-	if (combinedByExponent === null) return null;
+	// Order of operations is reversed because in the traditional conception, operators take the
+	// smallest possible unit next to them (a number, variable, or paren group), but here they take
+	// the biggest possible (until the next operator)
 
-	// prettier-ignore
-	const combinedByMD = parseInfixes(combinedByExponent, ['*', '/'], [Operations.Mul, Operations.Div]);
-	if (combinedByMD === null) return null;
-
-	const combinedByAS = parseInfixes(combinedByMD, ['+', '-'], [Operations.Add, Operations.Sub]);
+	const combinedByAS = parseInfixes(splitByParens, ['+', '-'], [Operations.Add, Operations.Sub]);
 	if (combinedByAS === null) return null;
 
-	if (combinedByAS.length !== 1) return null;
-	if (typeof combinedByAS[0] === 'string') return null;
-	return combinedByAS[0];
+	const combinedByMD = parseInfixes(combinedByAS, ['*', '/'], [Operations.Mul, Operations.Div]);
+	if (combinedByMD === null) return null;
+
+	const combinedByExponent = parseInfixes(combinedByMD, ['^'], [Operations.Exp]);
+	if (combinedByExponent === null) return null;
+
+	if (combinedByExponent.length !== 1) return null;
+	if (typeof combinedByExponent[0] === 'string') return null;
+	return combinedByExponent[0];
 
 	function parseInfixes(
 		input: (string | Argument)[],
