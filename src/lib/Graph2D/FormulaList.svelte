@@ -13,6 +13,8 @@
 	import FormulaEditor from './FormulaEditor.svelte';
 	import { uuid } from '@nosuchwinds/unidentified-sv/utils';
 	import { petroff10 } from '$lib/palettes/categorical';
+	import { Button } from '@nosuchwinds/unidentified-sv';
+	import { Plus } from '@nosuchwinds/unidentified-sv/icons';
 
 	let { graph }: FormulaListProps = $props();
 
@@ -66,27 +68,38 @@
 	});
 </script>
 
-<div class="flex flex-col">
-	<!-- <div class="h-10 bg-secondary"></div> -->
-	<div class="flex flex-col">
-		{#each ids as id (id)}
-			<FormulaEditor
-				bind:textValue={textValues[id]}
-				graphic={graphics[id]}
-				deleteFn={deleteFns[id]}
-				bind:focusFn={focusFns[id]}
-				{id}
-				newFormulaFn={newFormula}
-			/>
-		{/each}
-		<button class="relative" aria-label="New formula" onclick={() => newFormula()}>
-			<div class="flex h-10 flex-row items-stretch">
-				<div class="w-15 bg-secondary"></div>
-				<div class="border-l"></div>
-			</div>
-			<div
-				class="absolute inset-0 bg-[linear-gradient(to_top,var(--background),color(from_var(--background)_srgb_r_g_b/0)_100%)]"
-			></div>
-		</button>
+<div class="relative h-full">
+	<div class="h-full overflow-y-scroll">
+		<div class="flex flex-col">
+			{#each ids as id (id)}
+				<FormulaEditor
+					bind:textValue={textValues[id]}
+					graphic={graphics[id]}
+					deleteFn={deleteFns[id]}
+					bind:focusFn={focusFns[id]}
+					{id}
+					newFormulaFn={newFormula}
+				/>
+			{/each}
+			<button class="relative" aria-hidden="true" onclick={() => newFormula()}>
+				<div class="flex h-10 flex-row items-stretch">
+					<div class="w-15 bg-secondary"></div>
+					<div class="border-l"></div>
+				</div>
+				<div
+					class="absolute inset-0 bg-[linear-gradient(to_top,var(--background),color(from_var(--background)_srgb_r_g_b/0)_100%)]"
+				></div>
+			</button>
+			<div class="h-10"></div>
+		</div>
 	</div>
+	<Button
+		size="icon-lg"
+		variant="secondary"
+		class="absolute right-2 bottom-2 z-20 shadow"
+		onclick={() => newFormula()}
+		aria-label="New formula"
+	>
+		<Plus />
+	</Button>
 </div>

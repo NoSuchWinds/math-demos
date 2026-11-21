@@ -12,7 +12,7 @@
 <div class="grid h-dvh grid-cols-[1fr_24rem]">
 	<G2D.Renderer {graph} class="h-full" />
 
-	<div class="flex flex-col overflow-y-scroll border-l shadow-lg">
+	<div class="overflow-hidden border-l shadow-lg">
 		<G2D.FormulaList {graph} />
 	</div>
 </div>
