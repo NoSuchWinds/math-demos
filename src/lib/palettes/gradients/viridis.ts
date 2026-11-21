@@ -1,4 +1,4 @@
-import { ColorMap256 } from '../ColorMap.svelte';
+import { ColorMap256 } from '$lib/ColorMap.svelte';
 
 const data: [number, number, number][] = [
 	[68.35302656, 1.24782848, 84.33028864],
