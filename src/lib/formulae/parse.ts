@@ -152,7 +152,7 @@ export function parse(input: string, varList: Record<string, Argument>): Argumen
 	if (combinedByAS === null) return null;
 
 	if (combinedByAS.length !== 1) return null;
-	if (typeof combinedByAS[0] === 'string') return parse(combinedByAS[0], varList);
+	if (typeof combinedByAS[0] === 'string') return null;
 	return combinedByAS[0];
 
 	function parseInfixes(
