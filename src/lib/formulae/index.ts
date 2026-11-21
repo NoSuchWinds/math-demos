@@ -1,5 +1,5 @@
 import { Variable, type Argument } from './types.ts';
-import { parse } from './parse.ts';
+import { parseEquality } from './parse.ts';
 import * as Operations from './operations.ts';
 
 export function parseXY(input: string): ((x: number, y: number) => number) | null {
@@ -8,7 +8,7 @@ export function parseXY(input: string): ((x: number, y: number) => number) | nul
 	const r = new Operations.Sqrt(new Operations.Add(new Operations.Sqrt(x), new Operations.Sqrt(y)));
 	const theta = new Operations.Atan2(y, x);
 	const varList = { x, y, r, theta };
-	const parsed = parse(input, varList);
+	const parsed = parseEquality(input, varList);
 	if (parsed === null) return null;
 	return (x: number, y: number) => {
 		return parsed.evaluate({ x, y });
@@ -20,7 +20,7 @@ export function parseXYZ(input: string): ((x: number, y: number, z: number) => n
 	const y = new Variable('y');
 	const z = new Variable('z');
 	const varList = { x, y, z };
-	const parsed = parse(input, varList);
+	const parsed = parseEquality(input, varList);
 	if (parsed === null) return null;
 	return (x: number, y: number, z: number) => {
 		return parsed.evaluate({ x, y, z });
