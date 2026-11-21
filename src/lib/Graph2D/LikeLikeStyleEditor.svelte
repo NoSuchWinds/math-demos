@@ -34,7 +34,7 @@
         --primary: {graphic.color.hex};
       "
 		></Popover.Trigger>
-		<Popover.Content class="flex w-48 flex-col gap-4">
+		<Popover.Content class="flex w-48 flex-col gap-4 rounded-md">
 			<div class="grid grid-cols-2 gap-2">
 				<div class="flex w-full flex-col items-start gap-1">
 					<NumberInput
