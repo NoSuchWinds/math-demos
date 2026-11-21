@@ -35,7 +35,10 @@
 		focusFn = () => input?.focus();
 		input?.addEventListener('keydown', (e) => {
 			if (e.key === 'Enter') newFormulaFn(id);
-			if (e.key === 'Backspace' && textValue === '') deleteFn(true);
+			if (e.key === 'Backspace' && textValue === '') {
+				e.preventDefault();
+				deleteFn(true);
+			}
 		});
 	});
 </script>
