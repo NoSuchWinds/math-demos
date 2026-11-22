@@ -19,6 +19,7 @@ export function parse(
 	constList: Record<string, Num> = constants
 ): Argument | null {
 	if (input === '') return null;
+	input = input.replaceAll(/\s/g, '');
 
 	const singlet = parseSinglet(input);
 	if (singlet !== null) return singlet;
