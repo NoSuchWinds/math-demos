@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@nosuchwinds/unidentified-sv':
-        specifier: ^0.0.29
-        version: 0.0.29(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.59.1)(vite@8.3.8(jiti@2.7.0)))(svelte@5.59.1)(typescript@7.0.2)(vite@8.3.8(jiti@2.7.0)))(svelte@5.59.1)(tailwindcss@4.3.5)
+        specifier: ^0.0.30
+        version: 0.0.30(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.59.1)(vite@8.3.8(jiti@2.7.0)))(svelte@5.59.1)(typescript@7.0.2)(vite@8.3.8(jiti@2.7.0)))(svelte@5.59.1)(tailwindcss@4.3.5)
       '@types/three':
         specifier: ^0.186.0
         version: 0.186.0
@@ -125,8 +125,8 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
-  '@nosuchwinds/unidentified-sv@0.0.29':
-    resolution: {integrity: sha512-yqm3IJZi/2YsM6d/85cMwJkbodb8GfRfbj/fBAJZUjokvwli8kOPclSIPcPtQ5KtfMnaTan7VG+ZU8V5fHbVbQ==, tarball: https://npm.pkg.github.com/download/@nosuchwinds/unidentified-sv/0.0.29/45ddfda007457c6e89f099484d3d96c2ee856e96}
+  '@nosuchwinds/unidentified-sv@0.0.30':
+    resolution: {integrity: sha512-WurURyd67Pn4SHMFGAIhW6RD5pqM0H5jl+Hp3wNXlklVMXTAvRzxcQi4w2kg26frKbjSS0sNQAWZMTaI3YTb3g==, tarball: https://npm.pkg.github.com/download/@nosuchwinds/unidentified-sv/0.0.30/e9af0a14a324d1548aa31fe9ec50ad7f96eef60e}
     peerDependencies:
       svelte: ^5.0.0
 
@@ -1043,7 +1043,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@nosuchwinds/unidentified-sv@0.0.29(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.59.1)(vite@8.3.8(jiti@2.7.0)))(svelte@5.59.1)(typescript@7.0.2)(vite@8.3.8(jiti@2.7.0)))(svelte@5.59.1)(tailwindcss@4.3.5)':
+  '@nosuchwinds/unidentified-sv@0.0.30(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.59.1)(vite@8.3.8(jiti@2.7.0)))(svelte@5.59.1)(typescript@7.0.2)(vite@8.3.8(jiti@2.7.0)))(svelte@5.59.1)(tailwindcss@4.3.5)':
     dependencies:
       '@internationalized/date': 3.12.4
       '@lucide/svelte': 1.77.0(svelte@5.59.1)
