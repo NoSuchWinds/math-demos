@@ -24,9 +24,6 @@
 	let deleteFns: Record<string, (hadFocus: boolean) => void> = {};
 	let focusFns: Record<string, () => void> = $state({});
 
-	// $inspect(ids);
-	// $inspect(graphics);
-
 	const palette = petroff10;
 	let colorForNewFormulaIndex = 0;
 

@@ -1,12 +1,7 @@
 <script lang="ts">
-	import { Equation2_1 } from '$lib/Equation2_1';
-	import { G } from '$lib/FlexVal.svelte';
-	import { parseXY } from '$lib/formulae';
 	import * as G2D from '$lib/Graph2D';
-	import { Checkbox, Input } from '@nosuchwinds/unidentified-sv';
 
 	const graph = new G2D.Graph();
-	let inputVal = $state('');
 </script>
 
 <div class="grid h-dvh grid-cols-[1fr_24rem]">

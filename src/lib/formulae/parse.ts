@@ -45,7 +45,7 @@ export function parse(
 			(fn) => beforeParenStr.substring(beforeParenStr.length - fn.length) === fn
 		);
 		if (matchingFn !== undefined) {
-			// "4+" given "4+sin(1+2)"
+			// "4+" in "4+sin(1+2)"
 			const beforeFnStr = beforeParenStr.substring(0, beforeParenStr.length - matchingFn.length);
 			if (beforeFnStr.length > 0) splitByParens.push(beforeFnStr);
 

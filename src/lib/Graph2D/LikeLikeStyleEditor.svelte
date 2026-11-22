@@ -7,11 +7,10 @@
 
 <script lang="ts">
 	import { Checkbox, Popover, NumberInput, Label } from '@nosuchwinds/unidentified-sv';
-	import { C } from '../Color.svelte';
 	import { LineLikeGraphic } from '.';
 	import { cn } from '../utils';
 	import { Check } from '@nosuchwinds/unidentified-sv/icons';
-	import { petroff10 } from '$lib/palettes/categorical';
+	import { petroff10 as palette } from '$lib/palettes/categorical';
 
 	let { graphic, class: className = '' }: LineLikeStyleEditorProps = $props();
 </script>
@@ -64,7 +63,7 @@
 				</div>
 			</div>
 			<div class="grid grid-cols-5 gap-1">
-				{#each petroff10 as color}
+				{#each palette as color}
 					<button
 						class="flex aspect-square items-center justify-center rounded focus-ring text-background"
 						style="background-color: {color.color.hex};"

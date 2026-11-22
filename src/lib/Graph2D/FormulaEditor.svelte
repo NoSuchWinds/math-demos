@@ -10,15 +10,11 @@
 </script>
 
 <script lang="ts">
-	import { Equation2_1 } from '$lib/Equation2_1';
-	import { G } from '$lib/FlexVal.svelte';
-
 	import type { LineLikeGraphic } from '$lib/Graph2D';
 	import LineLikeEditor from '$lib/Graph2D/LikeLikeStyleEditor.svelte';
 	import { Input } from '@nosuchwinds/unidentified-sv';
-	import { parseXY } from '../formulae';
-	import { Key, X } from '@nosuchwinds/unidentified-sv/icons';
-	import { onMount, type SvelteComponent } from 'svelte';
+	import { X } from '@nosuchwinds/unidentified-sv/icons';
+	import { onMount } from 'svelte';
 
 	let {
 		textValue = $bindable(),
