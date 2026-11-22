@@ -168,25 +168,84 @@ export function parse(
 		splitByParens.push(innerParenValue);
 	}
 
-	// Order of operations is reversed because in the traditional conception, operators take the
-	// smallest possible unit next to them (a number, variable, or paren group), but here they take
-	// the biggest possible (until the next operator)
+	// Operators
+	const splitByOperators: (string | Argument)[] = []; // e.g. [ Sqrt(4), "-", "2x", "+", "7" ]
+	const operators: string[] = ['^', '*', '/', '+', '-'];
+	for (let i = 0; i < splitByParens.length; i++) {
+		const element = splitByParens[i];
 
-	const combinedByAS = parseInfixes(splitByParens, ['+', '-'], [Operations.Add, Operations.Sub]);
-	if (combinedByAS === null) return null;
+		if (typeof element !== 'string') {
+			splitByOperators.push(element);
+			continue;
+		}
 
-	const combinedByMD = parseInfixes(combinedByAS, ['*', '/'], [Operations.Mul, Operations.Div]);
-	if (combinedByMD === null) return null;
+		let rangeStart = 0;
+		for (let i = 0; i < element.length; i++) {
+			if (operators.includes(element[i])) {
+				const beforeOp = element.substring(rangeStart, i);
+				if (beforeOp !== '') splitByOperators.push(beforeOp);
+				splitByOperators.push(element[i]);
+				rangeStart = i + 1;
+			}
+		}
+		const coda = element.substring(rangeStart);
+		if (coda !== '') splitByOperators.push(coda);
+	}
 
-	const combinedByExponent = parseInfixes(combinedByMD, ['^'], [Operations.Exp]);
+	const combinedByExponent = parseInfixes(splitByOperators, ['^'], [Operations.Exp]);
 	if (combinedByExponent === null) return null;
 
-	if (combinedByExponent.length !== 1) return null;
-	if (typeof combinedByExponent[0] === 'string') return null;
-	return combinedByExponent[0];
+	// Handle any "-"s that are for negation, ("-(1+1)", "2*-3") first, because this is multiplication not subtraction.
+	// If the "-" is the 0th item or is preceded by an operator, it's negation, otherwise subtraction.
+	const combinedByNegation: (string | Argument)[] = [];
+	for (let i = 0; i < combinedByExponent.length; i++) {
+		if (combinedByExponent[i] !== '-') {
+			combinedByNegation.push(combinedByExponent[i]);
+			continue;
+		}
+
+		let isNegation = false;
+		if (i === 0)
+			isNegation = true; // e.g. "-4", "-(2*3)"
+		else {
+			const prevToken = combinedByExponent[i - 1];
+			// e.g. "2*-3", "2*-(1+1)"
+			if (typeof prevToken === 'string' && operators.includes(prevToken)) isNegation = true;
+		}
+
+		if (!isNegation) {
+			combinedByNegation.push(combinedByExponent[i]);
+			continue;
+		}
+
+		let nextToken = combinedByExponent[i + 1];
+		if (nextToken === undefined) return null; // "2*-" and "-" are invalid
+		if (typeof nextToken === 'string') {
+			const parsed = parseSinglet(nextToken);
+			if (parsed === null) return null;
+			nextToken = parsed;
+		}
+		combinedByNegation.push(new Operations.Mul(new Num(-1), nextToken));
+
+		i++; // skip the next item because we already used it in the negation
+	}
+
+	// prettier-ignore
+	const combinedByMD = parseInfixes(combinedByNegation, ['*', '/'],	[Operations.Mul, Operations.Div]);
+	if (combinedByMD === null) return null;
+
+	const combinedByAS = parseInfixes(combinedByMD, ['+', '-'], [Operations.Add, Operations.Sub]);
+	if (combinedByAS === null) return null;
+
+	if (combinedByAS.length !== 1) return null;
+	if (typeof combinedByAS[0] === 'string') return null;
+
+	return combinedByAS[0];
 
 	// Parses "2.5", "-2", "x", "-x", "-2pi", "e", etc.
 	function parseSinglet(input: string): Argument | null {
+		if (input === '') return null;
+
 		// Number, e.g. "4", "1.5", "-7"
 		const asFloat = Number(input);
 		if (!isNaN(asFloat)) return new Num(asFloat);
@@ -215,8 +274,7 @@ export function parse(
 			}
 		}
 
-		// Not a singlet
-		return null;
+		return null; // Not a singlet
 	}
 
 	function parseInfixes(
@@ -224,7 +282,7 @@ export function parse(
 		operators: string[],
 		operations: binaryInfixOperation[]
 	): (string | Argument)[] | null {
-		let output: (string | Argument)[] = [];
+		const output: (string | Argument)[] = [];
 		for (let i = 0; i < input.length; i++) {
 			const element = input[i];
 
@@ -232,55 +290,30 @@ export function parse(
 				output.push(element);
 				continue;
 			}
-
-			let operatorPos: number = Infinity;
-			let whichOperatorIndex = NaN;
-			for (let i = 0; i < operations.length; i++) {
-				const pos = element.indexOf(operators[i]);
-				if (pos !== -1 && pos < operatorPos) {
-					operatorPos = pos;
-					whichOperatorIndex = i;
-				}
-			}
-			if (isNaN(whichOperatorIndex)) {
+			const whichOperatorIndex = operators.indexOf(element);
+			if (whichOperatorIndex === -1) {
+				// element is not an operator
 				output.push(element);
 				continue;
 			}
 
-			const preOpStr = element.substring(0, operatorPos);
-			let preOpArg: Argument;
-			if (preOpStr === '') {
-				const previous = output.pop();
-				if (previous === undefined) return null;
-				if (typeof previous === 'string') {
-					const previousParsed = parse(previous, varList, constList);
-					if (previousParsed === null) return null;
-					preOpArg = previousParsed;
-				} else preOpArg = previous;
-			} else {
-				const preOpParsed = parse(preOpStr, varList, constList);
-				if (preOpParsed === null) return null;
-				preOpArg = preOpParsed;
+			let arg1 = output.pop(); // "2" in "2+1"
+			let arg2 = input[i + 1]; // "1" in "2+1"
+			if (arg1 === undefined || arg2 === undefined) return null; // "+4", "4+" are invalid
+			if (typeof arg1 === 'string') {
+				const arg1Parsed = parseSinglet(arg1);
+				if (arg1Parsed === null) return null;
+				arg1 = arg1Parsed;
+			}
+			if (typeof arg2 === 'string') {
+				const arg2Parsed = parseSinglet(arg2);
+				if (arg2Parsed === null) return null;
+				arg2 = arg2Parsed;
 			}
 
-			const postOpStr = element.substring(operatorPos + 1);
-			let postOpArg: Argument;
-			if (postOpStr === '') {
-				i++;
-				const next = input[i];
-				if (next === undefined) return null;
-				if (typeof next === 'string') {
-					const nextParsed = parse(next, varList, constList);
-					if (nextParsed === null) return null;
-					postOpArg = nextParsed;
-				} else postOpArg = next;
-			} else {
-				const postOpParsed = parse(postOpStr, varList, constList);
-				if (postOpParsed === null) return null;
-				postOpArg = postOpParsed;
-			}
+			output.push(new operations[whichOperatorIndex](arg1, arg2));
 
-			output.push(new operations[whichOperatorIndex](preOpArg, postOpArg));
+			i++; // skip over the next item because we already used it as arg2
 		}
 		return output;
 	}
