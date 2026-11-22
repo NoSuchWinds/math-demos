@@ -26,13 +26,41 @@
 	<Popover>
 		<Popover.Trigger
 			class={cn(
-				'size-7 cursor-pointer rounded-full border-3 border-primary shadow',
+				'relative flex size-7 cursor-pointer flex-col items-center justify-center overflow-clip rounded-full shadow',
 				graphic.visible ? 'bg-primary' : 'opacity-40'
 			)}
 			style="
         --primary: {graphic.color.hex};
       "
-		></Popover.Trigger>
+		>
+			<div class="absolute inset-0 rounded-full border-3 border-primary"></div>
+			<div
+				class={cn(
+					'z-10 flex rotate-45 flex-col',
+					!graphic.visible && 'invisible',
+					graphic.style === 'solid' ? 'h-full bg-white' : 'h-fit'
+				)}
+				style="
+					width: {graphic.thickness}px;
+					opacity: {graphic.opacity};
+				"
+			>
+				{#if graphic.style !== 'solid'}
+					{const length = $derived(
+						graphic.style === 'dotted' ? graphic.thickness : graphic.thickness * 2
+					)}
+					{let numDashes = $derived(
+						Math.ceil(28 / length) % 2 === 0 ? Math.ceil(28 / length) + 1 : Math.ceil(28 / length)
+					)}
+					{#each Array(numDashes).fill(undefined) as _, i}
+						<div
+							class={cn('w-full rounded-full', i % 2 === 1 && 'bg-white')}
+							style="height: {length}px;"
+						></div>
+					{/each}
+				{/if}
+			</div>
+		</Popover.Trigger>
 		<Popover.Content class="flex w-48 flex-col gap-4 rounded-md">
 			<div class="grid grid-cols-2 gap-2">
 				<div class="flex w-full flex-col items-start gap-1">
