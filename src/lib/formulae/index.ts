@@ -1,5 +1,5 @@
 import { Variable, type Argument } from './types.ts';
-import { parseEquality } from './parse.ts';
+import { parseEquality } from './parseEquality.ts';
 import * as Operations from './operations.ts';
 
 export function parseXY(input: string): ((x: number, y: number) => number) | null {

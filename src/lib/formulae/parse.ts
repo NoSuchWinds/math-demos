@@ -1,90 +1,11 @@
 import { constants } from './constants.ts';
-import { Operations, type Argument, Variable, Num, type Operation } from './types.ts';
-
-// prettier-ignore
-// const parenFns = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'asin', 'acos', 'atan', 'acsc', 'asec', 'acot', 'sinh', 'cosh', 'tanh', 'csch', 'sech', 'coth', 'asinh', 'acosh', 'atanh', 'acsch', 'asech', 'acoth', 'sqrt', 'log', 'ln', 'log2', 'log10', 'abs', 'floor', 'ceil', 'round', 'sign', 'logn', 'min', 'max', 'mod', 'atan2'];
-const singleVarParenthesesFns = {
-	sin: Operations.Sin,
-	cos: Operations.Cos,
-	tan: Operations.Tan,
-	csc: Operations.Csc,
-	sec: Operations.Sec,
-	cot: Operations.Cot,
-	asin: Operations.Asin,
-	acos: Operations.Acos,
-	atan: Operations.Atan,
-	acsc: Operations.Acsc,
-	asec: Operations.Asec,
-	acot: Operations.Acot,
-	sinh: Operations.Sinh,
-	cosh: Operations.Cosh,
-	tanh: Operations.Tanh,
-	csch: Operations.Csch,
-	sech: Operations.Sech,
-	coth: Operations.Coth,
-	asinh: Operations.Asinh,
-	acosh: Operations.Acosh,
-	atanh: Operations.Atanh,
-	acsch: Operations.Acsch,
-	asech: Operations.Asech,
-	acoth: Operations.Acoth,
-	sqrt: Operations.Sqrt,
-	"√": Operations.Sqrt,
-	log: Operations.LogE,
-	ln: Operations.LogE,
-	log2: Operations.Log2,
-	log10: Operations.Log10,
-	abs: Operations.Abs,
-	floor: Operations.Floor,
-	ceil: Operations.Ceil,
-	round: Operations.Round,
-	sign: Operations.Sign
-};
-const multiVarParenthesesFns = {
-	logn: Operations.LogN,
-	min: Operations.Min,
-	max: Operations.Max,
-	mod: Operations.Mod,
-	atan2: Operations.Atan2,
-	nthroot: Operations.NthRoot
-};
-const parenFns = [
-	Object.keys(singleVarParenthesesFns),
-	Object.keys(multiVarParenthesesFns)
-].flat() as (keyof typeof singleVarParenthesesFns | keyof typeof multiVarParenthesesFns)[];
-type binaryInfixOperation =
-	| typeof Operations.Add
-	| typeof Operations.Sub
-	| typeof Operations.Mul
-	| typeof Operations.Div
-	| typeof Operations.Exp;
-
-/**
- * Parse formulas in the form "[expression]=[expression]"
- * @param input Formula string, like "y=x^2"
- * @param varList Dictionary of variables allowed in `input`
- * @param defaultVar (optional) If `input` has no equals sign, coerce it to be equal to this variable ("x^2" becomes "y=x^2")
- * @param constList Dictionary of constants allowed in `input`
- * @returns An evaluable `Argument`
- */
-export function parseEquality(
-	input: string,
-	varList: Record<string, Argument>,
-	defaultVar?: Variable,
-	constList: Record<string, Num> = constants
-): Argument | null {
-	const parts = input.split('=');
-	if (defaultVar && parts.length === 1 && !parts[0].includes(defaultVar.name)) {
-		const parsed = parse(parts[0], varList, constList);
-		if (parsed === null) return null;
-		return new Operations.Sub(defaultVar, parsed);
-	}
-	if (parts.length !== 2) return null;
-	const leftParsed = parse(parts[0], varList, constList);
-	const rightParsed = parse(parts[1], varList, constList);
-	if (leftParsed === null || rightParsed === null) return null;
-	return new Operations.Sub(leftParsed, rightParsed);
-}
+import {
+	parenFns,
+	singleVarParenthesesFns,
+	multiVarParenthesesFns,
+	type binaryInfixOperation
+} from './operation-groups.ts';
+import { Operations, type Argument, Num, type Operation } from './types.ts';
 
 /**
  * Parses a string into an Argument. Returns null if the input contains syntax errors.
