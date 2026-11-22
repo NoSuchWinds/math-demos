@@ -29,6 +29,7 @@ const singleVarParenthesesFns = {
 	asech: Operations.Asech,
 	acoth: Operations.Acoth,
 	sqrt: Operations.Sqrt,
+	"√": Operations.Sqrt,
 	log: Operations.LogE,
 	ln: Operations.LogE,
 	log2: Operations.Log2,
