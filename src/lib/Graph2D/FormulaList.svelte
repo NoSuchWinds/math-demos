@@ -82,7 +82,7 @@
 					newFormulaFn={newFormula}
 				/>
 			{/each}
-			<button class="relative" aria-hidden="true" onclick={() => newFormula()}>
+			<div class="relative cursor-pointer" aria-hidden="true" onclick={() => newFormula()}>
 				<div class="flex h-10 flex-row items-stretch">
 					<div class="w-15 bg-secondary"></div>
 					<div class="border-l"></div>
@@ -90,17 +90,19 @@
 				<div
 					class="absolute inset-0 bg-[linear-gradient(to_top,var(--background),color(from_var(--background)_srgb_r_g_b/0)_100%)]"
 				></div>
-			</button>
+			</div>
 			<div class="h-10"></div>
 		</div>
 	</div>
-	<Button
-		size="icon-lg"
-		variant="secondary"
-		class="absolute right-2 bottom-2 z-20 shadow"
-		onclick={() => newFormula()}
-		aria-label="New formula"
-	>
-		<Plus />
-	</Button>
+	<div class="absolute right-2 bottom-2 z-20 rounded-lg bg-background shadow-md">
+		<Button
+			size="icon-lg"
+			variant="default"
+			class="rounded-lg border-0"
+			onclick={() => newFormula()}
+			aria-label="New formula"
+		>
+			<Plus class="size-5" />
+		</Button>
+	</div>
 </div>
