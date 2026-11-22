@@ -98,29 +98,8 @@ export function parse(
 ): Argument | null {
 	if (input === '') return null;
 
-	// Numbers end recursion
-	const asFloat = Number(input);
-	if (!isNaN(asFloat)) return new Num(asFloat);
-
-	// Variables end recursion
-	if (input in varList) return varList[input];
-
-	// Constants end recursion
-	if (input in constList) return constList[input];
-
-	// e.g. 2x, 3pi
-	for (const varName of Object.keys(varList)) {
-		if (input.substring(input.length - varName.length) === varName) {
-			const asFloat = Number(input.substring(0, input.length - varName.length));
-			if (!isNaN(asFloat)) return new Operations.Mul(new Num(asFloat), varList[varName]);
-		}
-	}
-	for (const constName of Object.keys(constList)) {
-		if (input.substring(input.length - constName.length) === constName) {
-			const asFloat = Number(input.substring(0, input.length - constName.length));
-			if (!isNaN(asFloat)) return new Operations.Mul(new Num(asFloat), constList[constName]);
-		}
-	}
+	const singlet = parseSinglet(input);
+	if (singlet !== null) return singlet;
 
 	// Parentheses
 	if (input.matchAll(/\(/g).toArray().length !== input.matchAll(/\)/g).toArray().length)
@@ -205,6 +184,40 @@ export function parse(
 	if (combinedByExponent.length !== 1) return null;
 	if (typeof combinedByExponent[0] === 'string') return null;
 	return combinedByExponent[0];
+
+	// Parses "2.5", "-2", "x", "-x", "-2pi", "e", etc.
+	function parseSinglet(input: string): Argument | null {
+		// Number, e.g. "4", "1.5", "-7"
+		const asFloat = Number(input);
+		if (!isNaN(asFloat)) return new Num(asFloat);
+
+		// Variable, e.g. "x"
+		if (input in varList) return varList[input];
+
+		// Constant, e.g. "pi"
+		if (input in constList) return constList[input];
+
+		// Implicit multiplication, e.g. 2x, 3pi
+		for (const varName of Object.keys(varList)) {
+			if (input.substring(input.length - varName.length) === varName) {
+				const beforeVar = input.substring(0, input.length - varName.length);
+				let asFloat = Number(beforeVar);
+				if (beforeVar === '-') asFloat = -1;
+				if (!isNaN(asFloat)) return new Operations.Mul(new Num(asFloat), varList[varName]);
+			}
+		}
+		for (const constName of Object.keys(constList)) {
+			if (input.substring(input.length - constName.length) === constName) {
+				const beforeConst = input.substring(0, input.length - constName.length);
+				let asFloat = Number(beforeConst);
+				if (beforeConst === '-') asFloat = -1;
+				if (!isNaN(asFloat)) return new Operations.Mul(new Num(asFloat), constList[constName]);
+			}
+		}
+
+		// Not a singlet
+		return null;
+	}
 
 	function parseInfixes(
 		input: (string | Argument)[],
