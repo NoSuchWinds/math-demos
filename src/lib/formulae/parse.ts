@@ -108,10 +108,24 @@ export function parse(
 	// Constants end recursion
 	if (input in constList) return constList[input];
 
+	// e.g. 2x, 3pi
+	for (const varName of Object.keys(varList)) {
+		if (input.substring(input.length - varName.length) === varName) {
+			const asFloat = Number(input.substring(0, input.length - varName.length));
+			if (!isNaN(asFloat)) return new Operations.Mul(new Num(asFloat), varList[varName]);
+		}
+	}
+	for (const constName of Object.keys(constList)) {
+		if (input.substring(input.length - constName.length) === constName) {
+			const asFloat = Number(input.substring(0, input.length - constName.length));
+			if (!isNaN(asFloat)) return new Operations.Mul(new Num(asFloat), constList[constName]);
+		}
+	}
+
 	// Parentheses
 	if (input.matchAll(/\(/g).toArray().length !== input.matchAll(/\)/g).toArray().length)
 		return null;
-	let splitByParens: (string | Argument)[] = [];
+	const splitByParens: (string | Argument)[] = [];
 	let pos = 0;
 	while (pos < input.length) {
 		const parenPair = findFirstParenPair(input, pos);
@@ -124,6 +138,7 @@ export function parse(
 		pos = parenPair[1] + 1;
 
 		// Handle parentheses functions
+
 		// paren function direclty preceding `(`
 		const matchingFn = parenFns.find(
 			(fn) => beforeParenStr.substring(beforeParenStr.length - fn.length) === fn
