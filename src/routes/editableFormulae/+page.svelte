@@ -5,7 +5,7 @@
 </script>
 
 <div class="grid h-dvh grid-cols-[1fr_24rem]">
-	<G2D.Renderer {graph} class="h-full" />
+	<G2D.Renderer {graph} moveableView={true} class="h-full" />
 
 	<div class="overflow-hidden border-l shadow-lg">
 		<G2D.FormulaList {graph} />
