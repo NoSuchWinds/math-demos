@@ -105,7 +105,7 @@ export class Graph2D {
 		Object.assign(this.axes, axes);
 		this.numLayers = numLayers;
 		this.defaultLayer = defaultLayer;
-		for (let i = 0; i < this.numLayers; i++) this.layers.push(new GraphLayer(this));
+		for (let i = 0; i < this.numLayers; i++) this.layers.push(new GraphLayer(this, i));
 	}
 
 	add(objs: VisualObject | VisualObject[], layer: number = this.defaultLayer) {

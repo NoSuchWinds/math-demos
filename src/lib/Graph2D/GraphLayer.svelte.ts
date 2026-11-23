@@ -25,12 +25,14 @@ import { Equation2_2 } from '$lib/Equation2_2';
 
 export class Graph2DLayer {
 	parent: Graph;
+	layerNum: number;
 	cvs: HTMLCanvasElement | null = null;
 	ctx: CanvasRenderingContext2D | null = null;
 	objects: VisualObject[] = $state([]);
 
-	constructor(parent: Graph) {
+	constructor(parent: Graph, layerNum: number) {
 		this.parent = parent;
+		this.layerNum = layerNum;
 	}
 
 	setCanvas(canvas: HTMLCanvasElement) {
@@ -57,7 +59,9 @@ export class Graph2DLayer {
 		this.objects.forEach((obj) => {
 			if (obj.visible && !obj.drawAboveAxes) this.drawObject(obj);
 		});
-		if (this.parent.axes.show) this.drawAxes();
+		if (this.parent.gridLines.show && this.parent.gridLines.layer === this.layerNum)
+			this.drawGridlines();
+		if (this.parent.axes.show && this.parent.axes.layer === this.layerNum) this.drawAxes();
 		this.objects.forEach((obj) => {
 			if (obj.visible && obj.drawAboveAxes) this.drawObject(obj);
 		});
