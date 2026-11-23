@@ -4,10 +4,15 @@
 		class?: string;
 	} & (
 		| {
+				moveableView?: boolean;
+		  }
+		| {
 				heightFromRatio: number;
+				moveableView?: false;
 		  }
 		| {
 				widthFromRatio: number;
+				moveableView?: false;
 		  }
 		| {}
 	);
@@ -22,8 +27,12 @@
 	import RendererLayer from './RendererLayer.svelte';
 	import MoveableRectangleRenderer from './interactables/MoveableRectangleRenderer.svelte';
 	import MoveableCircleRenderer from './interactables/MoveableCircleRenderer.svelte';
+	import { deepCloneAttribute } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 	let { graph, class: className = '', ...restProps }: Graph2DProps = $props();
+	let moveableView: boolean = $derived(
+		'moveableView' in restProps ? (restProps.moveableView ?? false) : false
+	);
 
 	let hoverActive: boolean = $state(false);
 	let hoverXpx: number = $state(0);
@@ -65,6 +74,29 @@
 			});
 			container.addEventListener('mouseleave', () => {
 				hoverActive = false;
+			});
+		}
+
+		if (moveableView) {
+			container.addEventListener('mousedown', (e) => {
+				const downX = e.clientX;
+				const downY = e.clientY;
+				const { xMin, xMax, yMin, yMax } = graph.bounds;
+				document.addEventListener('mousemove', handleMove);
+				document.addEventListener('mouseup', () =>
+					document.removeEventListener('mousemove', handleMove)
+				);
+
+				function handleMove(e: MouseEvent) {
+					const dxPx = downX - e.clientX;
+					const dyPx = e.clientY - downY;
+					const dx = graph.pxToCartLengthX(dxPx);
+					const dy = graph.pxToCartLengthY(dyPx);
+					((graph.bounds.xMin = xMin + dx),
+						(graph.bounds.xMax = xMax + dx),
+						(graph.bounds.yMin = yMin + dy),
+						(graph.bounds.yMax = yMax + dy));
+				}
 			});
 		}
 
