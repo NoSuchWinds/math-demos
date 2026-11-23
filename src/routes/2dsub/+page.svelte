@@ -12,15 +12,13 @@
 	import VarValue from '$lib/VarValue.svelte';
 	import { Vec2 } from '$lib/vec.svelte';
 	import { convertLatexToMathMl } from 'mathlive/ssr';
+	import { polar, polar_reverse, eisenstein, eisenstein_reverse } from './coordSystems';
 
 	let POINT_VISIBLE = $state(true);
 	let RECT_VISIBLE = $state(true);
 	let CIRCLE_VISIBLE = $state(true);
 
-	const xFn = new Equation2_1((u: number, v: number) => u * Math.cos(v));
-	const yFn = new Equation2_1((u: number, v: number) => u * Math.sin(v));
-	const uFn = new Equation2_1((x: number, y: number) => Math.sqrt(x * x + y * y));
-	const vFn = new Equation2_1((x: number, y: number) => Math.atan2(y, x));
+	const system = polar;
 
 	const xyGraph = new G2D.Graph({ numLayers: 2, bounds: { xMin: -2, xMax: 2, yMin: -2, yMax: 2 } });
 	const uvGraph = new G2D.Graph({
@@ -41,8 +39,8 @@
 
 	function convertXYtoUV(line: Equation2_1): Equation2_1 {
 		return new Equation2_1((u: number, v: number) => {
-			const x = xFn.eq(u, v);
-			const y = yFn.eq(u, v);
+			const x = system.xFn.eq(u, v);
+			const y = system.yFn.eq(u, v);
 			return line.eq(x, y);
 		});
 	}
@@ -65,8 +63,8 @@
 
 	let testPointX = $state(0);
 	let testPointY = $state(0);
-	let testPointU = $derived(uFn.eq(testPointX, testPointY));
-	let testPointV = $derived(vFn.eq(testPointX, testPointY));
+	let testPointU = $derived(system.uFn.eq(testPointX, testPointY));
+	let testPointV = $derived(system.vFn.eq(testPointX, testPointY));
 	const xyTestPoint = new G2D.Point(
 		GS(
 			() => testPointX,
@@ -81,16 +79,16 @@
 		GS(
 			() => testPointU,
 			(val: number) => {
-				const newX = xFn.eq(val, testPointV);
-				const newY = yFn.eq(val, testPointV);
+				const newX = system.xFn.eq(val, testPointV);
+				const newY = system.yFn.eq(val, testPointV);
 				[testPointX, testPointY] = [newX, newY];
 			}
 		),
 		GS(
 			() => testPointV,
 			(val: number) => {
-				const newX = xFn.eq(testPointU, val);
-				const newY = yFn.eq(testPointU, val);
+				const newX = system.xFn.eq(testPointU, val);
+				const newY = system.yFn.eq(testPointU, val);
 				[testPointX, testPointY] = [newX, newY];
 			}
 		)
@@ -131,8 +129,8 @@
 		(eq) =>
 			new Equation1_2((t: number) => {
 				const [x, y] = eq.eq(t);
-				const u = uFn.eq(x, y);
-				const v = vFn.eq(x, y);
+				const u = system.uFn.eq(x, y);
+				const v = system.vFn.eq(x, y);
 				return [u, v];
 			})
 	);
@@ -164,8 +162,8 @@
 		new G2D.LineLikeGraphic({
 			obj: new Equation1_2((t: number) => {
 				const [x, y] = circle.toParametric().eq(t);
-				const u = uFn.eq(x, y);
-				const v = vFn.eq(x, y);
+				const u = system.uFn.eq(x, y);
+				const v = system.vFn.eq(x, y);
 				return [u, v];
 			}),
 			color: C('lime'),
