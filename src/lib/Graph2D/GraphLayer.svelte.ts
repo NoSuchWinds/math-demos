@@ -170,6 +170,7 @@ export class Graph2DLayer {
 
 	drawAxes() {
 		if (!this.cvs || !this.ctx) throw new Error('No canvas');
+		this.drawGridlines();
 		this.drawHorizontalLine(0, this.parent.axes.color.hex, this.parent.axes.width);
 		this.drawVerticalLine(0, this.parent.axes.color.hex, this.parent.axes.width);
 		if (this.parent.axes.showArrows) {
@@ -195,6 +196,32 @@ export class Graph2DLayer {
 			const xPos = rightTarget - metrics.actualBoundingBoxRight;
 			const yPos = topTarget + metrics.fontBoundingBoxAscent;
 			this.ctx.fillText(this.parent.axes.yLabel, xPos, yPos);
+		}
+	}
+
+	drawGridlines() {
+		if (!this.cvs || !this.ctx) throw new Error('No canvas');
+		const MAJOR_SPACING_TARGET_PX: number = 80;
+
+		const majorSpacingTargetCartX = this.parent.pxToCartLengthX(MAJOR_SPACING_TARGET_PX);
+		const snapTo10X = Math.pow(10, Math.floor(Math.log10(majorSpacingTargetCartX)));
+		const candidatesX = [snapTo10X * 2, snapTo10X * 5, snapTo10X * 10];
+		const spacingCartX = candidatesX.find((e) => e >= majorSpacingTargetCartX)!;
+
+		const majorSpacingTargetCartY = this.parent.pxToCartLengthY(MAJOR_SPACING_TARGET_PX);
+		const snapTo10Y = Math.pow(10, Math.floor(Math.log10(majorSpacingTargetCartY)));
+		const candidatesY = [snapTo10Y * 2, snapTo10Y * 5, snapTo10Y * 10];
+		const spacingCartY = candidatesY.find((e) => e >= majorSpacingTargetCartY)!;
+
+		let majorPosX = Math.ceil(this.parent.bounds.xMin / spacingCartX) * spacingCartX;
+		while (majorPosX < this.parent.bounds.xMax) {
+			this.drawVerticalLine(majorPosX, '#aaaaaa', 1);
+			majorPosX += spacingCartX;
+		}
+		let majorPosY = Math.ceil(this.parent.bounds.yMin / spacingCartY) * spacingCartY;
+		while (majorPosY < this.parent.bounds.yMax) {
+			this.drawHorizontalLine(majorPosY, '#aaaaaa', 1);
+			majorPosY += spacingCartY;
 		}
 	}
 
