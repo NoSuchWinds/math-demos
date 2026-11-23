@@ -87,7 +87,7 @@ export class Graph2D {
 		yLabel: 'y',
 		layer: 0
 	});
-	gridLines: {
+	gridlines: {
 		show: boolean;
 		showMinor: boolean;
 		layer: number;

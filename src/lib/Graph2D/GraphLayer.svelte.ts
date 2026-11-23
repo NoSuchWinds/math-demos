@@ -59,7 +59,7 @@ export class Graph2DLayer {
 		this.objects.forEach((obj) => {
 			if (obj.visible && !obj.drawAboveAxes) this.drawObject(obj);
 		});
-		if (this.parent.gridLines.show && this.parent.gridLines.layer === this.layerNum)
+		if (this.parent.gridlines.show && this.parent.gridlines.layer === this.layerNum)
 			this.drawGridlines();
 		if (this.parent.axes.show && this.parent.axes.layer === this.layerNum) this.drawAxes();
 		this.objects.forEach((obj) => {
@@ -218,7 +218,7 @@ export class Graph2DLayer {
 		const majorSpacingY_i = candidatesY.findIndex((e) => e >= majorSpacingTargetCartY)!;
 		const majorSpacingY = candidatesY[majorSpacingY_i];
 
-		if (this.parent.gridLines.showMinor) {
+		if (this.parent.gridlines.showMinor) {
 			const numMinorX = majorSpacingX_i === 0 ? 4 : 5;
 			const numMinorY = majorSpacingY_i === 0 ? 4 : 5;
 			const minorSpacingX = majorSpacingX / numMinorX;
