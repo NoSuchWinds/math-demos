@@ -98,6 +98,33 @@
 						(graph.bounds.yMax = yMax + dy));
 				}
 			});
+
+			container.addEventListener('wheel', (e) => {
+				const ZOOM_SPEED = 0.98;
+
+				e.preventDefault();
+				const boundingBox = container.getBoundingClientRect();
+				const zoomCenterX = graph.pxToCartX(e.clientX - boundingBox.left);
+				const zoomCenterY = graph.pxToCartY(e.clientY - boundingBox.top);
+				const leftShare = (zoomCenterX - graph.bounds.left) / graph.bounds.width;
+				const rightShare = 1 - leftShare;
+				const bottomShare = (zoomCenterY - graph.bounds.bottom) / graph.bounds.height;
+				const topShare = 1 - bottomShare;
+
+				const targetWidth = graph.bounds.width * Math.pow(ZOOM_SPEED, -e.deltaY);
+				const targetHeight = graph.bounds.height * Math.pow(ZOOM_SPEED, -e.deltaY);
+
+				const dWidth = targetWidth - graph.bounds.width;
+				const dHeight = targetHeight - graph.bounds.height;
+
+				graph.bounds.xMin -= dWidth * leftShare;
+				graph.bounds.xMax += dWidth * rightShare;
+				graph.bounds.yMin -= dHeight * bottomShare;
+				graph.bounds.yMax += dHeight * topShare;
+
+				console.log(graph.bounds.width, targetWidth);
+				console.log(graph.bounds.height, targetHeight);
+			});
 		}
 
 		return () => {
