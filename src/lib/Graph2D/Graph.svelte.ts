@@ -87,6 +87,15 @@ export class Graph2D {
 		yLabel: 'y',
 		layer: 0
 	});
+	gridLines: {
+		show: boolean;
+		showMinor: boolean;
+		layer: number;
+	} = $state({
+		show: true,
+		showMinor: true,
+		layer: 0
+	});
 	numLayers: number;
 	defaultLayer: number;
 	layers: GraphLayer[] = [];

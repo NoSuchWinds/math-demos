@@ -170,7 +170,6 @@ export class Graph2DLayer {
 
 	drawAxes() {
 		if (!this.cvs || !this.ctx) throw new Error('No canvas');
-		this.drawGridlines();
 		this.drawHorizontalLine(0, this.parent.axes.color.hex, this.parent.axes.width);
 		this.drawVerticalLine(0, this.parent.axes.color.hex, this.parent.axes.width);
 		if (this.parent.axes.showArrows) {
@@ -206,22 +205,58 @@ export class Graph2DLayer {
 		const majorSpacingTargetCartX = this.parent.pxToCartLengthX(MAJOR_SPACING_TARGET_PX);
 		const snapTo10X = Math.pow(10, Math.floor(Math.log10(majorSpacingTargetCartX)));
 		const candidatesX = [snapTo10X * 2, snapTo10X * 5, snapTo10X * 10];
-		const spacingCartX = candidatesX.find((e) => e >= majorSpacingTargetCartX)!;
+		const majorSpacingX_i = candidatesX.findIndex((e) => e >= majorSpacingTargetCartX)!;
+		const majorSpacingX = candidatesX[majorSpacingX_i];
 
 		const majorSpacingTargetCartY = this.parent.pxToCartLengthY(MAJOR_SPACING_TARGET_PX);
 		const snapTo10Y = Math.pow(10, Math.floor(Math.log10(majorSpacingTargetCartY)));
 		const candidatesY = [snapTo10Y * 2, snapTo10Y * 5, snapTo10Y * 10];
-		const spacingCartY = candidatesY.find((e) => e >= majorSpacingTargetCartY)!;
+		const majorSpacingY_i = candidatesY.findIndex((e) => e >= majorSpacingTargetCartY)!;
+		const majorSpacingY = candidatesY[majorSpacingY_i];
 
-		let majorPosX = Math.ceil(this.parent.bounds.xMin / spacingCartX) * spacingCartX;
-		while (majorPosX < this.parent.bounds.xMax) {
-			this.drawVerticalLine(majorPosX, '#aaaaaa', 1);
-			majorPosX += spacingCartX;
-		}
-		let majorPosY = Math.ceil(this.parent.bounds.yMin / spacingCartY) * spacingCartY;
-		while (majorPosY < this.parent.bounds.yMax) {
-			this.drawHorizontalLine(majorPosY, '#aaaaaa', 1);
-			majorPosY += spacingCartY;
+		if (this.parent.gridLines.showMinor) {
+			const numMinorX = majorSpacingX_i === 0 ? 4 : 5;
+			const numMinorY = majorSpacingY_i === 0 ? 4 : 5;
+			const minorSpacingX = majorSpacingX / numMinorX;
+			const minorSpacingY = majorSpacingY / numMinorY;
+
+			for (
+				let i = 0, minorPosX = Math.floor(this.parent.bounds.xMin / majorSpacingX) * majorSpacingX;
+				minorPosX < this.parent.bounds.xMax;
+				i++, minorPosX += minorSpacingX
+			) {
+				if (minorPosX <= this.parent.bounds.xMin) continue;
+				const isMajor = i % numMinorX === 0;
+				const color = isMajor ? '#aaa' : '#ddd';
+				this.drawVerticalLine(minorPosX, color, 1);
+			}
+
+			for (
+				let i = 0, minorPosY = Math.floor(this.parent.bounds.yMin / majorSpacingY) * majorSpacingY;
+				minorPosY < this.parent.bounds.yMax;
+				i++, minorPosY += minorSpacingY
+			) {
+				if (minorPosY <= this.parent.bounds.xMin) continue;
+				const isMajor = i % numMinorY === 0;
+				const color = isMajor ? '#aaa' : '#ddd';
+				this.drawHorizontalLine(minorPosY, color, 1);
+			}
+		} else {
+			for (
+				let majorPosX = Math.ceil(this.parent.bounds.xMin / majorSpacingX) * majorSpacingX;
+				majorPosX < this.parent.bounds.xMax;
+				majorPosX += majorSpacingX
+			) {
+				this.drawVerticalLine(majorPosX, '#aaaaaa', 1);
+			}
+
+			for (
+				let majorPosY = Math.ceil(this.parent.bounds.yMin / majorSpacingY) * majorSpacingY;
+				majorPosY < this.parent.bounds.yMax;
+				majorPosY += majorSpacingY
+			) {
+				this.drawHorizontalLine(majorPosY, '#aaaaaa', 1);
+			}
 		}
 	}
 
