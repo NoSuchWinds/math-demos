@@ -277,7 +277,7 @@ export class Graph2DLayer {
 				minorPosY < this.parent.bounds.yMax;
 				i++, minorPosY += minorSpacingY
 			) {
-				if (minorPosY <= this.parent.bounds.xMin) continue;
+				if (minorPosY <= this.parent.bounds.yMin) continue;
 				const isMajor = i % numMinorY === 0;
 				const color = isMajor ? '#aaa' : '#ddd';
 				this.drawHorizontalLine(minorPosY, color, 1);
