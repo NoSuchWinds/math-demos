@@ -216,26 +216,29 @@ export class Graph2DLayer {
 		const majorSpacingY_i = candidatesY.findIndex((e) => e >= majorSpacingTargetCartY)!;
 		const majorSpacingY = candidatesY[majorSpacingY_i];
 
-		this.ctx.fillStyle = 'black';
 		this.ctx.font = '14px sans-serif';
 
 		const TEXT_PADDING = 4;
 		let baselineXAxis: 'top' | 'bottom' = 'top';
+		let colorXAxis = '#999';
 		const xAxisTextPosY = ((): number => {
 			if (0 > this.parent.bounds.top) return TEXT_PADDING;
 			if (0 < this.parent.bounds.bottom) {
 				baselineXAxis = 'bottom';
 				return this.parent.heightPx - TEXT_PADDING;
 			}
+			colorXAxis = 'black';
 			return this.parent.cartToPxY(0) + TEXT_PADDING;
 		})();
 		let alignYAxis: 'right' | 'left' = 'right';
+		let colorYAxis = '#999';
 		const yAxisTextPosX = ((): number => {
 			if (0 < this.parent.bounds.left) {
 				alignYAxis = 'left';
 				return TEXT_PADDING;
 			}
 			if (0 > this.parent.bounds.right) return this.parent.widthPx - TEXT_PADDING;
+			colorYAxis = 'black';
 			return this.parent.cartToPxX(0) - TEXT_PADDING;
 		})();
 
@@ -250,6 +253,7 @@ export class Graph2DLayer {
 			this.ctx.textAlign = 'center';
 			this.ctx.textBaseline = baselineXAxis;
 
+			this.ctx.fillStyle = colorXAxis;
 			for (
 				let i = 0, minorPosX = Math.floor(this.parent.bounds.xMin / majorSpacingX) * majorSpacingX;
 				minorPosX < this.parent.bounds.xMax;
@@ -272,6 +276,7 @@ export class Graph2DLayer {
 			this.ctx.textAlign = alignYAxis;
 			this.ctx.textBaseline = 'middle';
 
+			this.ctx.fillStyle = colorYAxis;
 			for (
 				let i = 0, minorPosY = Math.floor(this.parent.bounds.yMin / majorSpacingY) * majorSpacingY;
 				minorPosY < this.parent.bounds.yMax;
@@ -291,13 +296,14 @@ export class Graph2DLayer {
 			}
 
 			this.ctx.textBaseline = baselineXAxis;
+			if (colorXAxis !== 'black' || colorYAxis !== 'black') this.ctx.fillStyle = '#999';
 			if (weForgotToDraw0) this.ctx.fillText('0', yAxisTextPosX, xAxisTextPosY);
 		} else {
 			let weForgotToDraw0: boolean = false;
 
 			this.ctx.textAlign = 'center';
 			this.ctx.textBaseline = baselineXAxis;
-
+			this.ctx.fillStyle = colorXAxis;
 			for (
 				let majorPosX = (Math.floor(this.parent.bounds.xMin / majorSpacingX) + 1) * majorSpacingX;
 				majorPosX < this.parent.bounds.xMax;
@@ -315,7 +321,7 @@ export class Graph2DLayer {
 
 			this.ctx.textAlign = alignYAxis;
 			this.ctx.textBaseline = 'middle';
-
+			this.ctx.fillStyle = colorYAxis;
 			for (
 				let majorPosY = (Math.floor(this.parent.bounds.yMin / majorSpacingY) + 1) * majorSpacingY;
 				majorPosY < this.parent.bounds.yMax;
@@ -330,6 +336,10 @@ export class Graph2DLayer {
 					else this.ctx.fillText(textValue, yAxisTextPosX, posY);
 				}
 			}
+
+			this.ctx.textBaseline = baselineXAxis;
+			if (colorXAxis !== 'black' || colorYAxis !== 'black') this.ctx.fillStyle = '#999';
+			if (weForgotToDraw0) this.ctx.fillText('0', yAxisTextPosX, xAxisTextPosY);
 		}
 	}
 
