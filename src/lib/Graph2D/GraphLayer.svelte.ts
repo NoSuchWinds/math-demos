@@ -25,12 +25,14 @@ import { Equation2_2 } from '$lib/Equation2_2';
 
 export class Graph2DLayer {
 	parent: Graph;
+	layerNum: number;
 	cvs: HTMLCanvasElement | null = null;
 	ctx: CanvasRenderingContext2D | null = null;
 	objects: VisualObject[] = $state([]);
 
-	constructor(parent: Graph) {
+	constructor(parent: Graph, layerNum: number) {
 		this.parent = parent;
+		this.layerNum = layerNum;
 	}
 
 	setCanvas(canvas: HTMLCanvasElement) {
@@ -57,7 +59,9 @@ export class Graph2DLayer {
 		this.objects.forEach((obj) => {
 			if (obj.visible && !obj.drawAboveAxes) this.drawObject(obj);
 		});
-		if (this.parent.axes.show) this.drawAxes();
+		if (this.parent.gridlines.show && this.parent.gridlines.layer === this.layerNum)
+			this.drawGridlines();
+		if (this.parent.axes.show && this.parent.axes.layer === this.layerNum) this.drawAxes();
 		this.objects.forEach((obj) => {
 			if (obj.visible && obj.drawAboveAxes) this.drawObject(obj);
 		});
@@ -180,21 +184,131 @@ export class Graph2DLayer {
 		}
 		if (this.parent.axes.xLabel !== null) {
 			this.ctx.font = 'italic 1em serif';
-			const rightTarget = this.parent.widthPx - 10;
-			const topTarget = this.parent.cartToPxY(0) + 10;
-			const metrics = this.ctx.measureText(this.parent.axes.xLabel);
-			const xPos = rightTarget - metrics.actualBoundingBoxRight;
-			const yPos = topTarget + metrics.fontBoundingBoxAscent;
-			this.ctx.fillText(this.parent.axes.xLabel, xPos, yPos);
+			this.ctx.textBaseline = 'bottom';
+			this.ctx.textAlign = 'right';
+			this.ctx.fillText(
+				this.parent.axes.xLabel,
+				this.parent.widthPx - 10,
+				this.parent.cartToPxY(0) - 10
+			);
 		}
 		if (this.parent.axes.yLabel !== null) {
 			this.ctx.font = 'italic 1em serif';
-			const rightTarget = this.parent.cartToPxX(0) - 10;
-			const topTarget = 10;
-			const metrics = this.ctx.measureText(this.parent.axes.yLabel);
-			const xPos = rightTarget - metrics.actualBoundingBoxRight;
-			const yPos = topTarget + metrics.fontBoundingBoxAscent;
-			this.ctx.fillText(this.parent.axes.yLabel, xPos, yPos);
+			this.ctx.textBaseline = 'top';
+			this.ctx.textAlign = 'left';
+			this.ctx.fillText(this.parent.axes.yLabel, this.parent.cartToPxX(0) + 10, 10);
+		}
+	}
+
+	drawGridlines() {
+		if (!this.cvs || !this.ctx) throw new Error('No canvas');
+		const MAJOR_SPACING_TARGET_PX: number = 80;
+
+		const majorSpacingTargetCartX = this.parent.pxToCartLengthX(MAJOR_SPACING_TARGET_PX);
+		const snapTo10X = Math.pow(10, Math.floor(Math.log10(majorSpacingTargetCartX)));
+		const candidatesX = [snapTo10X * 2, snapTo10X * 5, snapTo10X * 10];
+		const majorSpacingX_i = candidatesX.findIndex((e) => e >= majorSpacingTargetCartX)!;
+		const majorSpacingX = candidatesX[majorSpacingX_i];
+
+		const majorSpacingTargetCartY = this.parent.pxToCartLengthY(MAJOR_SPACING_TARGET_PX);
+		const snapTo10Y = Math.pow(10, Math.floor(Math.log10(majorSpacingTargetCartY)));
+		const candidatesY = [snapTo10Y * 2, snapTo10Y * 5, snapTo10Y * 10];
+		const majorSpacingY_i = candidatesY.findIndex((e) => e >= majorSpacingTargetCartY)!;
+		const majorSpacingY = candidatesY[majorSpacingY_i];
+
+		this.ctx.fillStyle = 'black';
+		this.ctx.font = '14px sans-serif';
+
+		const TEXT_PADDING = 4;
+		let baselineXAxis: 'top' | 'bottom' = 'top';
+		const xAxisTextPosY = ((): number => {
+			if (0 > this.parent.bounds.top) return TEXT_PADDING;
+			if (0 < this.parent.bounds.bottom) {
+				baselineXAxis = 'bottom';
+				return this.parent.heightPx - TEXT_PADDING;
+			}
+			return this.parent.cartToPxY(0) + TEXT_PADDING;
+		})();
+		let alignYAxis: 'right' | 'left' = 'right';
+		const yAxisTextPosX = ((): number => {
+			if (0 < this.parent.bounds.left) {
+				alignYAxis = 'left';
+				return TEXT_PADDING;
+			}
+			if (0 > this.parent.bounds.right) return this.parent.widthPx - TEXT_PADDING;
+			return this.parent.cartToPxX(0) - TEXT_PADDING;
+		})();
+
+		if (this.parent.gridlines.showMinor) {
+			const numMinorX = majorSpacingX_i === 0 ? 4 : 5;
+			const numMinorY = majorSpacingY_i === 0 ? 4 : 5;
+			const minorSpacingX = majorSpacingX / numMinorX;
+			const minorSpacingY = majorSpacingY / numMinorY;
+
+			let weForgotToDraw0: boolean = false;
+
+			this.ctx.textAlign = 'center';
+			this.ctx.textBaseline = baselineXAxis;
+
+			for (
+				let i = 0, minorPosX = Math.floor(this.parent.bounds.xMin / majorSpacingX) * majorSpacingX;
+				minorPosX < this.parent.bounds.xMax;
+				i++, minorPosX += minorSpacingX
+			) {
+				if (minorPosX <= this.parent.bounds.xMin) continue;
+				const isMajor = i % numMinorX === 0;
+				const color = isMajor ? '#aaa' : '#ddd';
+				this.drawVerticalLine(minorPosX, color, 1);
+
+				if (isMajor && this.parent.gridlines.showNumbers) {
+					const posX = this.parent.cartToPxX(minorPosX);
+					// TODO: floating point has a way of evading this rounding in some cases
+					const textValue = (Math.round(minorPosX / majorSpacingX) * majorSpacingX).toString();
+					if (textValue === '0') weForgotToDraw0 = true;
+					else this.ctx.fillText(textValue, posX, xAxisTextPosY);
+				}
+			}
+
+			this.ctx.textAlign = alignYAxis;
+			this.ctx.textBaseline = 'middle';
+
+			for (
+				let i = 0, minorPosY = Math.floor(this.parent.bounds.yMin / majorSpacingY) * majorSpacingY;
+				minorPosY < this.parent.bounds.yMax;
+				i++, minorPosY += minorSpacingY
+			) {
+				if (minorPosY <= this.parent.bounds.xMin) continue;
+				const isMajor = i % numMinorY === 0;
+				const color = isMajor ? '#aaa' : '#ddd';
+				this.drawHorizontalLine(minorPosY, color, 1);
+
+				if (isMajor && this.parent.gridlines.showNumbers) {
+					const posY = this.parent.cartToPxY(minorPosY);
+					console.log(minorPosY);
+					const textValue = (Math.round(minorPosY / majorSpacingY) * majorSpacingY).toString();
+					if (textValue === '0') weForgotToDraw0 = true;
+					else this.ctx.fillText(textValue, yAxisTextPosX, posY);
+				}
+			}
+
+			this.ctx.textBaseline = baselineXAxis;
+			if (weForgotToDraw0) this.ctx.fillText('0', yAxisTextPosX, xAxisTextPosY);
+		} else {
+			for (
+				let majorPosX = Math.ceil(this.parent.bounds.xMin / majorSpacingX) * majorSpacingX;
+				majorPosX < this.parent.bounds.xMax;
+				majorPosX += majorSpacingX
+			) {
+				this.drawVerticalLine(majorPosX, '#aaaaaa', 1);
+			}
+
+			for (
+				let majorPosY = Math.ceil(this.parent.bounds.yMin / majorSpacingY) * majorSpacingY;
+				majorPosY < this.parent.bounds.yMax;
+				majorPosY += majorSpacingY
+			) {
+				this.drawHorizontalLine(majorPosY, '#aaaaaa', 1);
+			}
 		}
 	}
 
