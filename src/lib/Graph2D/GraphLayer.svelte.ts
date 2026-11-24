@@ -284,7 +284,6 @@ export class Graph2DLayer {
 
 				if (isMajor && this.parent.gridlines.showNumbers) {
 					const posY = this.parent.cartToPxY(minorPosY);
-					console.log(minorPosY);
 					const textValue = (Math.round(minorPosY / majorSpacingY) * majorSpacingY).toString();
 					if (textValue === '0') weForgotToDraw0 = true;
 					else this.ctx.fillText(textValue, yAxisTextPosX, posY);
@@ -294,20 +293,42 @@ export class Graph2DLayer {
 			this.ctx.textBaseline = baselineXAxis;
 			if (weForgotToDraw0) this.ctx.fillText('0', yAxisTextPosX, xAxisTextPosY);
 		} else {
+			let weForgotToDraw0: boolean = false;
+
+			this.ctx.textAlign = 'center';
+			this.ctx.textBaseline = baselineXAxis;
+
 			for (
-				let majorPosX = Math.ceil(this.parent.bounds.xMin / majorSpacingX) * majorSpacingX;
+				let majorPosX = (Math.floor(this.parent.bounds.xMin / majorSpacingX) + 1) * majorSpacingX;
 				majorPosX < this.parent.bounds.xMax;
 				majorPosX += majorSpacingX
 			) {
 				this.drawVerticalLine(majorPosX, '#aaaaaa', 1);
+
+				if (this.parent.gridlines.showNumbers) {
+					const posX = this.parent.cartToPxX(majorPosX);
+					const textValue = (Math.round(majorPosX / majorSpacingX) * majorSpacingX).toString();
+					if (textValue === '0') weForgotToDraw0 = true;
+					else this.ctx.fillText(textValue, posX, xAxisTextPosY);
+				}
 			}
 
+			this.ctx.textAlign = alignYAxis;
+			this.ctx.textBaseline = 'middle';
+
 			for (
-				let majorPosY = Math.ceil(this.parent.bounds.yMin / majorSpacingY) * majorSpacingY;
+				let majorPosY = (Math.floor(this.parent.bounds.yMin / majorSpacingY) + 1) * majorSpacingY;
 				majorPosY < this.parent.bounds.yMax;
 				majorPosY += majorSpacingY
 			) {
 				this.drawHorizontalLine(majorPosY, '#aaaaaa', 1);
+
+				if (this.parent.gridlines.showNumbers) {
+					const posY = this.parent.cartToPxY(majorPosY);
+					const textValue = (Math.round(majorPosY / majorSpacingY) * majorSpacingY).toString();
+					if (textValue === '0') weForgotToDraw0 = true;
+					else this.ctx.fillText(textValue, yAxisTextPosX, posY);
+				}
 			}
 		}
 	}
