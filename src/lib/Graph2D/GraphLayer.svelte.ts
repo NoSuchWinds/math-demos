@@ -184,21 +184,19 @@ export class Graph2DLayer {
 		}
 		if (this.parent.axes.xLabel !== null) {
 			this.ctx.font = 'italic 1em serif';
-			const rightTarget = this.parent.widthPx - 10;
-			const topTarget = this.parent.cartToPxY(0) + 10;
-			const metrics = this.ctx.measureText(this.parent.axes.xLabel);
-			const xPos = rightTarget - metrics.actualBoundingBoxRight;
-			const yPos = topTarget + metrics.fontBoundingBoxAscent;
-			this.ctx.fillText(this.parent.axes.xLabel, xPos, yPos);
+			this.ctx.textBaseline = 'bottom';
+			this.ctx.textAlign = 'right';
+			this.ctx.fillText(
+				this.parent.axes.xLabel,
+				this.parent.widthPx - 10,
+				this.parent.cartToPxY(0) - 10
+			);
 		}
 		if (this.parent.axes.yLabel !== null) {
 			this.ctx.font = 'italic 1em serif';
-			const rightTarget = this.parent.cartToPxX(0) - 10;
-			const topTarget = 10;
-			const metrics = this.ctx.measureText(this.parent.axes.yLabel);
-			const xPos = rightTarget - metrics.actualBoundingBoxRight;
-			const yPos = topTarget + metrics.fontBoundingBoxAscent;
-			this.ctx.fillText(this.parent.axes.yLabel, xPos, yPos);
+			this.ctx.textBaseline = 'top';
+			this.ctx.textAlign = 'left';
+			this.ctx.fillText(this.parent.axes.yLabel, this.parent.cartToPxX(0) + 10, 10);
 		}
 	}
 
