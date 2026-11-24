@@ -218,11 +218,39 @@ export class Graph2DLayer {
 		const majorSpacingY_i = candidatesY.findIndex((e) => e >= majorSpacingTargetCartY)!;
 		const majorSpacingY = candidatesY[majorSpacingY_i];
 
+		this.ctx.fillStyle = 'black';
+		this.ctx.font = '14px sans-serif';
+
+		const TEXT_PADDING = 4;
+		let baselineXAxis: 'top' | 'bottom' = 'top';
+		const xAxisTextPosY = ((): number => {
+			if (0 > this.parent.bounds.top) return TEXT_PADDING;
+			if (0 < this.parent.bounds.bottom) {
+				baselineXAxis = 'bottom';
+				return this.parent.heightPx - TEXT_PADDING;
+			}
+			return this.parent.cartToPxY(0) + TEXT_PADDING;
+		})();
+		let alignYAxis: 'right' | 'left' = 'right';
+		const yAxisTextPosX = ((): number => {
+			if (0 < this.parent.bounds.left) {
+				alignYAxis = 'left';
+				return TEXT_PADDING;
+			}
+			if (0 > this.parent.bounds.right) return this.parent.widthPx - TEXT_PADDING;
+			return this.parent.cartToPxX(0) - TEXT_PADDING;
+		})();
+
 		if (this.parent.gridlines.showMinor) {
 			const numMinorX = majorSpacingX_i === 0 ? 4 : 5;
 			const numMinorY = majorSpacingY_i === 0 ? 4 : 5;
 			const minorSpacingX = majorSpacingX / numMinorX;
 			const minorSpacingY = majorSpacingY / numMinorY;
+
+			let weForgotToDraw0: boolean = false;
+
+			this.ctx.textAlign = 'center';
+			this.ctx.textBaseline = baselineXAxis;
 
 			for (
 				let i = 0, minorPosX = Math.floor(this.parent.bounds.xMin / majorSpacingX) * majorSpacingX;
@@ -233,7 +261,18 @@ export class Graph2DLayer {
 				const isMajor = i % numMinorX === 0;
 				const color = isMajor ? '#aaa' : '#ddd';
 				this.drawVerticalLine(minorPosX, color, 1);
+
+				if (isMajor && this.parent.gridlines.showNumbers) {
+					const posX = this.parent.cartToPxX(minorPosX);
+					// TODO: floating point has a way of evading this rounding in some cases
+					const textValue = (Math.round(minorPosX / majorSpacingX) * majorSpacingX).toString();
+					if (textValue === '0') weForgotToDraw0 = true;
+					else this.ctx.fillText(textValue, posX, xAxisTextPosY);
+				}
 			}
+
+			this.ctx.textAlign = alignYAxis;
+			this.ctx.textBaseline = 'middle';
 
 			for (
 				let i = 0, minorPosY = Math.floor(this.parent.bounds.yMin / majorSpacingY) * majorSpacingY;
@@ -244,7 +283,18 @@ export class Graph2DLayer {
 				const isMajor = i % numMinorY === 0;
 				const color = isMajor ? '#aaa' : '#ddd';
 				this.drawHorizontalLine(minorPosY, color, 1);
+
+				if (isMajor && this.parent.gridlines.showNumbers) {
+					const posY = this.parent.cartToPxY(minorPosY);
+					console.log(minorPosY);
+					const textValue = (Math.round(minorPosY / majorSpacingY) * majorSpacingY).toString();
+					if (textValue === '0') weForgotToDraw0 = true;
+					else this.ctx.fillText(textValue, yAxisTextPosX, posY);
+				}
 			}
+
+			this.ctx.textBaseline = baselineXAxis;
+			if (weForgotToDraw0) this.ctx.fillText('0', yAxisTextPosX, xAxisTextPosY);
 		} else {
 			for (
 				let majorPosX = Math.ceil(this.parent.bounds.xMin / majorSpacingX) * majorSpacingX;

@@ -90,10 +90,12 @@ export class Graph2D {
 	gridlines: {
 		show: boolean;
 		showMinor: boolean;
+		showNumbers: boolean;
 		layer: number;
 	} = $state({
 		show: true,
 		showMinor: true,
+		showNumbers: true,
 		layer: 0
 	});
 	numLayers: number;
