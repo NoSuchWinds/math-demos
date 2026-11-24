@@ -498,10 +498,10 @@ export class Graph2DLayer {
 		if (!this.cvs || !this.ctx) throw new Error('No canvas');
 		const curves = computeCurves(
 			equation.eq,
-			this.parent.bounds.xMin * 1.1,
-			this.parent.bounds.xMax * 1.1,
-			this.parent.bounds.yMin * 1.1,
-			this.parent.bounds.yMax * 1.1
+			this.parent.bounds.xMin - this.parent.bounds.width * 1.05,
+			this.parent.bounds.xMax + this.parent.bounds.width * 1.05,
+			this.parent.bounds.yMin - this.parent.bounds.height * 1.05,
+			this.parent.bounds.yMax + this.parent.bounds.height * 1.05
 		);
 		this.ctx.strokeStyle = color;
 		this.ctx.lineWidth = width;
