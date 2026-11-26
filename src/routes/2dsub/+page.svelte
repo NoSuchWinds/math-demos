@@ -12,23 +12,48 @@
 	import VarValue from '$lib/VarValue.svelte';
 	import { Vec2 } from '$lib/vec.svelte';
 	import { convertLatexToMathMl } from 'mathlive/ssr';
-	import { polar, eisenstein } from './coordSystems';
+	import { polar, eisenstein, coordSystems, type coordSystem } from './coordSystems';
 	import { SingleSelect } from '@nosuchwinds/unidentified-sv';
 
 	let POINT_VISIBLE = $state(true);
 	let RECT_VISIBLE = $state(true);
 	let CIRCLE_VISIBLE = $state(true);
 
-	const system = polar;
+	// svelte-ignore non_reactive_update
+	let recalculateXY = () => {};
+	// svelte-ignore non_reactive_update
+	let recalculateUV = () => {};
+
+	let selectedSystem: string = $state('Polar');
+	let system = $derived(coordSystems.find((e) => e.name === selectedSystem)) as coordSystem;
+
+	$effect(() => {
+		selectedSystem;
+		// TODO: currently this updates not only when selectedSystem updates but also when
+		// container.getBoundingClientRect(), which is accessed within the recalculate functions,
+		// is updated, meaning this effect duplicates the function of the resizeObserver.
+		recalculateXY();
+		recalculateUV();
+	});
 
 	const xyGraph = new G2D.Graph({
 		numLayers: 2,
-		bounds: new G2D.Rectangle_Bounds(-2, 2, -2, 2),
+		bounds: new G2D.Rectangle_Bounds(
+			G(() => system.xBounds[0]),
+			G(() => system.xBounds[1]),
+			G(() => system.yBounds[0]),
+			G(() => system.yBounds[1])
+		),
 		gridlines: { show: false }
 	});
 	const uvGraph = new G2D.Graph({
 		numLayers: 2,
-		bounds: new G2D.Rectangle_Bounds(-0.2, Math.sqrt(8), -Math.PI, Math.PI),
+		bounds: new G2D.Rectangle_Bounds(
+			G(() => system.uBounds[0]),
+			G(() => system.uBounds[1]),
+			G(() => system.vBounds[0]),
+			G(() => system.vBounds[1])
+		),
 		axes: { xLabel: 'u', yLabel: 'v' },
 		gridlines: { show: false }
 	});
@@ -184,15 +209,19 @@
 		<div class="flex h-144 gap-4">
 			<G2D.Renderer
 				graph={xyGraph}
-				class="aspect-square h-full overflow-clip rounded-md border shadow"
+				class="h-full overflow-clip rounded-md border shadow"
+				widthFromRatio={1}
+				bind:recalculateSize={recalculateXY}
 			/>
 			<G2D.Renderer
 				graph={uvGraph}
 				class="h-full overflow-clip rounded-md border shadow"
 				widthFromRatio={1}
+				bind:recalculateSize={recalculateUV}
 			/>
 		</div>
 		<div class="flex flex-col gap-2">
+			<SingleSelect options={coordSystems.map((e) => e.name)} bind:value={selectedSystem} />
 			<math class="flex">
 				{@html convertLatexToMathMl('x=u\\cos(v)')}
 			</math>

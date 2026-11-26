@@ -26,8 +26,8 @@ export const polar: coordSystem = {
 	yLabel: 'y',
 	uLabel: 'r',
 	vLabel: 'θ',
-	xBounds: [-1, 1],
-	yBounds: [-1, 1],
+	xBounds: [-2, 2],
+	yBounds: [-2, 2],
 	uBounds: [-0.2, Math.sqrt(8)],
 	vBounds: [-Math.PI, Math.PI]
 };
@@ -42,8 +42,10 @@ export const eisenstein: coordSystem = {
 	yLabel: 'y',
 	uLabel: 'u',
 	vLabel: 'v',
-	xBounds: [-1, 1],
-	yBounds: [-1, 1],
-	uBounds: [-1, 1],
-	vBounds: [-1, 1]
+	xBounds: [-2, 2],
+	yBounds: [-2, 2],
+	uBounds: [-2, 2],
+	vBounds: [-2, 2]
 };
+
+export const coordSystems: coordSystem[] = [polar, eisenstein];
