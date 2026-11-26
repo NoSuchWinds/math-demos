@@ -5,7 +5,7 @@
 	import * as G2D from '$lib/Graph2D';
 	import { Equation2_1 } from '$lib/Equation2_1';
 
-	const graph = new G2D.Graph({ bounds: { left: -10, right: 10, bottom: -10, top: 10 } });
+	const graph = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-10, 10, -10, 10) });
 
 	// const eq1 = new G2D.Equation((x: number, y: number) => y - 2 * x * x + 0.8).toGraphic();
 	// eq1.color = C('red');

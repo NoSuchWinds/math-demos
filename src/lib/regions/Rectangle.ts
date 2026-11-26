@@ -71,6 +71,19 @@ export class Rectangle_Dimensions {
 		else return this.y + this.height;
 	}
 
+	get xMin(): number {
+		return this.left;
+	}
+	get xMax(): number {
+		return this.right;
+	}
+	get yMin(): number {
+		return this.bottom;
+	}
+	get yMax(): number {
+		return this.top;
+	}
+
 	xGetSet(): GetSet<number> {
 		return this._x.getSet();
 	}
@@ -105,8 +118,8 @@ export class Rectangle_Dimensions {
 
 export class Rectangle_Bounds {
 	private _left: FlexVal<number>;
-	private _bottom: FlexVal<number>;
 	private _right: FlexVal<number>;
+	private _bottom: FlexVal<number>;
 	private _top: FlexVal<number>;
 
 	get left(): number {
@@ -116,19 +129,19 @@ export class Rectangle_Bounds {
 		if (val > this.right) val = this.right;
 		this._left.val = val;
 	}
-	get bottom(): number {
-		return this._bottom.val;
-	}
-	set bottom(val: number) {
-		if (val > this.top) val = this.top;
-		this._bottom.val = val;
-	}
 	get right(): number {
 		return this._right.val;
 	}
 	set right(val: number) {
 		if (val < this.left) val = this.left;
 		this._right.val = val;
+	}
+	get bottom(): number {
+		return this._bottom.val;
+	}
+	set bottom(val: number) {
+		if (val > this.top) val = this.top;
+		this._bottom.val = val;
 	}
 	get top(): number {
 		return this._top.val;
@@ -140,13 +153,13 @@ export class Rectangle_Bounds {
 
 	constructor(
 		left: FlexibleValue<number>,
-		bottom: FlexibleValue<number>,
 		right: FlexibleValue<number>,
+		bottom: FlexibleValue<number>,
 		top: FlexibleValue<number>
 	) {
 		this._left = new FlexVal(left);
-		this._bottom = new FlexVal(bottom);
 		this._right = new FlexVal(right);
+		this._bottom = new FlexVal(bottom);
 		this._top = new FlexVal(top);
 	}
 
@@ -161,6 +174,31 @@ export class Rectangle_Bounds {
 	}
 	get height(): number {
 		return this.top - this.bottom;
+	}
+
+	get xMin(): number {
+		return this.left;
+	}
+	get xMax(): number {
+		return this.right;
+	}
+	get yMin(): number {
+		return this.bottom;
+	}
+	get yMax(): number {
+		return this.top;
+	}
+	set xMin(val: number) {
+		this.left = val;
+	}
+	set xMax(val: number) {
+		this.right = val;
+	}
+	set yMin(val: number) {
+		this.bottom = val;
+	}
+	set yMax(val: number) {
+		this.top = val;
 	}
 
 	leftGetSet(): GetSet<number> {

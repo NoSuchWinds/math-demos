@@ -7,7 +7,7 @@
 	import VarValueEditable from '$lib/VarValueEditable.svelte';
 	import { NumberInput } from '@nosuchwinds/unidentified-sv';
 
-	const graph = new G2D.Graph({ bounds: { left: -0.2, bottom: -0.2, right: 4.2, top: 2.2 } });
+	const graph = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-0.2, 4.2, -0.2, 2.2) });
 
 	// const eq = new Equation1_1((x: number) => Math.sqrt(x));
 	const eq = new Equation1_1((x: number) => 0.2 * x * x);
