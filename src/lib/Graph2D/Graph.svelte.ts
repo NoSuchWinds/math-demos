@@ -1,21 +1,9 @@
 import { Color, C, type RGB } from '$lib/Color.svelte';
-import { type VisualObject, type Interactable } from './';
+import { type VisualObject, type Interactable, Rectangle_Bounds } from './';
 import { Graph2DLayer as GraphLayer } from './GraphLayer.svelte';
 
 export type Graph2DConstructorProps = {
-	bounds?:
-		| {
-				xMin: number;
-				xMax: number;
-				yMin: number;
-				yMax: number;
-		  }
-		| {
-				left: number;
-				right: number;
-				bottom: number;
-				top: number;
-		  };
+	bounds?: Rectangle_Bounds;
 	axes?: Partial<{
 		show: boolean;
 		color: Color;
@@ -36,42 +24,7 @@ export type Graph2DConstructorProps = {
 };
 
 export class Graph2D {
-	bounds = $state({
-		xMin: -1,
-		xMax: 1,
-		yMin: -1,
-		yMax: 1,
-		get left() {
-			return this.xMin;
-		},
-		set left(val: number) {
-			this.xMin = val;
-		},
-		get right() {
-			return this.xMax;
-		},
-		set right(val: number) {
-			this.xMax = val;
-		},
-		get bottom() {
-			return this.yMin;
-		},
-		set bottom(val: number) {
-			this.yMin = val;
-		},
-		get top() {
-			return this.yMax;
-		},
-		set top(val: number) {
-			this.yMax = val;
-		},
-		get width(): number {
-			return this.xMax - this.xMin;
-		},
-		get height(): number {
-			return this.yMax - this.yMin;
-		}
-	});
+	bounds: Rectangle_Bounds;
 	widthPx: number = $state(1);
 	heightPx: number = $state(1);
 	objects: VisualObject[] = $state([]);
@@ -115,7 +68,8 @@ export class Graph2D {
 		numLayers = 1,
 		defaultLayer = 0
 	}: Graph2DConstructorProps = {}) {
-		Object.assign(this.bounds, bounds);
+		if (bounds) this.bounds = bounds;
+		else this.bounds = new Rectangle_Bounds(-1, 1, -1, 1);
 		Object.assign(this.axes, axes);
 		Object.assign(this.gridlines, gridlines);
 		this.numLayers = numLayers;
