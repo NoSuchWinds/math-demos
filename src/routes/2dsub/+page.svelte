@@ -21,11 +21,16 @@
 
 	const system = polar;
 
-	const xyGraph = new G2D.Graph({ numLayers: 2, bounds: { xMin: -2, xMax: 2, yMin: -2, yMax: 2 } });
+	const xyGraph = new G2D.Graph({
+		numLayers: 2,
+		bounds: { xMin: -2, xMax: 2, yMin: -2, yMax: 2 },
+		gridlines: { show: false }
+	});
 	const uvGraph = new G2D.Graph({
 		numLayers: 2,
 		bounds: { xMin: -0.2, xMax: Math.sqrt(8), yMin: -Math.PI, yMax: Math.PI },
-		axes: { xLabel: 'u', yLabel: 'v' }
+		axes: { xLabel: 'u', yLabel: 'v' },
+		gridlines: { show: false }
 	});
 	let pointVisibleGetter = G(() => POINT_VISIBLE);
 	let rectVisibleGetter = G(() => RECT_VISIBLE);
