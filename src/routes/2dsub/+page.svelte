@@ -116,7 +116,7 @@
 	});
 
 	const circle = new G2D.Circle(0.6, 1, 0.2);
-	const rectangle = new G2D.Rectangle_Bounds(0.2, 0.2, 0.4, 0.4);
+	const rectangle = new G2D.Rectangle_Bounds(0.2, 0.4, 0.2, 0.4);
 
 	xyGraph.add(
 		rectangle.toAreaLike2D({ color: C('blue'), opacity: 0.5, visible: rectVisibleGetter }),
