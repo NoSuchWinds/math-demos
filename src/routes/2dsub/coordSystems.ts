@@ -40,6 +40,26 @@ export const polar: coordSystem = {
 	vBounds: [-Math.PI, Math.PI]
 };
 
+export const hyperbolic: coordSystem = {
+	name: 'Hyperbolic',
+	xFn: new Equation2_1((u: number, v: number) => v * Math.exp(u)),
+	yFn: new Equation2_1((u: number, v: number) => v * Math.exp(-u)),
+	uFn: new Equation2_1((x: number, y: number) => Math.log(Math.sqrt(x / y))),
+	vFn: new Equation2_1((x: number, y: number) => Math.sqrt(x * y)),
+	xFnLabel: 'x=ve^u',
+	yFnLabel: 'y=ve^{-u}',
+	uFnLabel: 'u=ln\\sqrt{\\frac{x}{y}}',
+	vFnLabel: 'v=\\sqrt{xy}',
+	xLabel: 'x',
+	yLabel: 'y',
+	uLabel: 'u',
+	vLabel: 'v',
+	xBounds: [-0.1, 2],
+	yBounds: [-0.1, 2],
+	uBounds: [-1, 1],
+	vBounds: [-0.1, 2]
+};
+
 export const eisenstein: coordSystem = {
 	name: 'Eisenstein',
 	xFn: new Equation2_1((u: number, v: number) => u - 0.5 * v),
@@ -60,4 +80,4 @@ export const eisenstein: coordSystem = {
 	vBounds: [-2, 2]
 };
 
-export const coordSystems: coordSystem[] = [polar, eisenstein];
+export const coordSystems: coordSystem[] = [polar, hyperbolic, eisenstein];
