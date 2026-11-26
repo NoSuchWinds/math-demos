@@ -41,6 +41,7 @@
 	let hoverYcart: number = $state(0);
 
 	let container: HTMLDivElement;
+	let graphInteractions: HTMLDivElement;
 	const resizeObserver = getResizeObserver();
 	onMount(() => {
 		const observerId = resizeObserver.observe(container, (entry) => {
@@ -78,7 +79,7 @@
 		}
 
 		if (moveableView) {
-			container.addEventListener('mousedown', (e) => {
+			graphInteractions.addEventListener('mousedown', (e) => {
 				const downX = e.clientX;
 				const downY = e.clientY;
 				const { xMin, xMax, yMin, yMax } = graph.bounds;
@@ -99,7 +100,7 @@
 				}
 			});
 
-			container.addEventListener('wheel', (e) => {
+			graphInteractions.addEventListener('wheel', (e) => {
 				const ZOOM_SPEED = 0.98;
 
 				e.preventDefault();
@@ -138,6 +139,7 @@
 		{#each graph.layers as layer}
 			<RendererLayer {layer} class="absolute" />
 		{/each}
+		<div class="absolute inset-0" bind:this={graphInteractions}></div>
 		{#each graph.interactables as interactable}
 			{#if interactable.visible}
 				{#if interactable instanceof G2D.DraggablePoint}
