@@ -27,15 +27,6 @@
 	let selectedSystem: string = $state('Polar');
 	let system = $derived(coordSystems.find((e) => e.name === selectedSystem)) as coordSystem;
 
-	$effect(() => {
-		selectedSystem;
-		// TODO: currently this updates not only when selectedSystem updates but also when
-		// container.getBoundingClientRect(), which is accessed within the recalculate functions,
-		// is updated, meaning this effect duplicates the function of the resizeObserver.
-		recalculateXY();
-		recalculateUV();
-	});
-
 	const xyGraph = new G2D.Graph({
 		numLayers: 2,
 		bounds: new G2D.Rectangle_Bounds(
@@ -214,7 +205,17 @@
 <div class="h-dvh w-dvw p-4">
 	<div class="grid h-full w-full grid-rows-[16rem_1fr] gap-4">
 		<div class="flex flex-col gap-2">
-			<SingleSelect options={coordSystems.map((e) => e.name)} bind:value={selectedSystem} />
+			<SingleSelect
+				options={coordSystems.map((e) => e.name)}
+				bind:value={
+					() => selectedSystem,
+					(v: string) => {
+						selectedSystem = v;
+						recalculateXY();
+						recalculateUV();
+					}
+				}
+			/>
 			{@html convertLatexToMarkup(system.xFnLabel)}
 			{@html convertLatexToMarkup(system.yFnLabel)}
 			{@html convertLatexToMarkup(system.uFnLabel)}
