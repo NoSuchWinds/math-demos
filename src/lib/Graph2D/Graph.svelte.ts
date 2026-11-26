@@ -87,6 +87,17 @@ export class Graph2D {
 		yLabel: 'y',
 		layer: 0
 	});
+	gridlines: {
+		show: boolean;
+		showMinor: boolean;
+		showNumbers: boolean;
+		layer: number;
+	} = $state({
+		show: true,
+		showMinor: true,
+		showNumbers: true,
+		layer: 0
+	});
 	numLayers: number;
 	defaultLayer: number;
 	layers: GraphLayer[] = [];
@@ -96,7 +107,7 @@ export class Graph2D {
 		Object.assign(this.axes, axes);
 		this.numLayers = numLayers;
 		this.defaultLayer = defaultLayer;
-		for (let i = 0; i < this.numLayers; i++) this.layers.push(new GraphLayer(this));
+		for (let i = 0; i < this.numLayers; i++) this.layers.push(new GraphLayer(this, i));
 	}
 
 	add(objs: VisualObject | VisualObject[], layer: number = this.defaultLayer) {
