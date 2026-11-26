@@ -11,8 +11,8 @@
 	import VarName from '$lib/VarName.svelte';
 	import VarValue from '$lib/VarValue.svelte';
 	import { Vec2 } from '$lib/vec.svelte';
-	import { convertLatexToMathMl } from 'mathlive/ssr';
-	import { polar, eisenstein, coordSystems, type coordSystem } from './coordSystems';
+	import { convertLatexToMarkup } from 'mathlive/ssr';
+	import { coordSystems, type coordSystem } from './coordSystems';
 	import { SingleSelect } from '@nosuchwinds/unidentified-sv';
 
 	let POINT_VISIBLE = $state(true);
@@ -44,6 +44,7 @@
 			G(() => system.yBounds[0]),
 			G(() => system.yBounds[1])
 		),
+		axes: { xLabel: G(() => system.xLabel), yLabel: G(() => system.yLabel) },
 		gridlines: { show: false }
 	});
 	const uvGraph = new G2D.Graph({
@@ -54,7 +55,7 @@
 			G(() => system.vBounds[0]),
 			G(() => system.vBounds[1])
 		),
-		axes: { xLabel: 'u', yLabel: 'v' },
+		axes: { xLabel: G(() => system.uLabel), yLabel: G(() => system.vLabel) },
 		gridlines: { show: false }
 	});
 	let pointVisibleGetter = G(() => POINT_VISIBLE);
@@ -84,11 +85,15 @@
 	}
 
 	xyGraph.add(
-		lines.map((line) => line.toLineLike2D({ color: C('#aaa'), thickness: 1 })),
+		lines.map((line) =>
+			line.toLineLike2D({ color: C('#aaa'), thickness: 1, drawAboveAxes: false })
+		),
 		0
 	);
 	uvGraph.add(
-		lines.map((line) => convertXYtoUV(line).toLineLike2D({ color: C('#aaa'), thickness: 1 })),
+		lines.map((line) =>
+			convertXYtoUV(line).toLineLike2D({ color: C('#aaa'), thickness: 1, drawAboveAxes: false })
+		),
 		0
 	);
 
@@ -204,36 +209,16 @@
 	);
 </script>
 
-<div class="h-dvh w-dvw overflow-scroll">
-	<div class="m-4 flex w-max gap-4">
-		<div class="flex h-144 gap-4">
-			<G2D.Renderer
-				graph={xyGraph}
-				class="h-full overflow-clip rounded-md border shadow"
-				widthFromRatio={1}
-				bind:recalculateSize={recalculateXY}
-			/>
-			<G2D.Renderer
-				graph={uvGraph}
-				class="h-full overflow-clip rounded-md border shadow"
-				widthFromRatio={1}
-				bind:recalculateSize={recalculateUV}
-			/>
-		</div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
+
+<div class="h-dvh w-dvw p-4">
+	<div class="grid h-full w-full grid-rows-[16rem_1fr] gap-4">
 		<div class="flex flex-col gap-2">
 			<SingleSelect options={coordSystems.map((e) => e.name)} bind:value={selectedSystem} />
-			<math class="flex">
-				{@html convertLatexToMathMl('x=u\\cos(v)')}
-			</math>
-			<math class="flex">
-				{@html convertLatexToMathMl('y=u\\sin(v)')}
-			</math>
-			<math class="flex">
-				{@html convertLatexToMathMl('u=\\sqrt{x^2+y^2}')}
-			</math>
-			<math class="flex">
-				{@html convertLatexToMathMl('u=v\\arctan(\\frac{y}{x})')}
-			</math>
+			{@html convertLatexToMarkup(system.xFnLabel)}
+			{@html convertLatexToMarkup(system.yFnLabel)}
+			{@html convertLatexToMarkup(system.uFnLabel)}
+			{@html convertLatexToMarkup(system.vFnLabel)}
 			<math>
 				<mrow>
 					<VarName var={Pxy} />
@@ -248,6 +233,20 @@
 					<VarValue var={Puv} doColor={false} fractionDigits={3} />
 				</mrow>
 			</math>
+		</div>
+		<div class="-mx-4 -mb-4 flex gap-4 overflow-x-scroll px-4 pb-4">
+			<G2D.Renderer
+				graph={xyGraph}
+				class="h-full overflow-clip rounded-md border shadow"
+				widthFromRatio={1}
+				bind:recalculateSize={recalculateXY}
+			/>
+			<G2D.Renderer
+				graph={uvGraph}
+				class="h-full overflow-clip rounded-md border shadow"
+				widthFromRatio={1}
+				bind:recalculateSize={recalculateUV}
+			/>
 		</div>
 	</div>
 </div>

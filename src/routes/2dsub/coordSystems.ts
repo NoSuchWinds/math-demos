@@ -6,6 +6,10 @@ export type coordSystem = {
 	yFn: Equation2_1;
 	uFn: Equation2_1;
 	vFn: Equation2_1;
+	xFnLabel: string;
+	yFnLabel: string;
+	uFnLabel: string;
+	vFnLabel: string;
 	xLabel: string;
 	yLabel: string;
 	uLabel: string;
@@ -22,6 +26,10 @@ export const polar: coordSystem = {
 	yFn: new Equation2_1((u: number, v: number) => u * Math.sin(v)),
 	uFn: new Equation2_1((x: number, y: number) => Math.sqrt(x * x + y * y)),
 	vFn: new Equation2_1((x: number, y: number) => Math.atan2(y, x)),
+	xFnLabel: 'x=r\\cos(\\theta)',
+	yFnLabel: 'y=r\\sin(\\theta)',
+	uFnLabel: 'r=\\sqrt{x^2+y^2}',
+	vFnLabel: '\\theta=\\arctan(\\frac{y}{x})',
 	xLabel: 'x',
 	yLabel: 'y',
 	uLabel: 'r',
@@ -38,6 +46,10 @@ export const eisenstein: coordSystem = {
 	yFn: new Equation2_1((u: number, v: number) => (Math.sqrt(3) / 2) * v),
 	uFn: new Equation2_1((x: number, y: number) => x + (1 / Math.sqrt(3)) * y),
 	vFn: new Equation2_1((x: number, y: number) => (2 / Math.sqrt(3)) * y),
+	xFnLabel: 'x=u-\\frac{1}{2}v',
+	yFnLabel: 'y=\\frac{\\sqrt{3}}{2}v',
+	uFnLabel: 'u=x+\\frac{1}{\\sqrt{3}}y',
+	vFnLabel: 'v=\\frac{2}{\\sqrt{3}}y',
 	xLabel: 'x',
 	yLabel: 'y',
 	uLabel: 'u',
