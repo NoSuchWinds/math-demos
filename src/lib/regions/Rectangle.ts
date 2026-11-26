@@ -71,6 +71,19 @@ export class Rectangle_Dimensions {
 		else return this.y + this.height;
 	}
 
+	get xMin(): number {
+		return this.left;
+	}
+	get xMax(): number {
+		return this.right;
+	}
+	get yMin(): number {
+		return this.bottom;
+	}
+	get yMax(): number {
+		return this.top;
+	}
+
 	xGetSet(): GetSet<number> {
 		return this._x.getSet();
 	}
@@ -161,6 +174,31 @@ export class Rectangle_Bounds {
 	}
 	get height(): number {
 		return this.top - this.bottom;
+	}
+
+	get xMin(): number {
+		return this.left;
+	}
+	get xMax(): number {
+		return this.right;
+	}
+	get yMin(): number {
+		return this.bottom;
+	}
+	get yMax(): number {
+		return this.top;
+	}
+	set xMin(val: number) {
+		this.left = val;
+	}
+	set xMax(val: number) {
+		this.right = val;
+	}
+	set yMin(val: number) {
+		this.bottom = val;
+	}
+	set yMax(val: number) {
+		this.top = val;
 	}
 
 	leftGetSet(): GetSet<number> {
