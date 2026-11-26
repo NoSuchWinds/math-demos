@@ -25,6 +25,12 @@ export type Graph2DConstructorProps = {
 		yLabel: string | null;
 		layer: number;
 	}>;
+	gridlines?: Partial<{
+		show: boolean;
+		showMinor: boolean;
+		showNumbers: boolean;
+		layer: number;
+	}>;
 	numLayers?: number;
 	defaultLayer?: number;
 };
@@ -102,9 +108,16 @@ export class Graph2D {
 	defaultLayer: number;
 	layers: GraphLayer[] = [];
 
-	constructor({ bounds, axes, numLayers = 1, defaultLayer = 0 }: Graph2DConstructorProps = {}) {
-		if (bounds) Object.assign(this.bounds, bounds);
+	constructor({
+		bounds,
+		axes,
+		gridlines,
+		numLayers = 1,
+		defaultLayer = 0
+	}: Graph2DConstructorProps = {}) {
+		Object.assign(this.bounds, bounds);
 		Object.assign(this.axes, axes);
+		Object.assign(this.gridlines, gridlines);
 		this.numLayers = numLayers;
 		this.defaultLayer = defaultLayer;
 		for (let i = 0; i < this.numLayers; i++) this.layers.push(new GraphLayer(this, i));
