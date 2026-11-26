@@ -12,7 +12,8 @@
 	import VarValue from '$lib/VarValue.svelte';
 	import { Vec2 } from '$lib/vec.svelte';
 	import { convertLatexToMathMl } from 'mathlive/ssr';
-	import { polar, polar_reverse, eisenstein, eisenstein_reverse } from './coordSystems';
+	import { polar, eisenstein } from './coordSystems';
+	import { SingleSelect } from '@nosuchwinds/unidentified-sv';
 
 	let POINT_VISIBLE = $state(true);
 	let RECT_VISIBLE = $state(true);
