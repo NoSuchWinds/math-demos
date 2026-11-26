@@ -60,6 +60,28 @@ export const hyperbolic: coordSystem = {
 	vBounds: [-0.1, 2]
 };
 
+export const parabolic: coordSystem = {
+	name: 'Parabolic',
+	xFn: new Equation2_1((sigma: number, tau: number) => sigma * tau),
+	yFn: new Equation2_1((sigma: number, tau: number) => 0.5 * (tau * tau - sigma * sigma)),
+	uFn: new Equation2_1(
+		(x: number, y: number) => Math.sign(x) * Math.sqrt(Math.sqrt(x * x + y * y) - y)
+	),
+	vFn: new Equation2_1((x: number, y: number) => Math.sqrt(Math.sqrt(x * x + y * y) + y)),
+	xFnLabel: 'x=\\sigma\\tau',
+	yFnLabel: 'y=\\frac{1}{2}(\\tau^2-\\sigma^2)',
+	uFnLabel: '\\sigma=\\operatorname{sign}(x)\\sqrt{\\sqrt{x^2+y^2}-y}',
+	vFnLabel: '\\tau=\\sqrt{\\sqrt{x^2+y^2}+y}',
+	xLabel: 'x',
+	yLabel: 'y',
+	uLabel: 'σ',
+	vLabel: 'τ',
+	xBounds: [-2, 2],
+	yBounds: [-2, 2],
+	uBounds: [-2, 2],
+	vBounds: [-0.2, 3]
+};
+
 export const eisenstein: coordSystem = {
 	name: 'Eisenstein',
 	xFn: new Equation2_1((u: number, v: number) => u - 0.5 * v),
@@ -80,4 +102,4 @@ export const eisenstein: coordSystem = {
 	vBounds: [-2, 2]
 };
 
-export const coordSystems: coordSystem[] = [polar, hyperbolic, eisenstein];
+export const coordSystems: coordSystem[] = [polar, hyperbolic, parabolic, eisenstein];
