@@ -1,6 +1,7 @@
 import { Color, C } from '$lib/Color.svelte';
 import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
 import type { Vec3 } from '$lib/vec.svelte';
+import * as G3D from '.';
 
 // export type LineStyle = 'solid' | 'dashed' | 'dotted';
 
@@ -18,9 +19,8 @@ export type LineLikeGraphicProps = {
 export class LineLikeGraphic {
 	private _obj: LineLikeGraphicObj;
 	private _visible: FlexVal<boolean>;
-	private _color: FlexVal<Color>;
-	private _opacity: FlexVal<number>;
 	private _thickness: FlexVal<number>;
+	material: G3D.Material;
 	// private _style: FlexVal<LineStyle>;
 
 	public get visible(): boolean {
@@ -28,18 +28,6 @@ export class LineLikeGraphic {
 	}
 	public set visible(value: boolean) {
 		this._visible.val = value;
-	}
-	public get color(): Color {
-		return this._color.val;
-	}
-	public set color(value: Color) {
-		this._color.val = value;
-	}
-	public get opacity(): number {
-		return this._opacity.val;
-	}
-	public set opacity(value: number) {
-		this._opacity.val = value;
 	}
 	public get thickness(): number {
 		return this._thickness.val;
@@ -67,8 +55,7 @@ export class LineLikeGraphic {
 	}: LineLikeGraphicProps) {
 		this._obj = obj;
 		this._visible = new FlexVal(visible);
-		this._color = new FlexVal(color);
-		this._opacity = new FlexVal(opacity);
+		this.material = new G3D.Material(color, opacity);
 		this._thickness = new FlexVal(thickness);
 		// this._style = new FlexVal(style);
 	}

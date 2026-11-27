@@ -1,6 +1,7 @@
 import type { Color } from '$lib/Color.svelte';
 import * as THREE from 'three';
 import { Graph } from './Graph.svelte';
+import { Material } from './Material';
 import { Point } from './Point.svelte';
 import { Plane } from './Plane';
 import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions';
@@ -44,6 +45,7 @@ function newMaterial(
 export {
 	Renderer,
 	Graph,
+	Material,
 	//
 	Point,
 	Plane,

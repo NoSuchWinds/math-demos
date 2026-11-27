@@ -1,6 +1,6 @@
 import { Color, C } from '$lib/Color.svelte';
 import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
-import { Point } from '.';
+import * as G3D from '.';
 
 // export type PointStyle =
 // 	| 'circle-filled'
@@ -12,7 +12,7 @@ import { Point } from '.';
 // 	| 'diamond'
 // 	| 'star';
 
-export type PointLikeGraphicObj = Point;
+export type PointLikeGraphicObj = G3D.Point;
 
 export type PointLikeGraphicProps = {
 	obj: PointLikeGraphicObj;
@@ -26,8 +26,7 @@ export type PointLikeGraphicProps = {
 export class PointLikeGraphic {
 	private _obj: PointLikeGraphicObj;
 	private _visible: FlexVal<boolean>;
-	private _color: FlexVal<Color>;
-	private _opacity: FlexVal<number>;
+	material: G3D.Material;
 	private _size: FlexVal<number>;
 	// private _style: FlexVal<PointStyle>;
 
@@ -36,18 +35,6 @@ export class PointLikeGraphic {
 	}
 	public set visible(value: boolean) {
 		this._visible.val = value;
-	}
-	public get color(): Color {
-		return this._color.val;
-	}
-	public set color(value: Color) {
-		this._color.val = value;
-	}
-	public get opacity(): number {
-		return this._opacity.val;
-	}
-	public set opacity(value: number) {
-		this._opacity.val = value;
 	}
 	public get size(): number {
 		return this._size.val;
@@ -75,8 +62,7 @@ export class PointLikeGraphic {
 	}: PointLikeGraphicProps) {
 		this._obj = obj;
 		this._visible = new FlexVal(visible);
-		this._color = new FlexVal(color);
-		this._opacity = new FlexVal(opacity);
+		this.material = new G3D.Material(color, opacity);
 		this._size = new FlexVal(size);
 		// this._style = new FlexVal(style);
 	}

@@ -2,15 +2,8 @@ import * as THREE from 'three';
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
 import { Color, C } from '$lib/Color.svelte';
 import { Equation2_1 } from '$lib/Equation2_1';
-import {
-	LineLikeGraphic,
-	newMaterial,
-	Plane,
-	PointLikeGraphic,
-	SurfaceLikeGraphic,
-	type VisualObject
-} from '.';
-import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
+import * as G3D from '.';
+// import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
 
 export type GraphProps = {
 	bounds?: {
@@ -34,7 +27,7 @@ export type GraphProps = {
 };
 
 export class Graph {
-	objs: VisualObject[] = [];
+	objs: G3D.VisualObject[] = [];
 	scene: THREE.Scene;
 	lights: { name: string; light: THREE.Light }[] = [];
 	bounds: {
@@ -98,15 +91,15 @@ export class Graph {
 		this.scene.add(sun.target);
 	}
 
-	add(obj: VisualObject) {
-		if (obj instanceof PointLikeGraphic) {
-		} else if (obj instanceof LineLikeGraphic) {
-		} else if (obj instanceof SurfaceLikeGraphic) {
+	add(obj: G3D.VisualObject) {
+		if (obj instanceof G3D.PointLikeGraphic) {
+		} else if (obj instanceof G3D.LineLikeGraphic) {
+		} else if (obj instanceof G3D.SurfaceLikeGraphic) {
 			if (obj.obj instanceof Equation2_1) {
-				const material = newMaterial(obj.color, 'double', obj.opacity);
+				const material = G3D.newMaterial(obj.material.color, 'double', obj.material.opacity);
 				this.drawEq2_1(obj.obj, material, obj.clipBox);
-			} else if (obj.obj instanceof Cuboid_Bounds || obj.obj instanceof Cuboid_Dimensions) {
-				const material = newMaterial(obj.color, 'front', obj.opacity);
+			} else if (obj.obj instanceof G3D.Cuboid_Bounds || obj.obj instanceof G3D.Cuboid_Dimensions) {
+				const material = G3D.newMaterial(obj.material.color, 'front', obj.material.opacity);
 				this.drawCuboid(obj.obj, material);
 			} else {
 				obj.obj;
@@ -117,7 +110,7 @@ export class Graph {
 		this.objs.push(obj);
 	}
 
-	drawEq2_1(eq: Equation2_1, material: THREE.Material, bounds: Cuboid | undefined) {
+	drawEq2_1(eq: Equation2_1, material: THREE.Material, bounds: G3D.Cuboid | undefined) {
 		const xMin = Math.max(this.bounds.xMin, bounds?.xMin ?? -Infinity);
 		const yMin = Math.max(this.bounds.yMin, bounds?.yMin ?? -Infinity);
 		const xMax = Math.min(this.bounds.xMax, bounds?.xMax ?? Infinity);
@@ -136,13 +129,13 @@ export class Graph {
 		this.scene.add(obj);
 	}
 
-	drawPlane(plane: Plane, material: THREE.Material) {
+	drawPlane(plane: G3D.Plane, material: THREE.Material) {
 		const geometry = new THREE.PlaneGeometry(plane.width, plane.height);
 		const obj = new THREE.Mesh(geometry, material);
 		obj.position.set(plane.x + plane.width / 2, plane.z, plane.y + plane.height / 2);
 	}
 
-	drawCuboid(cuboid: Cuboid, material: THREE.Material) {
+	drawCuboid(cuboid: G3D.Cuboid, material: THREE.Material) {
 		const geometry = new THREE.BoxGeometry(cuboid.width, cuboid.height, cuboid.depth);
 		const obj = new THREE.Mesh(geometry, material);
 		obj.position.set(
