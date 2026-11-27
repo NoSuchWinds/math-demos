@@ -93,6 +93,7 @@ export class Graph {
 
 	add(obj: G3D.VisualObject) {
 		if (obj instanceof G3D.PointLikeGraphic) {
+			this.drawPoint(obj);
 		} else if (obj instanceof G3D.LineLikeGraphic) {
 		} else if (obj instanceof G3D.SurfaceLikeGraphic) {
 			if (obj.obj instanceof Equation2_1) {
@@ -144,5 +145,21 @@ export class Graph {
 			cuboid.y + cuboid.depth / 2
 		);
 		this.scene.add(obj);
+	}
+
+	drawPoint(graphic: G3D.PointLikeGraphic) {
+		const geometry = new THREE.SphereGeometry(0.03 * graphic.size);
+		const material = G3D.newMaterial2(graphic.material);
+		const obj = new THREE.Mesh(geometry, material);
+		this.scene.add(obj);
+		$effect(() => {
+			obj.position.x = graphic.obj.x;
+		});
+		$effect(() => {
+			obj.position.z = graphic.obj.y;
+		});
+		$effect(() => {
+			obj.position.y = graphic.obj.z;
+		});
 	}
 }

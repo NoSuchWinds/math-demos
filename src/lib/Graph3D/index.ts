@@ -21,6 +21,7 @@ import {
 	type SurfaceLikeGraphicProps
 } from './SurfaceLikeGraphic.svelte';
 import Renderer from './Renderer.svelte';
+import { newMaterial2 } from './newMaterial.svelte';
 
 type VisualObject = PointLikeGraphic | LineLikeGraphic | SurfaceLikeGraphic;
 type Interactable = never;
@@ -65,5 +66,6 @@ export {
 	//
 	type VisualObject,
 	type Interactable,
-	newMaterial
+	newMaterial,
+	newMaterial2
 };
