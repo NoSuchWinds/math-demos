@@ -147,7 +147,7 @@ export class Graph {
 		this.scene.add(obj);
 	}
 
-	drawPoint(graphic: G3D.PointLikeGraphic) {
+	drawPoint(graphic: G3D.PointLikeGraphic<G3D.Point>) {
 		const geometry = new THREE.SphereGeometry(0.03 * graphic.size);
 		const material = G3D.newMaterial2(graphic.material);
 		const obj = new THREE.Mesh(geometry, material);

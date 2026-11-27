@@ -14,8 +14,8 @@ import * as G3D from '.';
 
 export type PointLikeGraphicObj = G3D.Point;
 
-export type PointLikeGraphicProps = {
-	obj: PointLikeGraphicObj;
+export type PointLikeGraphicProps<Obj extends PointLikeGraphicObj = PointLikeGraphicObj> = {
+	obj: Obj;
 	visible?: FlexibleValue<boolean>;
 	color?: FlexibleValue<Color>;
 	opacity?: FlexibleValue<number>;
@@ -23,8 +23,8 @@ export type PointLikeGraphicProps = {
 	// style?: FlexibleValue<PointStyle>;
 };
 
-export class PointLikeGraphic {
-	private _obj: PointLikeGraphicObj;
+export class PointLikeGraphic<Obj extends PointLikeGraphicObj = PointLikeGraphicObj> {
+	private _obj: Obj;
 	private _visible: FlexVal<boolean>;
 	material: G3D.Material;
 	private _size: FlexVal<number>;
@@ -59,7 +59,7 @@ export class PointLikeGraphic {
 		opacity = 1,
 		size = 4
 		// style = 'circle-filled'
-	}: PointLikeGraphicProps) {
+	}: PointLikeGraphicProps<Obj>) {
 		this._obj = obj;
 		this._visible = new FlexVal(visible);
 		this.material = new G3D.Material(color, opacity);

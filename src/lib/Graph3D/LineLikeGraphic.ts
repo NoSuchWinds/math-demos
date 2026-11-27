@@ -7,8 +7,8 @@ import * as G3D from '.';
 
 export type LineLikeGraphicObj = Vec3;
 
-export type LineLikeGraphicProps = {
-	obj: LineLikeGraphicObj;
+export type LineLikeGraphicProps<Obj extends LineLikeGraphicObj = LineLikeGraphicObj> = {
+	obj: Obj;
 	visible?: FlexibleValue<boolean>;
 	color?: FlexibleValue<Color>;
 	opacity?: FlexibleValue<number>;
@@ -16,8 +16,8 @@ export type LineLikeGraphicProps = {
 	// style?: FlexibleValue<LineStyle>;
 };
 
-export class LineLikeGraphic {
-	private _obj: LineLikeGraphicObj;
+export class LineLikeGraphic<Obj extends LineLikeGraphicObj = LineLikeGraphicObj> {
+	private _obj: Obj;
 	private _visible: FlexVal<boolean>;
 	private _thickness: FlexVal<number>;
 	material: G3D.Material;
@@ -52,7 +52,7 @@ export class LineLikeGraphic {
 		opacity = 1,
 		thickness = 2
 		// style = 'solid',
-	}: LineLikeGraphicProps) {
+	}: LineLikeGraphicProps<Obj>) {
 		this._obj = obj;
 		this._visible = new FlexVal(visible);
 		this.material = new G3D.Material(color, opacity);

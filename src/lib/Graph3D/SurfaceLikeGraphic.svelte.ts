@@ -5,16 +5,16 @@ import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
 
 export type SurfaceLikeGraphicObj = Equation2_1 | G3D.Cuboid | G3D.Plane;
 
-export type SurfaceLikeGraphicProps = {
-	obj: SurfaceLikeGraphicObj;
+export type SurfaceLikeGraphicProps<Obj extends SurfaceLikeGraphicObj = SurfaceLikeGraphicObj> = {
+	obj: Obj;
 	visible?: FlexibleValue<boolean>;
 	color?: FlexibleValue<Color>;
 	opacity?: FlexibleValue<number>;
 	clipBox?: G3D.Cuboid;
 };
 
-export class SurfaceLikeGraphic {
-	private _obj: SurfaceLikeGraphicObj;
+export class SurfaceLikeGraphic<Obj extends SurfaceLikeGraphicObj = SurfaceLikeGraphicObj> {
+	private _obj: Obj;
 	private _visible: FlexVal<boolean>;
 	material: G3D.Material;
 	clipBox?: G3D.Cuboid;
@@ -35,7 +35,7 @@ export class SurfaceLikeGraphic {
 		color = C('#000'),
 		opacity = 1,
 		clipBox
-	}: SurfaceLikeGraphicProps) {
+	}: SurfaceLikeGraphicProps<Obj>) {
 		this._obj = obj;
 		this._visible = new FlexVal(visible);
 		this.material = new G3D.Material(color, opacity);
