@@ -1,3 +1,5 @@
+import { uuid } from '@nosuchwinds/unidentified-sv/utils';
+
 export class Getter<T> {
 	getter: () => T;
 	constructor(getter: () => T) {
@@ -42,8 +44,11 @@ export class FlexVal<T> {
 		return this.getter();
 	}
 	set val(val: T) {
+		const oldVal = this.val;
 		this.setter(val);
+		Object.keys(this.hooks).forEach((id) => this.hooks[id](oldVal, val));
 	}
+	private hooks: Record<string, (oldVal: T, newVal: T) => void> = {};
 
 	constructor(val: FlexibleValue<T>) {
 		this._val = $state(gsValue(val));
@@ -60,5 +65,17 @@ export class FlexVal<T> {
 			() => this.val,
 			(val: T) => (this.val = val)
 		);
+	}
+
+	addHook(fn: (oldVal: T, newVal: T) => void): string {
+		const id = uuid();
+		this.hooks.id = fn;
+		return id;
+	}
+	removeHook(id: string): boolean {
+		if (id in this.hooks) {
+			delete this.hooks.id;
+			return true;
+		} else return false;
 	}
 }
