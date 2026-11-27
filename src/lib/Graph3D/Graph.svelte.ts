@@ -100,8 +100,7 @@ export class Graph {
 				const material = G3D.newMaterial(obj.material.color, 'double', obj.material.opacity);
 				this.drawEq2_1(obj.obj, material, obj.clipBox);
 			} else if (obj.obj instanceof G3D.Cuboid_Bounds || obj.obj instanceof G3D.Cuboid_Dimensions) {
-				const material = G3D.newMaterial(obj.material.color, 'front', obj.material.opacity);
-				this.drawCuboid(obj.obj, material);
+				this.drawCuboid(obj as G3D.SurfaceLikeGraphic<G3D.Cuboid>);
 			} else {
 				obj.obj;
 			}
@@ -136,15 +135,34 @@ export class Graph {
 		obj.position.set(plane.x + plane.width / 2, plane.z, plane.y + plane.height / 2);
 	}
 
-	drawCuboid(cuboid: G3D.Cuboid, material: THREE.Material) {
-		const geometry = new THREE.BoxGeometry(cuboid.width, cuboid.height, cuboid.depth);
-		const obj = new THREE.Mesh(geometry, material);
-		obj.position.set(
-			cuboid.x + cuboid.width / 2,
-			cuboid.z + cuboid.height / 2,
-			cuboid.y + cuboid.depth / 2
+	drawCuboid(graphic: G3D.SurfaceLikeGraphic<G3D.Cuboid>) {
+		const material = G3D.newMaterial2(graphic.material);
+		const geometry = new THREE.BoxGeometry(
+			graphic.obj.width,
+			graphic.obj.height,
+			graphic.obj.depth
 		);
+		const obj = new THREE.Mesh(geometry, material);
 		this.scene.add(obj);
+
+		$effect(() => {
+			obj.position.set(
+				graphic.obj.x + graphic.obj.width / 2,
+				graphic.obj.z + graphic.obj.height / 2,
+				graphic.obj.y + graphic.obj.depth / 2
+			);
+		});
+		$effect(() => {
+			// Geometry properties cannot be updated, so we instantiate a new geometry.
+			// Another strategy would be scaling the existing geometry. I'm not sure if the
+			// current approach will end up being too expensive.
+			obj.geometry.dispose();
+			obj.geometry = new THREE.BoxGeometry(
+				graphic.obj.width,
+				graphic.obj.height,
+				graphic.obj.depth
+			);
+		});
 	}
 
 	drawPoint(graphic: G3D.PointLikeGraphic<G3D.Point>) {

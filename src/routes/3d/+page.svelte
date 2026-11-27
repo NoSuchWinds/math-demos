@@ -3,11 +3,14 @@
 	import { Equation2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
 	import * as G3D from '$lib/Graph3D';
-	import { NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { Label, NumberInput } from '@nosuchwinds/unidentified-sv';
 
 	let px = $state(0);
 	let py = $state(0);
 	let pz = $state(1);
+	let width = $state(1);
+	let height = $state(1);
+	let depth = $state(1);
 	let opacity = $state(1);
 
 	const graph = new G3D.Graph({});
@@ -19,11 +22,21 @@
 		G(() => pz)
 	);
 	graph.add(new G3D.PointLikeGraphic({ obj: point, color: C('red'), opacity: G(() => opacity) }));
+	const cube = new G3D.Cuboid_Dimensions(
+		G(() => px),
+		G(() => py),
+		G(() => pz),
+		G(() => width),
+		G(() => depth),
+		G(() => height)
+	);
+	graph.add(new G3D.SurfaceLikeGraphic({ obj: cube, color: C('blue'), opacity: G(() => opacity) }));
 </script>
 
 <div class="m-4 flex flex-row gap-4">
 	<G3D.Renderer {graph} class="aspect-square w-xl border shadow" />
-	<div class="flex flex-col gap-2">
+	<div class="grid grid-cols-2 gap-2 self-start">
+		<Label>X</Label>
 		<NumberInput
 			bind:value={px}
 			min={-5}
@@ -32,6 +45,7 @@
 			stringify={{ fractionDigits: 1 }}
 			defaultValue={0}
 		/>
+		<Label>Y</Label>
 		<NumberInput
 			bind:value={py}
 			min={-5}
@@ -40,6 +54,7 @@
 			stringify={{ fractionDigits: 1 }}
 			defaultValue={0}
 		/>
+		<Label>Z</Label>
 		<NumberInput
 			bind:value={pz}
 			min={-5}
@@ -48,6 +63,34 @@
 			stringify={{ fractionDigits: 1 }}
 			defaultValue={0}
 		/>
+		<Label>Width</Label>
+		<NumberInput
+			bind:value={width}
+			min={0.1}
+			max={5}
+			altStep={0.1}
+			stringify={{ fractionDigits: 1 }}
+			defaultValue={1}
+		/>
+		<Label>Depth</Label>
+		<NumberInput
+			bind:value={depth}
+			min={0.1}
+			max={5}
+			altStep={0.1}
+			stringify={{ fractionDigits: 1 }}
+			defaultValue={1}
+		/>
+		<Label>Height</Label>
+		<NumberInput
+			bind:value={height}
+			min={0.1}
+			max={5}
+			altStep={0.1}
+			stringify={{ fractionDigits: 1 }}
+			defaultValue={1}
+		/>
+		<Label>Opacity</Label>
 		<NumberInput
 			bind:value={opacity}
 			min={0}
