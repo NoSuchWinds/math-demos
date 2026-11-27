@@ -14,18 +14,86 @@
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import { coordSystems, type coordSystem } from './coordSystems';
 	import { SingleSelect } from '@nosuchwinds/unidentified-sv';
+	import { ArrowRightLeft, Redo } from '@nosuchwinds/unidentified-sv/icons';
+	import { cn } from '$lib/utils';
 
+	let direction: 'xy-to-uv' | 'uv-to-xy' = $state('xy-to-uv');
 	let POINT_VISIBLE = $state(true);
 	let RECT_VISIBLE = $state(true);
 	let CIRCLE_VISIBLE = $state(true);
+
+	let selectedSystem: string = $state('Polar');
+	let system: coordSystem = $state(coordSystems[0]);
+
+	function swapDirection() {
+		if (direction === 'xy-to-uv') direction = 'uv-to-xy';
+		else direction = 'xy-to-uv';
+		setLines();
+	}
+
+	function setSystem(systemName: string) {
+		const systemFound = coordSystems.find((e) => e.name === systemName);
+		if (!systemFound) return;
+		system = systemFound;
+		(recalculateXY(), recalculateUV());
+		setLines();
+	}
+
+	const spacing = 0.2;
+	function setLines() {
+		if (direction === 'xy-to-uv') {
+			const lines: Equation2_1[] = [];
+			for (
+				let i = Math.floor(system.xBounds[0] / spacing) * spacing + spacing;
+				i < system.xBounds[1];
+				i += spacing
+			)
+				lines.push(makeVertical(i));
+			for (
+				let i = Math.floor(system.yBounds[0] / spacing) * spacing + spacing;
+				i < system.yBounds[1];
+				i += spacing
+			)
+				lines.push(makeHorizontal(i));
+			xyLines.objs = lines.map((line) =>
+				line.toLineLike2D({ color: C('#aaa'), thickness: 1, drawAboveAxes: false })
+			);
+			uvLines.objs = lines.map((line) =>
+				convertXYtoUV(line).toLineLike2D({ color: C('#aaa'), thickness: 1, drawAboveAxes: false })
+			);
+		} else {
+			const lines: Equation2_1[] = [];
+			for (
+				let i = Math.floor(system.uBounds[0] / spacing) * spacing + spacing;
+				i < system.uBounds[1];
+				i += spacing
+			)
+				lines.push(makeVertical(i));
+			for (
+				let i = Math.floor(system.vBounds[0] / spacing) * spacing + spacing;
+				i < system.vBounds[1];
+				i += spacing
+			)
+				lines.push(makeHorizontal(i));
+			uvLines.objs = lines.map((line) =>
+				line.toLineLike2D({ color: C('#aaa'), thickness: 1, drawAboveAxes: false })
+			);
+			xyLines.objs = lines.map((line) =>
+				convertUVtoXY(line).toLineLike2D({ color: C('#aaa'), thickness: 1, drawAboveAxes: false })
+			);
+		}
+	}
+
+	function setShapes() {
+		if (direction === 'xy-to-uv') {
+		} else {
+		}
+	}
 
 	// svelte-ignore non_reactive_update
 	let recalculateXY = () => {};
 	// svelte-ignore non_reactive_update
 	let recalculateUV = () => {};
-
-	let selectedSystem: string = $state('Polar');
-	let system = $derived(coordSystems.find((e) => e.name === selectedSystem)) as coordSystem;
 
 	const xyGraph = new G2D.Graph({
 		numLayers: 2,
@@ -53,40 +121,12 @@
 	let rectVisibleGetter = G(() => RECT_VISIBLE);
 	let circleVisibleGetter = G(() => CIRCLE_VISIBLE);
 
-	function makeVertical(xVal: number): Equation2_1 {
-		return new Equation2_1((x: number, y: number) => x - xVal);
-	}
-	function makeHorizontal(yVal: number): Equation2_1 {
-		return new Equation2_1((x: number, y: number) => y - yVal);
-	}
+	const xyLines = new G2D.CompoundObject([], true, false);
+	const uvLines = new G2D.CompoundObject([], true, false);
+	xyGraph.add(xyLines, 0);
+	uvGraph.add(uvLines, 0);
 
-	function convertXYtoUV(line: Equation2_1): Equation2_1 {
-		return new Equation2_1((u: number, v: number) => {
-			const x = system.xFn.eq(u, v);
-			const y = system.yFn.eq(u, v);
-			return line.eq(x, y);
-		});
-	}
-
-	const spacing = 0.2;
-	const lines: Equation2_1[] = [];
-	for (let i = xyGraph.bounds.xMin + spacing; i < xyGraph.bounds.xMax; i += spacing) {
-		lines.push(makeVertical(i));
-		lines.push(makeHorizontal(i));
-	}
-
-	xyGraph.add(
-		lines.map((line) =>
-			line.toLineLike2D({ color: C('#aaa'), thickness: 1, drawAboveAxes: false })
-		),
-		0
-	);
-	uvGraph.add(
-		lines.map((line) =>
-			convertXYtoUV(line).toLineLike2D({ color: C('#aaa'), thickness: 1, drawAboveAxes: false })
-		),
-		0
-	);
+	setLines();
 
 	let testPointX = $state(0);
 	let testPointY = $state(0);
@@ -198,23 +238,38 @@
 		}),
 		1
 	);
+
+	function makeVertical(xVal: number): Equation2_1 {
+		return new Equation2_1((x: number, y: number) => x - xVal);
+	}
+	function makeHorizontal(yVal: number): Equation2_1 {
+		return new Equation2_1((x: number, y: number) => y - yVal);
+	}
+
+	function convertXYtoUV(line: Equation2_1): Equation2_1 {
+		return new Equation2_1((u: number, v: number) => {
+			const x = system.xFn.eq(u, v);
+			const y = system.yFn.eq(u, v);
+			return line.eq(x, y);
+		});
+	}
+	function convertUVtoXY(line: Equation2_1): Equation2_1 {
+		return new Equation2_1((x: number, y: number) => {
+			const u = system.uFn.eq(x, y);
+			const v = system.vFn.eq(x, y);
+			return line.eq(u, v);
+		});
+	}
 </script>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
 
-<div class="h-dvh w-dvw p-4">
-	<div class="grid h-full w-full grid-rows-[16rem_1fr] gap-4">
-		<div class="flex flex-col gap-2">
+<div class="h-dvh w-dvw">
+	<div class="grid h-full w-full grid-rows-[16rem_1fr]">
+		<div class="flex flex-col gap-2 px-4 pt-4">
 			<SingleSelect
 				options={coordSystems.map((e) => e.name)}
-				bind:value={
-					() => selectedSystem,
-					(v: string) => {
-						selectedSystem = v;
-						recalculateXY();
-						recalculateUV();
-					}
-				}
+				bind:value={() => selectedSystem, setSystem}
 			/>
 			{@html convertLatexToMarkup(system.xFnLabel)}
 			{@html convertLatexToMarkup(system.yFnLabel)}
@@ -235,16 +290,45 @@
 				</mrow>
 			</math>
 		</div>
-		<div class="-mx-4 -mb-4 flex gap-4 overflow-x-scroll px-4 pb-4">
-			<G2D.Renderer
-				graph={xyGraph}
-				class="h-full overflow-clip rounded-md border shadow"
-				widthFromRatio={1}
-				bind:recalculateSize={recalculateXY}
-			/>
+		<div class="flex gap-4 overflow-x-scroll p-4 pt-6">
+			<div class="relative h-full">
+				<G2D.Renderer
+					graph={xyGraph}
+					class={cn(
+						'h-full border-3 transition-colors',
+						direction === 'xy-to-uv' ? 'border-blue-500' : 'border-dashed border-blue-300'
+					)}
+					widthFromRatio={1}
+					bind:recalculateSize={recalculateXY}
+				/>
+				<button
+					class={cn(
+						'absolute top-0 right-0 h-3 w-12 translate-x-[calc(0.5*(100%+4*var(--spacing)))] -translate-y-4 cursor-pointer rounded-t border-x-3 border-t-3 border-blue-500 transition-all',
+						direction === 'uv-to-xy' && '-scale-x-100'
+					)}
+					onclick={swapDirection}
+				>
+					<div class="relative h-full w-full">
+						<div
+							class="absolute right-0 bottom-0 size-2 translate-x-[calc(50%+1.5px)] rotate-45 border-r-3 border-b-3 border-blue-500"
+						></div>
+						<div
+							class="absolute bottom-0 left-0 h-1 -translate-x-full translate-y-full border-l-3 border-blue-500"
+						></div>
+						<ArrowRightLeft
+							class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-[calc(50%+1.5px)] bg-background text-blue-500"
+							size={18}
+							strokeWidth={3}
+						/>
+					</div>
+				</button>
+			</div>
 			<G2D.Renderer
 				graph={uvGraph}
-				class="h-full overflow-clip rounded-md border shadow"
+				class={cn(
+					'h-full border-3 transition-colors',
+					direction === 'uv-to-xy' ? 'border-blue-500' : 'border-dashed border-blue-300'
+				)}
 				widthFromRatio={1}
 				bind:recalculateSize={recalculateUV}
 			/>
