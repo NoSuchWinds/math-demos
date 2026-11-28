@@ -1,6 +1,7 @@
 import { Variable, type Argument } from './types.ts';
 import { parseEquality } from './parseEquality.ts';
 import * as Operations from './operations.ts';
+import { parse } from './parse.ts';
 
 export function parseXY(input: string): ((x: number, y: number) => number) | null {
 	const x = new Variable('x');
@@ -24,5 +25,16 @@ export function parseXYZ(input: string): ((x: number, y: number, z: number) => n
 	if (parsed === null) return null;
 	return (x: number, y: number, z: number) => {
 		return parsed.evaluate({ x, y, z });
+	};
+}
+
+export function parseForSurface(input: string): ((x: number, y: number) => number) | null {
+	const x = new Variable('x');
+	const y = new Variable('y');
+	const varList = { x, y };
+	const parsed = parse(input, varList);
+	if (parsed === null) return null;
+	return (x: number, y: number) => {
+		return parsed.evaluate({ x, y });
 	};
 }

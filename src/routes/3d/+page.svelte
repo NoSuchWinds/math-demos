@@ -3,7 +3,8 @@
 	import { Equation2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
 	import * as G3D from '$lib/Graph3D';
-	import { Label, NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { Input, Label, NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { parseForSurface } from '$lib/formulae';
 
 	let px = $state(0);
 	let py = $state(0);
@@ -12,16 +13,17 @@
 	let height = $state(1);
 	let depth = $state(1);
 	let opacity = $state(1);
+	let equationStr = $state('x*y');
 
 	const graph = new G3D.Graph({});
-	const eq1 = new Equation2_1((x: number, y: number) => Math.sin(x) * Math.cos(y) + 1);
+	// const eq1 = new Equation2_1((x: number, y: number) => Math.sin(x) * Math.cos(y) + 1);
 	// graph.add(eq1.toSurfaceLike3D({ color: C('red') }));
 	const point = new G3D.Point(
 		G(() => px),
 		G(() => py),
 		G(() => pz)
 	);
-	graph.add(new G3D.PointLikeGraphic({ obj: point, color: C('red'), opacity: G(() => opacity) }));
+	// graph.add(new G3D.PointLikeGraphic({ obj: point, color: C('red'), opacity: G(() => opacity) }));
 	const cube = new G3D.Cuboid_Dimensions(
 		G(() => px),
 		G(() => py),
@@ -30,7 +32,9 @@
 		G(() => depth),
 		G(() => height)
 	);
-	graph.add(new G3D.SurfaceLikeGraphic({ obj: cube, color: C('blue'), opacity: G(() => opacity) }));
+	// graph.add(new G3D.SurfaceLikeGraphic({ obj: cube, color: C('blue'), opacity: G(() => opacity) }));
+	const eq2 = new Equation2_1(G(() => parseForSurface(equationStr) ?? (() => NaN)));
+	graph.add(eq2.toSurfaceLike3D({ color: C('cyan') }));
 </script>
 
 <div class="m-4 flex flex-row gap-4">
@@ -100,5 +104,8 @@
 			stringify={{ fractionDigits: 2 }}
 			defaultValue={1}
 		/>
+		<div class="col-span-2">
+			<Input bind:value={equationStr} />
+		</div>
 	</div>
 </div>
