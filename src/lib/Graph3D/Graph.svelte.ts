@@ -3,16 +3,17 @@ import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.j
 import { Color, C } from '$lib/Color.svelte';
 import { Equation2_1 } from '$lib/Equation2_1';
 import * as G3D from '.';
+import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
 // import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
 
 export type GraphProps = {
 	bounds?: {
-		xMin: number;
-		xMax: number;
-		yMin: number;
-		yMax: number;
-		zMin: number;
-		zMax: number;
+		xMin: FlexibleValue<number>;
+		xMax: FlexibleValue<number>;
+		yMin: FlexibleValue<number>;
+		yMax: FlexibleValue<number>;
+		zMin: FlexibleValue<number>;
+		zMax: FlexibleValue<number>;
 	};
 	axes?: {
 		show?: boolean;
@@ -26,36 +27,91 @@ export type GraphProps = {
 	};
 };
 
+class Axes {
+	private _show: FlexVal<boolean>;
+	private _color: FlexVal<Color>;
+	private _width: FlexVal<number>;
+	private _showArrows: FlexVal<boolean>;
+	get show(): boolean {
+		return this._show.val;
+	}
+	get color(): Color {
+		return this._color.val;
+	}
+	get width(): number {
+		return this._width.val;
+	}
+	get showArrows(): boolean {
+		return this._showArrows.val;
+	}
+	set show(val: boolean) {
+		this._show.val = val;
+	}
+	set color(val: Color) {
+		this._color.val = val;
+	}
+	set width(val: number) {
+		this._width.val = val;
+	}
+	set showArrows(val: boolean) {
+		this._showArrows.val = val;
+	}
+
+	constructor(
+		opt?: Partial<{
+			show: FlexibleValue<boolean>;
+			color: FlexibleValue<Color>;
+			width: FlexibleValue<number>;
+			showArrows: FlexibleValue<boolean>;
+		}>
+	) {
+		const show = opt?.show ?? true;
+		const color = opt?.color ?? C(0, 0, 0);
+		const width = opt?.width ?? 2;
+		const showArrows = opt?.showArrows ?? true;
+		this._show = new FlexVal(show);
+		this._color = new FlexVal(color);
+		this._width = new FlexVal(width);
+		this._showArrows = new FlexVal(showArrows);
+	}
+}
+
+class GroundPlane {
+	private _show: FlexVal<boolean>;
+	private _opacity: FlexVal<number>;
+	get show(): boolean {
+		return this._show.val;
+	}
+	get opacity(): number {
+		return this._opacity.val;
+	}
+	set show(val: boolean) {
+		this._show.val = val;
+	}
+	set opacity(val: number) {
+		this._opacity.val = val;
+	}
+
+	constructor(
+		opt?: Partial<{
+			show: FlexibleValue<boolean>;
+			opacity: FlexibleValue<number>;
+		}>
+	) {
+		const show = opt?.show ?? true;
+		const opacity = opt?.opacity ?? 0.5;
+		this._show = new FlexVal(show);
+		this._opacity = new FlexVal(opacity);
+	}
+}
+
 export class Graph {
 	objs: G3D.VisualObject[] = [];
 	scene: THREE.Scene;
 	lights: { name: string; light: THREE.Light }[] = [];
-	bounds: {
-		xMin: number;
-		xMax: number;
-		yMin: number;
-		yMax: number;
-		zMin: number;
-		zMax: number;
-	};
-	axes: {
-		show: boolean;
-		color: Color;
-		width: number;
-		showArrows: boolean;
-	} = $state({
-		show: true,
-		color: C(0, 0, 0),
-		width: 2,
-		showArrows: true
-	});
-	groundPlane: {
-		show: boolean;
-		opacity: number;
-	} = $state({
-		show: true,
-		opacity: 0.5
-	});
+	bounds: G3D.Cuboid_Bounds;
+	axes: Axes;
+	groundPlane: GroundPlane;
 
 	constructor({
 		bounds = {
@@ -69,13 +125,16 @@ export class Graph {
 		axes,
 		groundPlane
 	}: GraphProps = {}) {
-		this.bounds = $state(bounds);
-		if (axes?.show !== undefined) this.axes.show = axes.show;
-		if (axes?.color !== undefined) this.axes.color = axes.color;
-		if (axes?.width !== undefined) this.axes.width = axes.width;
-		if (axes?.showArrows !== undefined) this.axes.showArrows = axes.showArrows;
-		if (groundPlane?.show !== undefined) this.groundPlane.show = groundPlane.show;
-		if (groundPlane?.opacity !== undefined) this.groundPlane.opacity = groundPlane.opacity;
+		this.bounds = new G3D.Cuboid_Bounds(
+			bounds.xMin,
+			bounds.yMin,
+			bounds.zMin,
+			bounds.xMax,
+			bounds.yMax,
+			bounds.zMax
+		);
+		this.axes = new Axes(axes);
+		this.groundPlane = new GroundPlane(groundPlane);
 
 		this.scene = new THREE.Scene();
 
