@@ -56,11 +56,11 @@ export class Graph2DLayer {
 
 	render() {
 		this.clear();
+		if (this.parent.gridlines.show && this.parent.gridlines.layer === this.layerNum)
+			this.drawGridlines();
 		this.objects.forEach((obj) => {
 			if (obj.visible && !obj.drawAboveAxes) this.drawObject(obj);
 		});
-		if (this.parent.gridlines.show && this.parent.gridlines.layer === this.layerNum)
-			this.drawGridlines();
 		if (this.parent.axes.show && this.parent.axes.layer === this.layerNum) this.drawAxes();
 		this.objects.forEach((obj) => {
 			if (obj.visible && obj.drawAboveAxes) this.drawObject(obj);
