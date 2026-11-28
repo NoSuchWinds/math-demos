@@ -118,7 +118,7 @@ export class Graph {
 	}
 
 	drawEq2_1(graphic: G3D.SurfaceLikeGraphic<Equation2_1>, extraVisible?: () => boolean) {
-		const material = G3D.newMaterial2(graphic.material);
+		const material = G3D.newMaterial2(graphic.material, 'double');
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
 
@@ -151,7 +151,7 @@ export class Graph {
 	}
 
 	drawPlane(graphic: G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible?: () => boolean) {
-		const material = G3D.newMaterial2(graphic.material);
+		const material = G3D.newMaterial2(graphic.material, 'double');
 		const obj = new THREE.Mesh(undefined, material);
 
 		$effect(() => {
@@ -177,7 +177,7 @@ export class Graph {
 	}
 
 	drawCuboid(graphic: G3D.SurfaceLikeGraphic<G3D.Cuboid>, extraVisible?: () => boolean) {
-		const material = G3D.newMaterial2(graphic.material);
+		const material = G3D.newMaterial2(graphic.material, 'front');
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
 
@@ -211,7 +211,7 @@ export class Graph {
 	}
 
 	drawPoint(graphic: G3D.PointLikeGraphic<G3D.Point>, extraVisible?: () => boolean) {
-		const material = G3D.newMaterial2(graphic.material);
+		const material = G3D.newMaterial2(graphic.material, 'front');
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
 
