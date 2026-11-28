@@ -92,26 +92,32 @@ export class Graph {
 	}
 
 	add(obj: G3D.VisualObject) {
-		if (obj instanceof G3D.PointLikeGraphic) {
-			this.drawPoint(obj);
-		} else if (obj instanceof G3D.LineLikeGraphic) {
-		} else if (obj instanceof G3D.SurfaceLikeGraphic) {
-			if (obj.obj instanceof Equation2_1) {
-				this.drawEq2_1(obj as G3D.SurfaceLikeGraphic<Equation2_1>);
-			} else if (obj.obj instanceof G3D.Cuboid_Bounds || obj.obj instanceof G3D.Cuboid_Dimensions) {
-				this.drawCuboid(obj as G3D.SurfaceLikeGraphic<G3D.Cuboid>);
-			} else if (obj.obj instanceof G3D.Plane) {
-				this.drawPlane(obj as G3D.SurfaceLikeGraphic<G3D.Plane>);
-			} else {
-				obj.obj;
-			}
-		} else {
-			obj;
-		}
+		this.drawObject(obj);
 		this.objs.push(obj);
 	}
 
-	drawEq2_1(graphic: G3D.SurfaceLikeGraphic<Equation2_1>) {
+	drawObject(obj: G3D.VisualObject, extraVisible?: () => boolean) {
+		if (obj instanceof G3D.PointLikeGraphic) {
+			this.drawPoint(obj as G3D.PointLikeGraphic<G3D.Point>, extraVisible);
+		} else if (obj instanceof G3D.LineLikeGraphic) {
+		} else if (obj instanceof G3D.SurfaceLikeGraphic) {
+			if (obj.obj instanceof Equation2_1) {
+				this.drawEq2_1(obj as G3D.SurfaceLikeGraphic<Equation2_1>, extraVisible);
+			} else if (obj.obj instanceof G3D.Cuboid_Bounds || obj.obj instanceof G3D.Cuboid_Dimensions) {
+				this.drawCuboid(obj as G3D.SurfaceLikeGraphic<G3D.Cuboid>, extraVisible);
+			} else if (obj.obj instanceof G3D.Plane) {
+				this.drawPlane(obj as G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible);
+			} else {
+				obj.obj;
+			}
+		} else if (obj instanceof G3D.CompoundObject) {
+			obj.objs.forEach((e) => this.drawObject(e, obj.getVisibleGetter()));
+		} else {
+			obj;
+		}
+	}
+
+	drawEq2_1(graphic: G3D.SurfaceLikeGraphic<Equation2_1>, extraVisible?: () => boolean) {
 		const material = G3D.newMaterial2(graphic.material);
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
@@ -133,12 +139,18 @@ export class Graph {
 				25
 			);
 		});
-		$effect(() => {
-			obj.visible = graphic.visible;
-		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
 	}
 
-	drawPlane(graphic: G3D.SurfaceLikeGraphic<G3D.Plane>) {
+	drawPlane(graphic: G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible?: () => boolean) {
 		const material = G3D.newMaterial2(graphic.material);
 		const obj = new THREE.Mesh(undefined, material);
 
@@ -153,12 +165,18 @@ export class Graph {
 			obj.geometry.dispose();
 			obj.geometry = new THREE.PlaneGeometry(graphic.obj.width, graphic.obj.height);
 		});
-		$effect(() => {
-			obj.visible = graphic.visible;
-		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
 	}
 
-	drawCuboid(graphic: G3D.SurfaceLikeGraphic<G3D.Cuboid>) {
+	drawCuboid(graphic: G3D.SurfaceLikeGraphic<G3D.Cuboid>, extraVisible?: () => boolean) {
 		const material = G3D.newMaterial2(graphic.material);
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
@@ -181,25 +199,37 @@ export class Graph {
 				graphic.obj.depth
 			);
 		});
-		$effect(() => {
-			obj.visible = graphic.visible;
-		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
 	}
 
-	drawPoint(graphic: G3D.PointLikeGraphic<G3D.Point>) {
+	drawPoint(graphic: G3D.PointLikeGraphic<G3D.Point>, extraVisible?: () => boolean) {
 		const material = G3D.newMaterial2(graphic.material);
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
 
 		$effect(() => {
-			obj.position.set(obj.position.x, obj.position.z, obj.position.y);
+			obj.position.set(graphic.obj.x, graphic.obj.z, graphic.obj.y);
 		});
 		$effect(() => {
 			obj.geometry.dispose();
 			obj.geometry = new THREE.SphereGeometry(0.03 * graphic.size);
 		});
-		$effect(() => {
-			obj.visible = graphic.visible;
-		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
 	}
 }

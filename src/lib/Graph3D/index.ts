@@ -20,10 +20,11 @@ import {
 	type SurfaceLikeGraphicObj,
 	type SurfaceLikeGraphicProps
 } from './SurfaceLikeGraphic.svelte';
+import { CompoundObject } from './CompoundObject';
 import Renderer from './Renderer.svelte';
 import { newMaterial2 } from './newMaterial.svelte';
 
-type VisualObject = PointLikeGraphic | LineLikeGraphic | SurfaceLikeGraphic;
+type VisualObject = PointLikeGraphic | LineLikeGraphic | SurfaceLikeGraphic | CompoundObject;
 type Interactable = never;
 
 function newMaterial(
@@ -63,6 +64,7 @@ export {
 	SurfaceLikeGraphic,
 	type SurfaceLikeGraphicObj,
 	type SurfaceLikeGraphicProps,
+	CompoundObject,
 	//
 	type VisualObject,
 	type Interactable,
