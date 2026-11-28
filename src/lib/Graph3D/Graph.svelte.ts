@@ -133,6 +133,9 @@ export class Graph {
 				25
 			);
 		});
+		$effect(() => {
+			obj.visible = graphic.visible;
+		});
 	}
 
 	drawPlane(graphic: G3D.SurfaceLikeGraphic<G3D.Plane>) {
@@ -149,6 +152,9 @@ export class Graph {
 		$effect(() => {
 			obj.geometry.dispose();
 			obj.geometry = new THREE.PlaneGeometry(graphic.obj.width, graphic.obj.height);
+		});
+		$effect(() => {
+			obj.visible = graphic.visible;
 		});
 	}
 
@@ -175,6 +181,9 @@ export class Graph {
 				graphic.obj.depth
 			);
 		});
+		$effect(() => {
+			obj.visible = graphic.visible;
+		});
 	}
 
 	drawPoint(graphic: G3D.PointLikeGraphic<G3D.Point>) {
@@ -183,17 +192,14 @@ export class Graph {
 		this.scene.add(obj);
 
 		$effect(() => {
-			obj.position.x = graphic.obj.x;
-		});
-		$effect(() => {
-			obj.position.z = graphic.obj.y;
-		});
-		$effect(() => {
-			obj.position.y = graphic.obj.z;
+			obj.position.set(obj.position.x, obj.position.z, obj.position.y);
 		});
 		$effect(() => {
 			obj.geometry.dispose();
 			obj.geometry = new THREE.SphereGeometry(0.03 * graphic.size);
+		});
+		$effect(() => {
+			obj.visible = graphic.visible;
 		});
 	}
 }
