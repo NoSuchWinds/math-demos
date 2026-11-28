@@ -5,12 +5,13 @@
 	import { NumberVar } from '$lib/Var.svelte';
 	import { G } from '$lib/FlexVal.svelte';
 	import VarValueEditable from '$lib/VarValueEditable.svelte';
-	import { NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { Input, NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { parseForLine } from '$lib/formulae';
 
 	const graph = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-0.2, 4.2, -0.2, 2.2) });
 
-	// const eq = new Equation1_1((x: number) => Math.sqrt(x));
-	const eq = new Equation1_1((x: number) => 0.2 * x * x);
+	let eqStr = $state('.2*x^2');
+	const eq = new Equation1_1(G(() => parseForLine(eqStr) ?? (() => NaN)));
 	let a = new NumberVar({ n: 1, name: 'a', color: C('purple') });
 	let b = new NumberVar({ n: 3, name: 'b', color: C('purple') });
 	let n = new NumberVar({ n: 5, name: 'n', color: C('black') });
@@ -44,6 +45,13 @@
 <div class="m-4 flex flex-col gap-4">
 	<div class="w-xl rounded border shadow">
 		<G2D.Renderer {graph} heightFromRatio={1} class="w-full" />
+	</div>
+	<div class="flex w-max flex-row items-center">
+		<math class="pt-1">
+			<mi>y</mi>
+			<mo>=</mo>
+		</math>
+		<Input bind:value={eqStr} />
 	</div>
 	<div class="flex flex-row gap-4">
 		<!-- <VarValueEditable /> -->
