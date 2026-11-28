@@ -154,12 +154,7 @@ export class Graph {
 
 	drawCuboid(graphic: G3D.SurfaceLikeGraphic<G3D.Cuboid>) {
 		const material = G3D.newMaterial2(graphic.material);
-		const geometry = new THREE.BoxGeometry(
-			graphic.obj.width,
-			graphic.obj.height,
-			graphic.obj.depth
-		);
-		const obj = new THREE.Mesh(geometry, material);
+		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
 
 		$effect(() => {
@@ -183,10 +178,10 @@ export class Graph {
 	}
 
 	drawPoint(graphic: G3D.PointLikeGraphic<G3D.Point>) {
-		const geometry = new THREE.SphereGeometry(0.03 * graphic.size);
 		const material = G3D.newMaterial2(graphic.material);
-		const obj = new THREE.Mesh(geometry, material);
+		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
+
 		$effect(() => {
 			obj.position.x = graphic.obj.x;
 		});
@@ -195,6 +190,10 @@ export class Graph {
 		});
 		$effect(() => {
 			obj.position.y = graphic.obj.z;
+		});
+		$effect(() => {
+			obj.geometry.dispose();
+			obj.geometry = new THREE.SphereGeometry(0.03 * graphic.size);
 		});
 	}
 }
