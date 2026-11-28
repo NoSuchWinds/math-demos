@@ -3,7 +3,7 @@ import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.j
 import { Color, C } from '$lib/Color.svelte';
 import { Equation2_1 } from '$lib/Equation2_1';
 import * as G3D from '.';
-import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
+import { FlexVal, G, type FlexibleValue } from '$lib/FlexVal.svelte';
 // import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
 
 export type GraphProps = {
@@ -16,14 +16,14 @@ export type GraphProps = {
 		zMax: FlexibleValue<number>;
 	};
 	axes?: {
-		show?: boolean;
-		color?: Color;
-		width?: number;
-		showArrows?: boolean;
+		show?: FlexibleValue<boolean>;
+		color?: FlexibleValue<Color>;
+		width?: FlexibleValue<number>;
+		showArrows?: FlexibleValue<boolean>;
 	};
 	groundPlane?: {
-		show?: boolean;
-		opacity?: number;
+		show?: FlexibleValue<boolean>;
+		opacity?: FlexibleValue<number>;
 	};
 };
 
@@ -148,6 +148,20 @@ export class Graph {
 		this.lights.push({ name: 'sun', light: sun });
 		this.scene.add(sun);
 		this.scene.add(sun.target);
+
+		const groundPlaneObj = new G3D.SurfaceLikeGraphic({
+			obj: new G3D.Plane(
+				G(() => this.bounds.xMin),
+				G(() => this.bounds.yMin),
+				0,
+				G(() => this.bounds.width),
+				G(() => this.bounds.depth)
+			),
+			visible: G(() => this.groundPlane.show),
+			color: C(255, 255, 255),
+			opacity: G(() => this.groundPlane.opacity)
+		});
+		this.add(groundPlaneObj);
 	}
 
 	add(obj: G3D.VisualObject) {
@@ -212,6 +226,8 @@ export class Graph {
 	drawPlane(graphic: G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible?: () => boolean) {
 		const material = G3D.newMaterial2(graphic.material, 'double');
 		const obj = new THREE.Mesh(undefined, material);
+		obj.rotation.x = Math.PI * -0.5;
+		this.scene.add(obj);
 
 		$effect(() => {
 			obj.position.set(

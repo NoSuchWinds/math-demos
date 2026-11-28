@@ -16,20 +16,20 @@
 	let { graph, class: className = '' }: RendererProps = $props();
 	let container: HTMLDivElement;
 
-	const groundPlane = new THREE.Mesh(
-		new THREE.PlaneGeometry(
-			(graph.bounds.xMax - graph.bounds.xMin) * 1.5,
-			(graph.bounds.yMax - graph.bounds.yMin) * 1.5
-		),
-		new THREE.MeshPhongMaterial({
-			color: 0xffffff,
-			side: THREE.DoubleSide,
-			transparent: true,
-			opacity: 0.5
-		})
-	);
-	groundPlane.rotation.x = Math.PI * -0.5;
-	graph.scene.add(groundPlane);
+	// const groundPlane = new THREE.Mesh(
+	// 	new THREE.PlaneGeometry(
+	// 		(graph.bounds.xMax - graph.bounds.xMin) * 1.5,
+	// 		(graph.bounds.yMax - graph.bounds.yMin) * 1.5
+	// 	),
+	// 	new THREE.MeshPhongMaterial({
+	// 		color: 0xffffff,
+	// 		side: THREE.DoubleSide,
+	// 		transparent: true,
+	// 		opacity: 0.5
+	// 	})
+	// );
+	// groundPlane.rotation.x = Math.PI * -0.5;
+	// graph.scene.add(groundPlane);
 
 	onMount(() => {
 		const camera = new THREE.PerspectiveCamera(

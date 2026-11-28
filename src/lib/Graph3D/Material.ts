@@ -30,6 +30,7 @@ export class Material {
 		this._color = new FlexVal(color);
 		this._opacity = new FlexVal(opacity);
 		if (typeof opacity === 'number' && opacity < 1) transparent = true;
+		if (typeof opacity !== 'number') transparent = true;
 		this._transparent = transparent;
 	}
 }

@@ -7,7 +7,10 @@ export function newMaterial2(
 ): THREE.MeshPhongMaterial {
 	const threeSide =
 		side === 'back' ? THREE.BackSide : side === 'front' ? THREE.FrontSide : THREE.DoubleSide;
-	const result = new THREE.MeshPhongMaterial({ transparent: true, side: threeSide });
+	const result = new THREE.MeshPhongMaterial({
+		transparent: material.transparent,
+		side: threeSide
+	});
 	$effect(() => {
 		result.color = material.color.toThreeColor();
 	});

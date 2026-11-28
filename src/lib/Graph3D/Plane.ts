@@ -15,6 +15,21 @@ export class Plane {
 	get z(): number {
 		return this._z.val;
 	}
+	get width(): number {
+		return this._width.val;
+	}
+	get height(): number {
+		return this._height.val;
+	}
+	set x(val: number) {
+		this._x.val = val;
+	}
+	set y(val: number) {
+		this._y.val = val;
+	}
+	set z(val: number) {
+		this._z.val = val;
+	}
 	set width(val: number) {
 		this._width.val = val;
 	}
