@@ -97,10 +97,11 @@ export class Graph {
 		} else if (obj instanceof G3D.LineLikeGraphic) {
 		} else if (obj instanceof G3D.SurfaceLikeGraphic) {
 			if (obj.obj instanceof Equation2_1) {
-				const material = G3D.newMaterial(obj.material.color, 'double', obj.material.opacity);
-				this.drawEq2_1(obj.obj, material, obj.clipBox);
+				this.drawEq2_1(obj as G3D.SurfaceLikeGraphic<Equation2_1>);
 			} else if (obj.obj instanceof G3D.Cuboid_Bounds || obj.obj instanceof G3D.Cuboid_Dimensions) {
 				this.drawCuboid(obj as G3D.SurfaceLikeGraphic<G3D.Cuboid>);
+			} else if (obj.obj instanceof G3D.Plane) {
+				this.drawPlane(obj as G3D.SurfaceLikeGraphic<G3D.Plane>);
 			} else {
 				obj.obj;
 			}
@@ -110,29 +111,45 @@ export class Graph {
 		this.objs.push(obj);
 	}
 
-	drawEq2_1(eq: Equation2_1, material: THREE.Material, bounds: G3D.Cuboid | undefined) {
-		const xMin = Math.max(this.bounds.xMin, bounds?.xMin ?? -Infinity);
-		const yMin = Math.max(this.bounds.yMin, bounds?.yMin ?? -Infinity);
-		const xMax = Math.min(this.bounds.xMax, bounds?.xMax ?? Infinity);
-		const yMax = Math.min(this.bounds.yMax, bounds?.yMax ?? Infinity);
-		const geometry = new ParametricGeometry(
-			(u: number, v: number, target: THREE.Vector3) => {
-				const x = (xMax - xMin) * u + xMin;
-				const y = (yMax - yMin) * v + yMin;
-				const z = eq.eq(x, y);
-				target.set(x, z, y);
-			},
-			25,
-			25
-		);
-		const obj = new THREE.Mesh(geometry, material);
+	drawEq2_1(graphic: G3D.SurfaceLikeGraphic<Equation2_1>) {
+		const material = G3D.newMaterial2(graphic.material);
+		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
+
+		$effect(() => {
+			const xMin = Math.max(this.bounds.xMin, graphic.clipBox?.xMin ?? -Infinity);
+			const yMin = Math.max(this.bounds.yMin, graphic.clipBox?.yMin ?? -Infinity);
+			const xMax = Math.min(this.bounds.xMax, graphic.clipBox?.xMax ?? Infinity);
+			const yMax = Math.min(this.bounds.yMax, graphic.clipBox?.yMax ?? Infinity);
+			obj.geometry.dispose();
+			obj.geometry = new ParametricGeometry(
+				(u: number, v: number, target: THREE.Vector3) => {
+					const x = (xMax - xMin) * u + xMin;
+					const y = (yMax - yMin) * v + yMin;
+					const z = graphic.obj.eq(x, y);
+					target.set(x, z, y);
+				},
+				25,
+				25
+			);
+		});
 	}
 
-	drawPlane(plane: G3D.Plane, material: THREE.Material) {
-		const geometry = new THREE.PlaneGeometry(plane.width, plane.height);
-		const obj = new THREE.Mesh(geometry, material);
-		obj.position.set(plane.x + plane.width / 2, plane.z, plane.y + plane.height / 2);
+	drawPlane(graphic: G3D.SurfaceLikeGraphic<G3D.Plane>) {
+		const material = G3D.newMaterial2(graphic.material);
+		const obj = new THREE.Mesh(undefined, material);
+
+		$effect(() => {
+			obj.position.set(
+				graphic.obj.x + graphic.obj.width / 2,
+				graphic.obj.z,
+				graphic.obj.y + graphic.obj.height / 2
+			);
+		});
+		$effect(() => {
+			obj.geometry.dispose();
+			obj.geometry = new THREE.PlaneGeometry(graphic.obj.width, graphic.obj.height);
+		});
 	}
 
 	drawCuboid(graphic: G3D.SurfaceLikeGraphic<G3D.Cuboid>) {
