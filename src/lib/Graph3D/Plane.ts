@@ -31,7 +31,7 @@ export class Plane {
 	) {
 		this._x = new FlexVal(x);
 		this._y = new FlexVal(y);
-		this._z = new FlexVal(y);
+		this._z = new FlexVal(z);
 		this._width = new FlexVal(width);
 		this._height = new FlexVal(height);
 	}
