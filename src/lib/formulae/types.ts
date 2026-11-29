@@ -11,7 +11,6 @@ export type Point = Record<string, number>;
 
 export interface Operation {
 	arguments: Argument[];
-	fn: (...args: number[]) => number;
 	evaluate: (point: Point) => number;
 }
 
