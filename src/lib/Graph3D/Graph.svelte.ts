@@ -168,36 +168,32 @@ export class Graph {
 
 		for (let i = 0; i < 10 + 1; i++) {
 			this.add(
-				new G3D.LineSegments(
-					G(() => [
-						new G3D.Point(
-							G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
-							G(() => this.bounds.yMin),
-							0
-						),
-						new G3D.Point(
-							G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
-							G(() => this.bounds.yMax),
-							0
-						)
-					])
-				).toBasicLineLikeGraphic({ color: C('black'), thickness: 1, opacity: 1 })
+				new G3D.LineSegments([
+					new G3D.Point(
+						G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
+						G(() => this.bounds.yMin),
+						0
+					),
+					new G3D.Point(
+						G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
+						G(() => this.bounds.yMax),
+						0
+					)
+				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1, opacity: 1 })
 			);
 			this.add(
-				new G3D.LineSegments(
-					G(() => [
-						new G3D.Point(
-							G(() => this.bounds.xMin),
-							G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
-							0
-						),
-						new G3D.Point(
-							G(() => this.bounds.xMax),
-							G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
-							0
-						)
-					])
-				).toBasicLineLikeGraphic({ color: C('black'), thickness: 1, opacity: 1 })
+				new G3D.LineSegments([
+					new G3D.Point(
+						G(() => this.bounds.xMin),
+						G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
+						0
+					),
+					new G3D.Point(
+						G(() => this.bounds.xMax),
+						G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
+						0
+					)
+				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1, opacity: 1 })
 			);
 		}
 	}
