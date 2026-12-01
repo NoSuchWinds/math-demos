@@ -34,7 +34,22 @@
 	);
 	// graph.add(new G3D.SurfaceLikeGraphic({ obj: cube, color: C('blue'), opacity: G(() => opacity) }));
 	const eq2 = new Equation2_1(G(() => parseForSurface(equationStr) ?? (() => NaN)));
-	graph.add(eq2.toSurfaceLike3D({ color: C('cyan') }));
+	// graph.add(eq2.toSurfaceLike3D({ color: C('cyan') }));
+
+	const v = new G3D.PlacedVec3(0, 0, 0, 1, -1, 1);
+	graph.add(v.toLineLike3D({ color: C('red') }));
+
+	graph.add(
+		new G3D.Plane(1, -1, 1, 0, 1, 0, 2, 2).toSurfaceLike3D({ color: C('purple'), opacity: 0.8 })
+	);
+
+	const segments = new G3D.LineSegments([
+		new G3D.Point(1, 1, 1),
+		new G3D.Point(1, 1, 2),
+		new G3D.Point(1, 1.3, 3),
+		new G3D.Point(1, 2, 4)
+	]);
+	graph.add(segments.toLineLikeGraphic({ color: C('purple'), thickness: 4 }));
 </script>
 
 <div class="m-4 flex flex-row gap-4">
