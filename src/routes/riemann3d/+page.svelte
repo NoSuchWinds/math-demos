@@ -65,15 +65,24 @@
 	graph.add(
 		new G3D.CompoundObject(
 			G(() => {
+				console.log('remaking compound object');
 				const result: G3D.VisualObject[] = [];
-				const dx = (region.xMax - region.xMin) / numSegmentsX;
-				const dy = (region.yMax - region.yMin) / numSegmentsY;
-				let xPos = region.xMin;
-				for (let i = 0; i < numSegmentsX; i++, xPos += dx) {
-					let yPos = region.yMin;
-					for (let i = 0; i < numSegmentsY; i++, yPos += dy) {
+				for (let u = 0; u < numSegmentsX; u++) {
+					for (let v = 0; v < numSegmentsY; v++) {
 						result.push(
-							new G3D.Cuboid_Dimensions(xPos, yPos, 0, dx, dy, eq.eq(xPos, yPos)).toSurfaceLike3D({
+							new G3D.Cuboid_Dimensions(
+								G(() => region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u),
+								G(() => region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v),
+								0,
+								G(() => (region.xMax - region.xMin) / numSegmentsX),
+								G(() => (region.yMax - region.yMin) / numSegmentsY),
+								G(() =>
+									eq.eq(
+										region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u,
+										region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v
+									)
+								)
+							).toSurfaceLike3D({
 								color: C('purple'),
 								opacity: 1
 							})
@@ -89,14 +98,22 @@
 		new G3D.CompoundObject(
 			G(() => {
 				const result: G3D.VisualObject[] = [];
-				const dx = (region.xMax - region.xMin) / numSegmentsX;
-				const dy = (region.yMax - region.yMin) / numSegmentsY;
-				let xPos = region.xMin;
-				for (let i = 0; i < numSegmentsX; i++, xPos += dx) {
-					let yPos = region.yMin;
-					for (let i = 0; i < numSegmentsY; i++, yPos += dy) {
+				for (let u = 0; u < numSegmentsX; u++) {
+					for (let v = 0; v < numSegmentsY; v++) {
 						result.push(
-							new G3D.Cuboid_Dimensions(xPos, yPos, 0, dx, dy, eq.eq(xPos, yPos)).toSurfaceLike3D({
+							new G3D.Cuboid_Dimensions(
+								G(() => region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u),
+								G(() => region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v),
+								0,
+								G(() => (region.xMax - region.xMin) / numSegmentsX),
+								G(() => (region.yMax - region.yMin) / numSegmentsY),
+								G(() =>
+									eq.eq(
+										region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u,
+										region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v
+									)
+								)
+							).toSurfaceLike3D({
 								color: C('purple'),
 								opacity: 0.5
 							})
