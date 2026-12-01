@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { Color, C } from '$lib/Color.svelte';
 import { Equation2_1 } from '$lib/Equation2_1';
 import * as G3D from '.';
@@ -137,6 +139,7 @@ export class Graph {
 		this.groundPlane = new GroundPlane(groundPlane);
 
 		this.scene = new THREE.Scene();
+		this.scene.background = new THREE.Color(0xffffff);
 
 		const sky = new THREE.AmbientLight(0xffffff, 1);
 		this.lights.push({ name: 'sky', light: sky });
@@ -162,6 +165,41 @@ export class Graph {
 			opacity: G(() => this.groundPlane.opacity)
 		});
 		this.add(groundPlaneObj);
+
+		for (let i = 0; i < 10 + 1; i++) {
+			this.add(
+				new G3D.LineSegments(
+					G(() => [
+						new G3D.Point(
+							G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
+							G(() => this.bounds.yMin),
+							0
+						),
+						new G3D.Point(
+							G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
+							G(() => this.bounds.yMax),
+							0
+						)
+					])
+				).toBasicLineLikeGraphic({ color: C('black'), thickness: 1, opacity: 1 })
+			);
+			this.add(
+				new G3D.LineSegments(
+					G(() => [
+						new G3D.Point(
+							G(() => this.bounds.xMin),
+							G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
+							0
+						),
+						new G3D.Point(
+							G(() => this.bounds.xMax),
+							G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
+							0
+						)
+					])
+				).toBasicLineLikeGraphic({ color: C('black'), thickness: 1, opacity: 1 })
+			);
+		}
 	}
 
 	add(obj: G3D.VisualObject) {
@@ -173,6 +211,10 @@ export class Graph {
 		if (obj instanceof G3D.PointLikeGraphic) {
 			this.drawPoint(obj as G3D.PointLikeGraphic<G3D.Point>, extraVisible);
 		} else if (obj instanceof G3D.LineLikeGraphic) {
+		} else if (obj instanceof G3D.BasicLineLikeGraphic) {
+			if (obj.obj instanceof G3D.LineSegments) {
+				this.drawBasicLineSegments(obj, extraVisible);
+			}
 		} else if (obj instanceof G3D.SurfaceLikeGraphic) {
 			if (obj.obj instanceof Equation2_1) {
 				this.drawEq2_1(obj as G3D.SurfaceLikeGraphic<Equation2_1>, extraVisible);
@@ -221,6 +263,20 @@ export class Graph {
 				obj.visible = graphic.visible && extraVisible();
 			});
 		}
+	}
+
+	drawBasicLineSegments(
+		graphic: G3D.BasicLineLikeGraphic<G3D.LineSegments>,
+		extraVisible?: () => boolean
+	) {
+		const material = G3D.newLineMaterial(graphic.material, G(graphic.getThicknessGetter()));
+		const obj = new Line2(new LineGeometry(), material);
+		this.scene.add(obj);
+
+		$effect(() => {
+			const points = graphic.obj.geometry.map((e) => e.toThreeVector());
+			obj.geometry.setFromPoints(points);
+		});
 	}
 
 	drawPlane(graphic: G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible?: () => boolean) {

@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
 
 export class Point {
@@ -28,5 +29,9 @@ export class Point {
 		this._x = new FlexVal(x);
 		this._y = new FlexVal(y);
 		this._z = new FlexVal(z);
+	}
+
+	toThreeVector(): THREE.Vector3 {
+		return new THREE.Vector3(this.x, this.z, this.y);
 	}
 }
