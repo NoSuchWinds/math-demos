@@ -6,7 +6,8 @@
 	import * as G2D from '$lib/Graph2D';
 	import { G } from '$lib/FlexVal.svelte';
 	import { Rectangle_Bounds } from '$lib/regions';
-	import { NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { Input, NumberInput, SingleSelect } from '@nosuchwinds/unidentified-sv';
+	import { parseForSurface } from '$lib/formulae';
 	const π = Math.PI;
 
 	const region = new Rectangle_Bounds(0, π, 0, π);
@@ -16,6 +17,8 @@
 	let yMax: number = $state(π + 1);
 	let numSegmentsX: number = $state(5);
 	let numSegmentsY: number = $state(5);
+	let view: 'surface' | 'cuboids' | 'both' = $state('surface');
+	let eqStr: string = $state('sin(x)*cos(y)+1');
 
 	const graph = new G3D.Graph({
 		bounds: {
@@ -40,12 +43,13 @@
 	regionGraph.add(region.toLineLike2D({ color: C('blue') }));
 	regionGraph.addInteractable(new G2D.MoveableRectangle({ obj: region }));
 
-	const eq = new Equation2_1((x: number, y: number) => Math.sin(x) * Math.cos(y) + 1);
+	// const eq = new Equation2_1((x: number, y: number) => Math.sin(x) * Math.cos(y) + 1);
+	const eq = new Equation2_1(G(() => parseForSurface(eqStr) ?? (() => NaN)));
 
 	graph.add(
 		eq.toSurfaceLike3D({
 			color: C('red'),
-			opacity: 0.6,
+			opacity: 1,
 			clipBox: new G3D.Cuboid_Bounds(
 				G(() => region.xMin),
 				G(() => region.yMin),
@@ -53,7 +57,8 @@
 				G(() => region.xMax),
 				G(() => region.yMax),
 				Infinity
-			)
+			),
+			visible: G(() => view !== 'cuboids')
 		})
 	);
 
@@ -69,14 +74,38 @@
 					for (let i = 0; i < numSegmentsY; i++, yPos += dy) {
 						result.push(
 							new G3D.Cuboid_Dimensions(xPos, yPos, 0, dx, dy, eq.eq(xPos, yPos)).toSurfaceLike3D({
-								color: C('cyan'),
-								opacity: 0.2
+								color: C('purple'),
+								opacity: 1
 							})
 						);
 					}
 				}
 				return result;
-			})
+			}),
+			G(() => view === 'cuboids')
+		)
+	);
+	graph.add(
+		new G3D.CompoundObject(
+			G(() => {
+				const result: G3D.VisualObject[] = [];
+				const dx = (region.xMax - region.xMin) / numSegmentsX;
+				const dy = (region.yMax - region.yMin) / numSegmentsY;
+				let xPos = region.xMin;
+				for (let i = 0; i < numSegmentsX; i++, xPos += dx) {
+					let yPos = region.yMin;
+					for (let i = 0; i < numSegmentsY; i++, yPos += dy) {
+						result.push(
+							new G3D.Cuboid_Dimensions(xPos, yPos, 0, dx, dy, eq.eq(xPos, yPos)).toSurfaceLike3D({
+								color: C('purple'),
+								opacity: 0.5
+							})
+						);
+					}
+				}
+				return result;
+			}),
+			G(() => view === 'both')
 		)
 	);
 </script>
@@ -85,14 +114,25 @@
 	<G3D.Renderer {graph} class="aspect-square w-xl overflow-clip rounded-md border shadow" />
 
 	<div class="flex flex-col gap-4">
+		<Input bind:value={eqStr} />
+		<div class="flex flex-row justify-between gap-4">
+			<SingleSelect
+				bind:value={view}
+				options={[
+					{ value: 'surface', label: 'Surface' },
+					{ value: 'cuboids', label: 'Cuboids' },
+					{ value: 'both', label: 'Both' }
+				]}
+			/>
+			<div class="flex flex-row gap-2">
+				<NumberInput bind:value={numSegmentsX} min={1} max={10} />
+				<NumberInput bind:value={numSegmentsY} min={1} max={10} />
+			</div>
+		</div>
 		<G2D.Renderer
 			graph={regionGraph}
 			class="w-xs overflow-clip rounded-md border shadow"
 			heightFromRatio={1}
 		/>
-		<div class="flex flex-row gap-4">
-			<NumberInput bind:value={numSegmentsX} min={1} max={10} />
-			<NumberInput bind:value={numSegmentsY} min={1} max={10} />
-		</div>
 	</div>
 </div>

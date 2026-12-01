@@ -145,7 +145,7 @@ export class Graph {
 		this.lights.push({ name: 'sky', light: sky });
 		this.scene.add(sky);
 
-		const sun = new THREE.DirectionalLight(0xffffff, 5);
+		const sun = new THREE.DirectionalLight(0xffffff, 20);
 		sun.position.set(4, 10, 2);
 		sun.target.position.set(0, 0, 0);
 		this.lights.push({ name: 'sun', light: sun });
