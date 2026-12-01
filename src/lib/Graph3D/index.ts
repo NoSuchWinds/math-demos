@@ -2,6 +2,7 @@ import type { Color } from '$lib/Color.svelte';
 import * as THREE from 'three';
 import { Graph } from './Graph.svelte';
 import { Material } from './Material';
+import { PlacedVec3 } from './PlacedVec3';
 import { Point } from './Point.svelte';
 import { LineSegments } from './LineSegments';
 import { Plane } from './Plane';
@@ -55,6 +56,7 @@ export {
 	Renderer,
 	Graph,
 	Material,
+	PlacedVec3,
 	//
 	Point,
 	LineSegments,

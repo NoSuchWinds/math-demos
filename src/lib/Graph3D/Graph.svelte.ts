@@ -154,9 +154,12 @@ export class Graph {
 
 		const groundPlaneObj = new G3D.SurfaceLikeGraphic({
 			obj: new G3D.Plane(
-				G(() => this.bounds.xMin),
-				G(() => this.bounds.yMin),
+				G(() => this.bounds.center.x),
+				G(() => this.bounds.center.y),
 				0,
+				G(() => this.bounds.center.x),
+				G(() => this.bounds.center.y),
+				1,
 				G(() => this.bounds.width),
 				G(() => this.bounds.depth)
 			),
@@ -278,15 +281,12 @@ export class Graph {
 	drawPlane(graphic: G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible?: () => boolean) {
 		const material = G3D.newMaterial2(graphic.material, 'double');
 		const obj = new THREE.Mesh(undefined, material);
-		obj.rotation.x = Math.PI * -0.5;
+		// obj.rotation.x = Math.PI * -0.5;
 		this.scene.add(obj);
 
 		$effect(() => {
-			obj.position.set(
-				graphic.obj.x + graphic.obj.width / 2,
-				graphic.obj.z,
-				graphic.obj.y + graphic.obj.height / 2
-			);
+			obj.position.set(graphic.obj.v.pos.x, graphic.obj.v.pos.z, graphic.obj.v.pos.y);
+			obj.lookAt(graphic.obj.v.focus.toThreeVector());
 		});
 		$effect(() => {
 			obj.geometry.dispose();
