@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Graph } from './Graph.svelte';
 import { Material } from './Material';
 import { Point } from './Point.svelte';
+import { LineSegments } from './LineSegments';
 import { Plane } from './Plane';
 import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions';
 import {
@@ -10,6 +11,11 @@ import {
 	type PointLikeGraphicObj,
 	type PointLikeGraphicProps
 } from './PointLikeGraphic';
+import {
+	BasicLineLikeGraphic,
+	type BasicLineLikeGraphicObj,
+	type BasicLineLikeGraphicProps
+} from './BasicLineLikeGraphic';
 import {
 	LineLikeGraphic,
 	type LineLikeGraphicObj,
@@ -22,9 +28,10 @@ import {
 } from './SurfaceLikeGraphic.svelte';
 import { CompoundObject } from './CompoundObject';
 import Renderer from './Renderer.svelte';
-import { newMaterial2 } from './newMaterial.svelte';
+import { newMaterial2, newLineMaterial } from './newMaterial.svelte';
 
-type VisualObject = PointLikeGraphic | LineLikeGraphic | SurfaceLikeGraphic | CompoundObject;
+type VisualObject =
+	PointLikeGraphic | BasicLineLikeGraphic | LineLikeGraphic | SurfaceLikeGraphic | CompoundObject;
 type Interactable = never;
 
 function newMaterial(
@@ -50,6 +57,7 @@ export {
 	Material,
 	//
 	Point,
+	LineSegments,
 	Plane,
 	type Cuboid,
 	Cuboid_Bounds,
@@ -58,6 +66,9 @@ export {
 	PointLikeGraphic,
 	type PointLikeGraphicObj,
 	type PointLikeGraphicProps,
+	BasicLineLikeGraphic,
+	type BasicLineLikeGraphicObj,
+	type BasicLineLikeGraphicProps,
 	LineLikeGraphic,
 	type LineLikeGraphicObj,
 	type LineLikeGraphicProps,
@@ -68,6 +79,8 @@ export {
 	//
 	type VisualObject,
 	type Interactable,
+	//
 	newMaterial,
-	newMaterial2
+	newMaterial2,
+	newLineMaterial
 };
