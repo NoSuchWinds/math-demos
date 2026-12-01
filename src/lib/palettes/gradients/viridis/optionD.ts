@@ -259,11 +259,4 @@ const data: [number, number, number][] = [
 	[254.27145984, 231.97608192, 36.8476672]
 ];
 
-// export const viridis = new ColorMap((t: number): Color => {
-// 	let target = t * 256;
-// 	if (target <= 0) target = 0;
-// 	if (target >= 255) target = 255;
-// 	return viridisData[Math.round(target)];
-// });
-
-export const viridis = new ColorMap256(data, 256);
+export const optionD = new ColorMap256(data, 256);

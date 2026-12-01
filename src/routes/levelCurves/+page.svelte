@@ -36,7 +36,7 @@
 	// graph.add(
 	// 	new G2D.EquationColorMap({
 	// 		eq: new G2D.Equation(r),
-	// 		colormap: viridis,
+	// 		colormap: viridis.viridis,
 	// 		zMin: 0,
 	// 		zMax: 15
 	// 	})
@@ -47,7 +47,7 @@
 	// graph.add(
 	// 	new G2D.EquationColorMap({
 	// 		eq: spiralEq,
-	// 		colormap: viridis,
+	// 		colormap: viridis.viridis,
 	// 		zMin: -Math.PI * 2,
 	// 		zMax: Math.PI * 2
 	// 	})
@@ -59,7 +59,7 @@
 	// graph.add(
 	// 	new G2D.EquationColorMap({
 	// 		eq: new G2D.Equation(baseEq),
-	// 		colormap: viridis,
+	// 		colormap: viridis.viridis,
 	// 		zMin: -3.5,
 	// 		zMax: 9
 	// 	})
