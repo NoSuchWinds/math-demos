@@ -6,9 +6,11 @@
 	import { parseForSurface } from '$lib/formulae';
 	import { Equation2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
+	import { viridis } from '$lib/palettes/gradients';
+	import { Vec2 } from '$lib/vec.svelte';
 
 	const graph3 = new G3D.Graph();
-	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5) });
+	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5), numLayers: 2 });
 
 	let fStr: string = $state('(x^2+y^2)/10');
 	let partialXStr: string = $state('(2x+y^2)/10');
@@ -17,18 +19,19 @@
 	const f = new Equation2_1(G(() => parseForSurface(fStr) ?? (() => NaN)));
 	const dfdx = new Equation2_1(G(() => parseForSurface(partialXStr) ?? (() => NaN)));
 	const dfdy = new Equation2_1(G(() => parseForSurface(partialYStr) ?? (() => NaN)));
-	graph3.add(f.toSurfaceLike3D({ color: C('red'), opacity: 0.7 }));
+	graph3.add(f.toSurfaceLike3D({ color: C(50, 150, 170), opacity: 0.7 }));
 
 	const P2 = new G2D.Point(0, 0);
-	graph2.add(P2.toGraphic({ color: C('blue') }));
-	graph2.addInteractable(new G2D.DraggablePoint({ obj: P2, color: C('blue') }));
+	graph2.add(new G2D.EquationColorMap({ eq: f, colormap: viridis.mako, zMin: 0, zMax: 5 }));
+	graph2.add(P2.toGraphic({ color: C('red') }), 1);
+	graph2.addInteractable(new G2D.DraggablePoint({ obj: P2, color: C('red') }));
 
 	const P3 = new G3D.Point(
 		G(() => P2.x),
 		G(() => P2.y),
 		G(() => f.eq(P2.x, P2.y))
 	);
-	graph3.add(P3.toPointLike3D({ color: C('blue') }));
+	graph3.add(P3.toPointLike3D({ color: C('red') }));
 
 	let grad = $derived({
 		x: dfdx.eq(P2.x, P2.y),
@@ -45,7 +48,7 @@
 		4,
 		4
 	);
-	graph3.add(tangetPlane.toSurfaceLike3D({ color: C('purple'), opacity: 0.7 }));
+	graph3.add(tangetPlane.toSurfaceLike3D({ color: C('purple'), opacity: 1 }));
 </script>
 
 <div class="m-4 flex flex-row gap-4">
@@ -127,6 +130,8 @@
 					size="xs"
 				/>
 				<math>
+					<mo>,</mo>
+					<mn>{P3.z.toFixed(2)}</mn>
 					<mo>)</mo>
 				</math>
 			</div>
