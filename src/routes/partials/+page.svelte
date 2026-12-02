@@ -1,13 +1,16 @@
 <script lang="ts">
 	import * as G3D from '$lib/Graph3D';
 	import * as G2D from '$lib/Graph2D';
-	import { Input, NumberInput, Label } from '@nosuchwinds/unidentified-sv';
+	import { Input, NumberInput, ButtonsSelectOneOrZero } from '@nosuchwinds/unidentified-sv';
 	import { C } from '$lib/Color.svelte';
 	import { parseForSurface } from '$lib/formulae';
 	import { Equation2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
 	import { viridis } from '$lib/palettes/gradients';
 	import { Vec2 } from '$lib/vec.svelte';
+	import { SquareFunction, Triangle } from '@nosuchwinds/unidentified-sv/icons';
+	import { Equation2_2 } from '$lib/Equation2_2';
+	import { onMount } from 'svelte';
 
 	const graph3 = new G3D.Graph();
 	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5), numLayers: 2 });
@@ -16,13 +19,29 @@
 	let partialXStr: string = $state('x/5');
 	let partialYStr: string = $state('y/5');
 
+	let g2dshow: 'fn' | 'grad' | null = $state('grad');
+
 	const f = new Equation2_1(G(() => parseForSurface(fStr) ?? (() => NaN)));
 	const dfdx = new Equation2_1(G(() => parseForSurface(partialXStr) ?? (() => NaN)));
 	const dfdy = new Equation2_1(G(() => parseForSurface(partialYStr) ?? (() => NaN)));
 	graph3.add(f.toSurfaceLike3D({ color: C(50, 150, 170), opacity: 0.7 }));
 
 	const P2 = new G2D.Point(0, 0);
-	graph2.add(new G2D.EquationColorMap({ eq: f, colormap: viridis.mako, zMin: 0, zMax: 5 }));
+	graph2.add(
+		new G2D.EquationColorMap({
+			eq: f,
+			colormap: viridis.mako,
+			zMin: 0,
+			zMax: 5,
+			visible: G(() => g2dshow === 'fn')
+		})
+	);
+	const gradField = new G2D.VectorFieldVisualizer(
+		new Equation2_2((x: number, y: number) => [dfdx.eq(x, y), dfdy.eq(x, y)]),
+		graph2.layers[0],
+		C(50, 150, 170),
+		G(() => g2dshow === 'grad')
+	);
 	graph2.add(P2.toGraphic({ color: C('red') }), 1);
 	graph2.addInteractable(new G2D.DraggablePoint({ obj: P2, color: C('red') }));
 
@@ -86,6 +105,10 @@
 		G(() => grad.y)
 	);
 	graph2.add(gradVector2.toLineLike2D({ color: C('red') }), 1);
+
+	onMount(() => {
+		gradField.start();
+	});
 </script>
 
 <div class="m-4 flex flex-row gap-4">
@@ -189,10 +212,20 @@
 			</div>
 		</div>
 
-		<G2D.Renderer
-			graph={graph2}
-			class="overflow-clip rounded-md border shadow"
-			heightFromRatio={1}
-		/>
+		<div class="flex flex-col items-center gap-2">
+			<G2D.Renderer
+				graph={graph2}
+				class="self-stretch overflow-clip rounded-md border shadow"
+				heightFromRatio={1}
+			/>
+			<ButtonsSelectOneOrZero.Root bind:value={g2dshow}>
+				<ButtonsSelectOneOrZero.Item value="fn" class="gap-2">
+					<SquareFunction /> Function
+				</ButtonsSelectOneOrZero.Item>
+				<ButtonsSelectOneOrZero.Item value="grad" class="gap-2">
+					<Triangle class="rotate-180" /> Gradient
+				</ButtonsSelectOneOrZero.Item>
+			</ButtonsSelectOneOrZero.Root>
+		</div>
 	</div>
 </div>
