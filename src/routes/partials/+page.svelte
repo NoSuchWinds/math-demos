@@ -69,7 +69,7 @@
 		5,
 		5
 	);
-	graph3.add(tangetPlane.toSurfaceLike3D({ color: C(0, 181, 238), opacity: 1 }));
+	graph3.add(tangetPlane.toSurfaceLike3D({ color: C(0, 131, 200), opacity: 1 }));
 
 	const xPartialLine = new G3D.Line(
 		G(() => P3.x),
@@ -79,7 +79,7 @@
 		0,
 		G(() => grad.x)
 	);
-	graph3.add(xPartialLine.toLineLike3D({ color: C(248, 194, 73) }));
+	graph3.add(xPartialLine.toLineLike3D({ color: C(170, 128, 21) }));
 	const yPartialLine = new G3D.Line(
 		G(() => P3.x),
 		G(() => P3.y),
@@ -88,7 +88,7 @@
 		1,
 		G(() => grad.y)
 	);
-	graph3.add(yPartialLine.toLineLike3D({ color: C(248, 194, 73) }));
+	graph3.add(yPartialLine.toLineLike3D({ color: C(170, 128, 21) }));
 
 	const gradVector3 = new G3D.PlacedVec3(
 		G(() => P3.x),
