@@ -11,6 +11,7 @@
 	import { SquareFunction, Triangle } from '@nosuchwinds/unidentified-sv/icons';
 	import { Equation2_2 } from '$lib/Equation2_2';
 	import { onMount } from 'svelte';
+	import { convertLatexToMarkup } from 'mathlive/ssr';
 
 	const graph3 = new G3D.Graph();
 	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5), numLayers: 2 });
@@ -113,61 +114,27 @@
 	});
 </script>
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
+
 <div class="m-4 flex flex-row gap-4">
 	<G3D.Renderer graph={graph3} class="aspect-square w-xl overflow-clip rounded-md border shadow" />
 
 	<div class="flex w-xs flex-col gap-4">
-		<div class="flex flex-col gap-2">
+		<div class="grid-cols-1, grid auto-rows-8 gap-2">
 			<div class="flex flex-row items-center gap-2">
-				<math>
-					<mi>f</mi>
-					<mo>(</mo>
-					<mi>x</mi>
-					<mo>,</mo>
-					<mi>y</mi>
-					<mo>)</mo>
-					<mo>=</mo>
-				</math>
+				{@html convertLatexToMarkup('f(x,y)=')}
 				<Input bind:value={fStr} />
 			</div>
 			<div class="flex flex-row items-center gap-2">
-				<math>
-					<mfrac>
-						<mrow>
-							<mo>∂</mo>
-							<mi>f</mi>
-						</mrow>
-						<mrow>
-							<mo>∂</mo>
-							<mi>x</mi>
-						</mrow>
-					</mfrac>
-					<mo>=</mo>
-				</math>
+				{@html convertLatexToMarkup('\\frac{\\partial f}{\\partial x}=')}
 				<Input bind:value={partialXStr} />
 			</div>
 			<div class="flex flex-row items-center gap-2">
-				<math>
-					<mfrac>
-						<mrow>
-							<mo>∂</mo>
-							<mi>f</mi>
-						</mrow>
-						<mrow>
-							<mo>∂</mo>
-							<mi>y</mi>
-						</mrow>
-					</mfrac>
-					<mo>=</mo>
-				</math>
+				{@html convertLatexToMarkup('\\frac{\\partial f}{\\partial y}=')}
 				<Input bind:value={partialYStr} />
 			</div>
 			<div class="flex flex-row items-center">
-				<math>
-					<mi>P</mi>
-					<mo>=</mo>
-					<mo>(</mo>
-				</math>
+				{@html convertLatexToMarkup(`P=(`)}
 				<NumberInput
 					bind:value={P2.x}
 					min={-5}
@@ -177,10 +144,9 @@
 					altStep={0.01}
 					stringify={{ fractionDigits: 2 }}
 					size="xs"
+					class="ml-1"
 				/>
-				<math>
-					<mo>,</mo>
-				</math>
+				{@html convertLatexToMarkup(`,`)}
 				<NumberInput
 					bind:value={P2.y}
 					min={-5}
@@ -190,27 +156,12 @@
 					altStep={0.01}
 					stringify={{ fractionDigits: 2 }}
 					size="xs"
+					class="ml-1"
 				/>
-				<math>
-					<mo>,</mo>
-					<mn>{P3.z.toFixed(2)}</mn>
-					<mo>)</mo>
-				</math>
+				{@html convertLatexToMarkup(`,${P3.z.toFixed(2)})`)}
 			</div>
 			<div class="flex flex-row items-center">
-				<math>
-					<mo>∇</mo>
-					<mi>f</mi>
-					<mo>(</mo>
-					<mi>P</mi>
-					<mo>)</mo>
-					<mo>=</mo>
-					<mo>[</mo>
-					<mn>{grad.x.toFixed(2)}</mn>
-					<mo>,</mo>
-					<mn>{grad.y.toFixed(2)}</mn>
-					<mo>]</mo>
-				</math>
+				{@html convertLatexToMarkup(`\\nabla f(P)=[${grad.x.toFixed(2)},${grad.y.toFixed(2)}]`)}
 			</div>
 		</div>
 
