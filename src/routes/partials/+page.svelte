@@ -165,17 +165,23 @@
 			</div>
 		</div>
 
-		<div class="flex flex-col items-center gap-2">
+		<div class="flex flex-col">
 			<G2D.Renderer
 				graph={graph2}
-				class="self-stretch overflow-clip rounded-md border shadow"
+				class="self-stretch overflow-clip rounded-md rounded-bl-none border shadow"
 				heightFromRatio={1}
 			/>
-			<ButtonsSelectOneOrZero.Root bind:value={g2dshow}>
-				<ButtonsSelectOneOrZero.Item value="fn" class="gap-2">
+			<ButtonsSelectOneOrZero.Root bind:value={g2dshow} class="z-10 shadow">
+				<ButtonsSelectOneOrZero.Item
+					value="fn"
+					class="-mt-px gap-2 rounded-t-none! not-aria-pressed:bg-background"
+				>
 					<SquareFunction /> Function
 				</ButtonsSelectOneOrZero.Item>
-				<ButtonsSelectOneOrZero.Item value="grad" class="gap-2">
+				<ButtonsSelectOneOrZero.Item
+					value="grad"
+					class="-mt-px gap-2 rounded-t-none! not-aria-pressed:bg-background"
+				>
 					<Triangle class="rotate-180" /> Gradient
 				</ButtonsSelectOneOrZero.Item>
 			</ButtonsSelectOneOrZero.Root>
