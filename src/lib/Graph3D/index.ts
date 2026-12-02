@@ -4,6 +4,7 @@ import { Graph } from './Graph.svelte';
 import { Material } from './Material';
 import { PlacedVec3 } from './PlacedVec3';
 import { Point } from './Point.svelte';
+import { Line } from './Line';
 import { LineSegments } from './LineSegments';
 import { Plane } from './Plane';
 import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions';
@@ -59,6 +60,7 @@ export {
 	PlacedVec3,
 	//
 	Point,
+	Line,
 	LineSegments,
 	Plane,
 	type Cuboid,

@@ -34,11 +34,34 @@
 	);
 	// graph.add(new G3D.SurfaceLikeGraphic({ obj: cube, color: C('blue'), opacity: G(() => opacity) }));
 	const eq2 = new Equation2_1(G(() => parseForSurface(equationStr) ?? (() => NaN)));
-	graph.add(eq2.toSurfaceLike3D({ color: C('cyan') }));
+	// graph.add(eq2.toSurfaceLike3D({ color: C('cyan') }));
+
+	const v = new G3D.PlacedVec3(0, 0, 0, 1, -1, 1);
+	graph.add(v.toLineLike3D({ color: C('red') }));
+
+	// graph.add(
+	// 	new G3D.Plane(5, 0, 0, -1, 0, 0, 16, 16).toSurfaceLike3D({ color: C('purple'), opacity: 0.5 })
+	// );
+	// graph.add(
+	// 	new G3D.Plane(0, -5, 0, 0, 1, 0, 16, 16).toSurfaceLike3D({ color: C('purple'), opacity: 0.5 })
+	// );
+	// graph.add(
+	// 	new G3D.Plane(0, 0, -5, 0, 0, 1, 16, 16).toSurfaceLike3D({ color: C('purple'), opacity: 0.5 })
+	// );
+
+	const segments = new G3D.LineSegments([
+		new G3D.Point(1, 1, 1),
+		new G3D.Point(1, 1, 2),
+		new G3D.Point(1, 1.3, 3),
+		new G3D.Point(1, 2, 4)
+	]);
+	// graph.add(segments.toLineLikeGraphic({ color: C('purple'), thickness: 4 }));
+
+	graph.add(new G3D.Line(-1, 0, 4.5, 0, 2, -0.8).toLineLike3D({ color: C('orange') }));
 </script>
 
 <div class="m-4 flex flex-row gap-4">
-	<G3D.Renderer {graph} class="aspect-square w-xl border shadow" />
+	<G3D.Renderer {graph} class="aspect-square w-xl overflow-clip rounded-md border shadow" />
 	<div class="grid grid-cols-2 gap-2 self-start">
 		<Label>X</Label>
 		<NumberInput

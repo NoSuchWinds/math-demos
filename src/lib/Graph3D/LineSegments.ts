@@ -20,4 +20,9 @@ export class LineSegments {
 		const opt = Object.assign(options, { obj: this });
 		return new G3D.BasicLineLikeGraphic(opt);
 	}
+
+	toLineLikeGraphic(options: Omit<G3D.LineLikeGraphicProps, 'obj'> = {}): G3D.LineLikeGraphic {
+		const opt = Object.assign(options, { obj: this });
+		return new G3D.LineLikeGraphic(opt);
+	}
 }

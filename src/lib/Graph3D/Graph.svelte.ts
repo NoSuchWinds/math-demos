@@ -210,6 +210,15 @@ export class Graph {
 		if (obj instanceof G3D.PointLikeGraphic) {
 			this.drawPoint(obj as G3D.PointLikeGraphic<G3D.Point>, extraVisible);
 		} else if (obj instanceof G3D.LineLikeGraphic) {
+			if (obj.obj instanceof G3D.LineSegments) {
+				this.drawLineSegments(obj as G3D.LineLikeGraphic<G3D.LineSegments>, extraVisible);
+			} else if (obj.obj instanceof G3D.PlacedVec3) {
+				this.drawPlacedVec3(obj as G3D.LineLikeGraphic<G3D.PlacedVec3>, extraVisible);
+			} else if (obj.obj instanceof G3D.Line) {
+				this.drawLine(obj as G3D.LineLikeGraphic<G3D.Line>, extraVisible);
+			} else {
+				obj.obj;
+			}
 		} else if (obj instanceof G3D.BasicLineLikeGraphic) {
 			if (obj.obj instanceof G3D.LineSegments) {
 				this.drawBasicLineSegments(obj, extraVisible);
@@ -276,6 +285,149 @@ export class Graph {
 			const points = graphic.obj.geometry.map((e) => e.toThreeVector());
 			obj.geometry.setFromPoints(points);
 		});
+	}
+
+	drawLineSegments(graphic: G3D.LineLikeGraphic<G3D.LineSegments>, extraVisible?: () => boolean) {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
+		this.scene.add(obj);
+
+		$effect(() => {
+			const curve = new THREE.CurvePath<THREE.Vector3>();
+			for (let i = 0; i < graphic.obj.geometry.length - 1; i++) {
+				const p1 = graphic.obj.geometry[i];
+				const p2 = graphic.obj.geometry[i + 1];
+				curve.add(new THREE.LineCurve3(p1.toThreeVector(), p2.toThreeVector()));
+			}
+			obj.geometry.dispose();
+			obj.geometry = new THREE.TubeGeometry(
+				curve,
+				graphic.obj.geometry.length - 1 + (graphic.obj.geometry.length - 2) * 6,
+				0.02 * graphic.thickness
+			);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+	}
+
+	drawLine(graphic: G3D.LineLikeGraphic<G3D.Line>, extraVisible?: () => boolean) {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
+		this.scene.add(obj);
+
+		$effect(() => {
+			// How many x-components away from xMin is pos? (etc.)
+			const dx1 = (this.bounds.xMin - graphic.obj.v.pos.x) / graphic.obj.v.dir.x;
+			const dy1 = (this.bounds.yMin - graphic.obj.v.pos.y) / graphic.obj.v.dir.y;
+			const dz1 = (this.bounds.zMin - graphic.obj.v.pos.z) / graphic.obj.v.dir.z;
+			const dx2 = (this.bounds.xMax - graphic.obj.v.pos.x) / graphic.obj.v.dir.x;
+			const dy2 = (this.bounds.yMax - graphic.obj.v.pos.y) / graphic.obj.v.dir.y;
+			const dz2 = (this.bounds.zMax - graphic.obj.v.pos.z) / graphic.obj.v.dir.z;
+
+			// For a [ + + + ] vector, take the [ + + + ] bondary walls, etc.
+			const corner1 = [
+				graphic.obj.v.dir.x >= 0 ? dx2 : dx1,
+				graphic.obj.v.dir.y >= 0 ? dy2 : dy1,
+				graphic.obj.v.dir.z >= 0 ? dz2 : dz1
+			];
+
+			// The boundary wall that is closest, relative to that component of the direction
+			let closest1 = Infinity;
+			corner1.forEach((e) => {
+				if (Math.abs(e) < Math.abs(closest1)) closest1 = e;
+			});
+			const p1 = new THREE.Vector3(
+				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest1,
+				graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest1,
+				graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest1
+			);
+
+			// For a [ + + + ] vector, take the [ - - - ] bondary walls, etc.
+			const corner2 = [
+				graphic.obj.v.dir.x >= 0 ? dx1 : dx2,
+				graphic.obj.v.dir.y >= 0 ? dy1 : dy2,
+				graphic.obj.v.dir.z >= 0 ? dz1 : dz2
+			];
+			let closest2 = Infinity;
+			corner2.forEach((e) => {
+				if (Math.abs(e) < Math.abs(closest2)) closest2 = e;
+			});
+			const p2 = new THREE.Vector3(
+				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest2,
+				graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest2,
+				graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest2
+			);
+
+			const curve = new THREE.LineCurve3(p1, p2);
+			obj.geometry.dispose();
+			obj.geometry = new THREE.TubeGeometry(curve, 1, 0.02 * graphic.thickness);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+	}
+
+	drawPlacedVec3(graphic: G3D.LineLikeGraphic<G3D.PlacedVec3>, extraVisible?: () => boolean) {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const tubeObj = new THREE.Mesh(undefined, material);
+		const coneObj = new THREE.Mesh(undefined, material);
+		this.scene.add(tubeObj);
+		this.scene.add(coneObj);
+
+		let coneRadius = () => 0.04 * graphic.thickness;
+		let coneHeight = () => 0.08 * graphic.thickness;
+
+		$effect(() => {
+			const curve = new THREE.LineCurve3(
+				graphic.obj.pos.toThreeVector(),
+				graphic.obj.pos.toThreeVector().add(
+					// `coneHeight() / graphic.obj.norm()` is the proportion of the vector's length that happens
+					// between the cone's base and its tip. We want the tube to stop at the cone's base.
+					graphic.obj.dir.toThreeVector().multiplyScalar(1 - coneHeight() / graphic.obj.norm())
+				)
+			);
+			tubeObj.geometry.dispose();
+			tubeObj.geometry = new THREE.TubeGeometry(curve, 1, 0.02 * graphic.thickness);
+
+			// Go to the vector origin
+			coneObj.position.set(graphic.obj.pos.x, graphic.obj.pos.z, graphic.obj.pos.y);
+			// Look at the tip (this points the side of the cone to the tip, so we're 90º off)
+			coneObj.lookAt(graphic.obj.focus.toThreeVector());
+			// Point the nose at the tip
+			coneObj.rotateX(Math.PI / 2);
+			// Move the center of the cone to the vector tip
+			coneObj.position.set(graphic.obj.focus.x, graphic.obj.focus.z, graphic.obj.focus.y);
+			// Move the center of the cone to the bottom of the cone, which as the effect of
+			// moving the cone's tip to its center, which is the vector tip
+			const newPos = coneObj.localToWorld(new THREE.Vector3(0, -coneHeight() / 2, 0));
+			coneObj.position.set(newPos.x, newPos.y, newPos.z);
+		});
+		$effect(() => {
+			coneObj.geometry.dispose();
+			coneObj.geometry = new THREE.ConeGeometry(coneRadius(), coneHeight(), 16);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				tubeObj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				tubeObj.visible = graphic.visible && extraVisible();
+			});
+		}
 	}
 
 	drawPlane(graphic: G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible?: () => boolean) {

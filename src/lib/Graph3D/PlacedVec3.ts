@@ -73,8 +73,12 @@ export class PlacedVec3 {
 		);
 	}
 
+	norm(): number {
+		return Math.sqrt((this.dir.x ^ 2) + (this.dir.y ^ 2) + (this.dir.z ^ 2));
+	}
+
 	normedDir(): Vec3 {
-		const dirLength = Math.sqrt((this.dir.x ^ 2) + (this.dir.y ^ 2) + (this.dir.z ^ 2));
+		const dirLength = this.norm();
 		return new Vec3([this.dir.x / dirLength, this.dir.y / dirLength, this.dir.z / dirLength]);
 	}
 
@@ -86,5 +90,17 @@ export class PlacedVec3 {
 		const dy = y! - this.pos.y;
 		const dz = z! - this.pos.z;
 		this.dir.set(dx, dy, dz);
+	}
+
+	normalize() {
+		const norm = this.norm();
+		this.dir.x /= norm;
+		this.dir.y /= norm;
+		this.dir.z /= norm;
+	}
+
+	toLineLike3D(options: Omit<G3D.LineLikeGraphicProps, 'obj'>): G3D.LineLikeGraphic {
+		const opt = Object.assign(options, { obj: this });
+		return new G3D.LineLikeGraphic(opt);
 	}
 }
