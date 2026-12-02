@@ -100,7 +100,7 @@ class GroundPlane {
 			opacity: FlexibleValue<number>;
 		}>
 	) {
-		const show = opt?.show ?? true;
+		const show = opt?.show ?? false;
 		const opacity = opt?.opacity ?? 0.5;
 		this._show = new FlexVal(show);
 		this._opacity = new FlexVal(opacity);
@@ -141,16 +141,9 @@ export class Graph {
 		this.scene = new THREE.Scene();
 		this.scene.background = new THREE.Color(0xffffff);
 
-		const sky = new THREE.AmbientLight(0xffffff, 1);
+		const sky = new THREE.AmbientLight(0xffffff, 5);
 		this.lights.push({ name: 'sky', light: sky });
 		this.scene.add(sky);
-
-		const sun = new THREE.DirectionalLight(0xffffff, 20);
-		sun.position.set(4, 10, 2);
-		sun.target.position.set(0, 0, 0);
-		this.lights.push({ name: 'sun', light: sun });
-		this.scene.add(sun);
-		this.scene.add(sun.target);
 
 		const groundPlaneObj = new G3D.SurfaceLikeGraphic({
 			obj: new G3D.Plane(

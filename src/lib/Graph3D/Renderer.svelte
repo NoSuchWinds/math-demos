@@ -11,7 +11,11 @@
 	import * as THREE from 'three';
 	import * as G3D from '.';
 	import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-	import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
+	import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+	import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+	import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';
+	import { SAOPass } from 'three/addons/postprocessing/SAOPass.js';
+	import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 	let { graph, class: className = '' }: RendererProps = $props();
 	let container: HTMLDivElement;
@@ -39,18 +43,46 @@
 			1000
 		);
 		camera.position.set(graph.bounds.xMax * 2.5, graph.bounds.zMax * 2.5, graph.bounds.yMax * 2.5);
-		// camera.rotation.x = -Math.PI / 4;
+		graph.scene.add(camera);
 
-		const renderer = new THREE.WebGLRenderer();
+		const spot1 = new THREE.PointLight(0xffffff, 10000);
+		camera.add(spot1);
+		spot1.position.set(-30, 20, 0);
+		const spot2 = new THREE.PointLight(0xffffff, 10000);
+		camera.add(spot2);
+		spot2.position.set(30, -10, 0);
+
+		const renderer = new THREE.WebGLRenderer({ antialias: true });
 		renderer.setSize(container.clientWidth, container.clientHeight);
 		container.appendChild(renderer.domElement);
 		renderer.setAnimationLoop(animate);
 
 		const controls = new OrbitControls(camera, renderer.domElement);
+		controls.target.set(graph.bounds.center.x, graph.bounds.center.z, graph.bounds.center.y);
+
+		const composer = new EffectComposer(renderer);
+
+		const renderPass = new RenderPass(graph.scene, camera);
+		composer.addPass(renderPass);
+
+		const ssaoPass = new SSAOPass(
+			graph.scene,
+			camera,
+			container.clientWidth,
+			container.clientHeight,
+			8
+		);
+		composer.addPass(ssaoPass);
+
+		// const saoPass = new SAOPass(graph.scene, camera);
+		// composer.addPass(saoPass);
+
+		const outputPass = new OutputPass();
+		composer.addPass(outputPass);
 
 		function animate(time: number) {
 			controls.update();
-			renderer.render(graph.scene, camera);
+			composer.render();
 		}
 	});
 </script>
