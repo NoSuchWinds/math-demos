@@ -19,7 +19,7 @@
 	let partialXStr: string = $state('x/5');
 	let partialYStr: string = $state('y/5');
 
-	let g2dshow: 'fn' | 'grad' | null = $state('grad');
+	let g2dshow: 'fn' | 'grad' | null = $state('fn');
 
 	const f = new Equation2_1(G(() => parseForSurface(fStr) ?? (() => NaN)));
 	const dfdx = new Equation2_1(G(() => parseForSurface(partialXStr) ?? (() => NaN)));
@@ -107,7 +107,9 @@
 	graph2.add(gradVector2.toLineLike2D({ color: C('red') }), 1);
 
 	onMount(() => {
-		gradField.start();
+		$effect(() => {
+			if (g2dshow === 'grad') gradField.start();
+		});
 	});
 </script>
 
