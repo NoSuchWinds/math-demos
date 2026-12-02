@@ -11,6 +11,7 @@ import {
 	LineLikeGraphic,
 	LineSegmentPoints,
 	LineSegmentValues,
+	PlacedVec2,
 	Point,
 	PointLikeGraphic,
 	Rectangle_Bounds,
@@ -56,11 +57,11 @@ export class Graph2DLayer {
 
 	render() {
 		this.clear();
+		if (this.parent.gridlines.show && this.parent.gridlines.layer === this.layerNum)
+			this.drawGridlines();
 		this.objects.forEach((obj) => {
 			if (obj.visible && !obj.drawAboveAxes) this.drawObject(obj);
 		});
-		if (this.parent.gridlines.show && this.parent.gridlines.layer === this.layerNum)
-			this.drawGridlines();
 		if (this.parent.axes.show && this.parent.axes.layer === this.layerNum) this.drawAxes();
 		this.objects.forEach((obj) => {
 			if (obj.visible && obj.drawAboveAxes) this.drawObject(obj);
@@ -74,6 +75,16 @@ export class Graph2DLayer {
 			if (obj.obj instanceof Vec2) {
 				this.drawLine(0, 0, obj.obj.x, obj.obj.y, obj.color.hex, obj.thickness);
 				this.drawArrowhead(obj.obj.x, obj.obj.y, obj.obj.theta, obj.color.hex);
+			} else if (obj.obj instanceof PlacedVec2) {
+				this.drawLine(
+					obj.obj.pos.x,
+					obj.obj.pos.y,
+					obj.obj.focus.x,
+					obj.obj.focus.y,
+					obj.color.hex,
+					obj.thickness
+				);
+				this.drawArrowhead(obj.obj.focus.x, obj.obj.focus.y, obj.obj.theta(), obj.color.hex);
 			} else if (obj.obj instanceof Equation2_1) {
 				// this.drawEquationNearZero(obj.obj, obj.color.rgb, obj.opacity, 0.09);
 				this.drawEquationIsoline(obj.obj, obj.color.toHex(obj.opacity), obj.thickness);

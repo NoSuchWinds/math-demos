@@ -22,10 +22,10 @@
 	const uFn = new Equation2_1((x: number, y: number) => Math.sqrt(x * x + y * y));
 	const vFn = new Equation2_1((x: number, y: number) => Math.atan2(y, x));
 
-	const xyGraph = new G2D.Graph({ numLayers: 2, bounds: { xMin: -2, xMax: 2, yMin: -2, yMax: 2 } });
+	const xyGraph = new G2D.Graph({ numLayers: 2, bounds: new G2D.Rectangle_Bounds(-2, 2, -2, 2) });
 	const uvGraph = new G2D.Graph({
 		numLayers: 2,
-		bounds: { xMin: -0.2, xMax: Math.sqrt(8), yMin: -Math.PI, yMax: Math.PI },
+		bounds: new G2D.Rectangle_Bounds(-0.2, Math.sqrt(8), -Math.PI, Math.PI),
 		axes: { xLabel: 'u', yLabel: 'v' }
 	});
 	let pointVisibleGetter = G(() => POINT_VISIBLE);
@@ -116,7 +116,7 @@
 	});
 
 	const circle = new G2D.Circle(0.6, 1, 0.2);
-	const rectangle = new G2D.Rectangle_Bounds(0.2, 0.2, 0.4, 0.4);
+	const rectangle = new G2D.Rectangle_Bounds(0.2, 0.4, 0.2, 0.4);
 
 	xyGraph.add(
 		rectangle.toAreaLike2D({ color: C('blue'), opacity: 0.5, visible: rectVisibleGetter }),

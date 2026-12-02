@@ -6,6 +6,7 @@ import { Point } from './Point.svelte';
 import { type LineSegment, LineSegmentPoints, LineSegmentValues } from './LineSegment.svelte';
 import { HorizontalLine } from './HorizontalLine';
 import { VerticalLine } from './VerticalLine';
+import { PlacedVec2 } from './PlacedVec2';
 import { type Rectangle, Rectangle_Dimensions, Rectangle_Bounds, Circle } from '$lib/regions';
 import {
 	PointLikeGraphic,
@@ -56,6 +57,7 @@ export {
 	LineSegmentValues,
 	HorizontalLine,
 	VerticalLine,
+	PlacedVec2,
 	//
 	type Rectangle,
 	Rectangle_Dimensions,
