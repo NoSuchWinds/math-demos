@@ -27,7 +27,7 @@ export function newLineMaterial(
 	material: G3D.Material,
 	thickness: FlexibleValue<number> = 1
 ): LineMaterial {
-	const result = new LineMaterial();
+	const result = new LineMaterial({ alphaToCoverage: true });
 	const thicknessVal = new FlexVal(thickness);
 	$effect(() => {
 		result.color = material.color.toThreeColor();

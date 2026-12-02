@@ -52,7 +52,7 @@
 		camera.add(spot2);
 		spot2.position.set(30, -10, 0);
 
-		const renderer = new THREE.WebGLRenderer();
+		const renderer = new THREE.WebGLRenderer({ antialias: true });
 		renderer.setSize(container.clientWidth, container.clientHeight);
 		container.appendChild(renderer.domElement);
 		renderer.setAnimationLoop(animate);
