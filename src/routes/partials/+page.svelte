@@ -14,13 +14,13 @@
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 
 	const graph3 = new G3D.Graph();
-	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5), numLayers: 2 });
+	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5), numLayers: 3 });
 
 	let fStr: string = $state('(x^2+y^2)/10');
 	let partialXStr: string = $state('x/5');
 	let partialYStr: string = $state('y/5');
 
-	let g2dshow: 'fn' | 'grad' | null = $state('fn');
+	let g2dshow: 'fn' | 'grad' | null = $state(null);
 
 	const f = new Equation2_1(G(() => parseForSurface(fStr) ?? (() => NaN)));
 	const dfdx = new Equation2_1(G(() => parseForSurface(partialXStr) ?? (() => NaN)));
@@ -35,15 +35,16 @@
 			zMin: 0,
 			zMax: 5,
 			visible: G(() => g2dshow === 'fn')
-		})
+		}),
+		0
 	);
 	const gradField = new G2D.VectorFieldVisualizer(
 		new Equation2_2((x: number, y: number) => [dfdx.eq(x, y), dfdy.eq(x, y)]),
-		graph2.layers[0],
+		graph2.layers[1],
 		C(50, 150, 170),
 		G(() => g2dshow === 'grad')
 	);
-	graph2.add(P2.toGraphic({ color: C(235, 70, 36) }), 1);
+	graph2.add(P2.toGraphic({ color: C(235, 70, 36) }), 2);
 	graph2.addInteractable(new G2D.DraggablePoint({ obj: P2, color: C(235, 70, 36) }));
 
 	const P3 = new G3D.Point(
@@ -105,11 +106,12 @@
 		G(() => grad.x),
 		G(() => grad.y)
 	);
-	graph2.add(gradVector2.toLineLike2D({ color: C(235, 70, 36) }), 1);
+	graph2.add(gradVector2.toLineLike2D({ color: C(235, 70, 36) }), 2);
 
 	onMount(() => {
 		$effect(() => {
 			if (g2dshow === 'grad') gradField.start();
+			else graph2.layers[1].render();
 		});
 	});
 </script>
@@ -165,26 +167,29 @@
 			</div>
 		</div>
 
-		<div class="flex flex-col">
+		<div class="flex flex-col items-stretch">
 			<G2D.Renderer
 				graph={graph2}
-				class="self-stretch overflow-clip rounded-md rounded-bl-none border shadow"
+				class="overflow-clip rounded-md rounded-br-none border shadow"
 				heightFromRatio={1}
 			/>
-			<ButtonsSelectOneOrZero.Root bind:value={g2dshow} class="z-10 shadow">
-				<ButtonsSelectOneOrZero.Item
-					value="fn"
-					class="-mt-px gap-2 rounded-t-none! not-aria-pressed:bg-background"
-				>
-					<SquareFunction /> Function
-				</ButtonsSelectOneOrZero.Item>
-				<ButtonsSelectOneOrZero.Item
-					value="grad"
-					class="-mt-px gap-2 rounded-t-none! not-aria-pressed:bg-background"
-				>
-					<Triangle class="rotate-180" /> Gradient
-				</ButtonsSelectOneOrZero.Item>
-			</ButtonsSelectOneOrZero.Root>
+			<div class="flex flex-row items-center justify-end gap-2">
+				<div class="">Show:</div>
+				<ButtonsSelectOneOrZero.Root bind:value={g2dshow} class="z-10 shadow">
+					<ButtonsSelectOneOrZero.Item
+						value="fn"
+						class="-mt-px gap-2 rounded-t-none! not-aria-pressed:bg-background"
+					>
+						<SquareFunction /> Function
+					</ButtonsSelectOneOrZero.Item>
+					<ButtonsSelectOneOrZero.Item
+						value="grad"
+						class="-mt-px gap-2 rounded-t-none! not-aria-pressed:bg-background"
+					>
+						<Triangle class="rotate-180" /> Gradient
+					</ButtonsSelectOneOrZero.Item>
+				</ButtonsSelectOneOrZero.Root>
+			</div>
 		</div>
 	</div>
 </div>
