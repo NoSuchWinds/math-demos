@@ -1,7 +1,14 @@
 import { Color, C } from '$lib/Color.svelte';
 import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
 import type { Vec2 } from '$lib/vec.svelte';
-import { Circle, HorizontalLine, VerticalLine, type LineSegment, type Rectangle } from './';
+import {
+	Circle,
+	HorizontalLine,
+	PlacedVec2,
+	VerticalLine,
+	type LineSegment,
+	type Rectangle
+} from './';
 import { Equation2_1 } from '$lib/Equation2_1';
 import type { Equation1_2 } from '$lib/Equation1_2';
 import type { Equation2_2 } from '$lib/Equation2_2';
@@ -12,6 +19,7 @@ export type LineLikeGraphicObj =
 	| Vec2
 	| Equation2_1
 	| LineSegment
+	| PlacedVec2
 	| HorizontalLine
 	| VerticalLine
 	| Rectangle
