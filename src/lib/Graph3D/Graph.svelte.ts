@@ -157,8 +157,8 @@ export class Graph {
 				G(() => this.bounds.center.x),
 				G(() => this.bounds.center.y),
 				0,
-				G(() => this.bounds.center.x),
-				G(() => this.bounds.center.y),
+				0,
+				0,
 				1,
 				G(() => this.bounds.width),
 				G(() => this.bounds.depth)
