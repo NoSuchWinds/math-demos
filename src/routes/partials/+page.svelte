@@ -78,6 +78,14 @@
 		G(() => grad.x ** 2 + grad.y ** 2)
 	);
 	graph3.add(gradVector3.toLineLike3D({ color: C('red') }));
+
+	const gradVector2 = new G2D.PlacedVec2(
+		G(() => P2.x),
+		G(() => P2.y),
+		G(() => grad.x),
+		G(() => grad.y)
+	);
+	graph2.add(gradVector2.toLineLike2D({ color: C('red') }), 1);
 </script>
 
 <div class="m-4 flex flex-row gap-4">
