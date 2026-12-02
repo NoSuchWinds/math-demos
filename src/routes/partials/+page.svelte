@@ -6,7 +6,7 @@
 	import { parseForSurface } from '$lib/formulae';
 	import { Equation2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
-	import { viridis } from '$lib/palettes/gradients';
+	import { viridis, scientific } from '$lib/palettes/gradients';
 	import { Vec2 } from '$lib/vec.svelte';
 	import { SquareFunction, Triangle } from '@nosuchwinds/unidentified-sv/icons';
 	import { Equation2_2 } from '$lib/Equation2_2';
@@ -25,13 +25,13 @@
 	const f = new Equation2_1(G(() => parseForSurface(fStr) ?? (() => NaN)));
 	const dfdx = new Equation2_1(G(() => parseForSurface(partialXStr) ?? (() => NaN)));
 	const dfdy = new Equation2_1(G(() => parseForSurface(partialYStr) ?? (() => NaN)));
-	graph3.add(f.toSurfaceLike3D({ color: C(50, 150, 170), opacity: 0.7 }));
+	graph3.add(f.toSurfaceLike3D({ color: C(57, 90, 155), opacity: 0.7 }));
 
 	const P2 = new G2D.Point(0, 0);
 	graph2.add(
 		new G2D.EquationColorMap({
 			eq: f,
-			colormap: viridis.mako,
+			colormap: scientific.imola,
 			zMin: 0,
 			zMax: 5,
 			visible: G(() => g2dshow === 'fn')
@@ -43,15 +43,15 @@
 		C(50, 150, 170),
 		G(() => g2dshow === 'grad')
 	);
-	graph2.add(P2.toGraphic({ color: C('red') }), 1);
-	graph2.addInteractable(new G2D.DraggablePoint({ obj: P2, color: C('red') }));
+	graph2.add(P2.toGraphic({ color: C(235, 70, 36) }), 1);
+	graph2.addInteractable(new G2D.DraggablePoint({ obj: P2, color: C(235, 70, 36) }));
 
 	const P3 = new G3D.Point(
 		G(() => P2.x),
 		G(() => P2.y),
 		G(() => f.eq(P2.x, P2.y))
 	);
-	graph3.add(P3.toPointLike3D({ color: C('red') }));
+	graph3.add(P3.toPointLike3D({ color: C(235, 70, 36) }));
 
 	let grad = $derived({
 		x: dfdx.eq(P2.x, P2.y),
@@ -68,7 +68,7 @@
 		5,
 		5
 	);
-	graph3.add(tangetPlane.toSurfaceLike3D({ color: C('purple'), opacity: 1 }));
+	graph3.add(tangetPlane.toSurfaceLike3D({ color: C(0, 181, 238), opacity: 1 }));
 
 	const xPartialLine = new G3D.Line(
 		G(() => P3.x),
@@ -78,7 +78,7 @@
 		0,
 		G(() => grad.x)
 	);
-	graph3.add(xPartialLine.toLineLike3D({ color: C('orange') }));
+	graph3.add(xPartialLine.toLineLike3D({ color: C(248, 194, 73) }));
 	const yPartialLine = new G3D.Line(
 		G(() => P3.x),
 		G(() => P3.y),
@@ -87,7 +87,7 @@
 		1,
 		G(() => grad.y)
 	);
-	graph3.add(yPartialLine.toLineLike3D({ color: C('orange') }));
+	graph3.add(yPartialLine.toLineLike3D({ color: C(248, 194, 73) }));
 
 	const gradVector3 = new G3D.PlacedVec3(
 		G(() => P3.x),
@@ -97,7 +97,7 @@
 		G(() => grad.y),
 		G(() => grad.x ** 2 + grad.y ** 2)
 	);
-	graph3.add(gradVector3.toLineLike3D({ color: C('red') }));
+	graph3.add(gradVector3.toLineLike3D({ color: C(235, 70, 36) }));
 
 	const gradVector2 = new G2D.PlacedVec2(
 		G(() => P2.x),
@@ -105,7 +105,7 @@
 		G(() => grad.x),
 		G(() => grad.y)
 	);
-	graph2.add(gradVector2.toLineLike2D({ color: C('red') }), 1);
+	graph2.add(gradVector2.toLineLike2D({ color: C(235, 70, 36) }), 1);
 
 	onMount(() => {
 		$effect(() => {
