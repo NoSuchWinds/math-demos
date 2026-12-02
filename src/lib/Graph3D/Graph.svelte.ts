@@ -100,7 +100,7 @@ class GroundPlane {
 			opacity: FlexibleValue<number>;
 		}>
 	) {
-		const show = opt?.show ?? true;
+		const show = opt?.show ?? false;
 		const opacity = opt?.opacity ?? 0.5;
 		this._show = new FlexVal(show);
 		this._opacity = new FlexVal(opacity);
