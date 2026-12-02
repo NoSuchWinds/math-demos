@@ -47,6 +47,7 @@
 		renderer.setAnimationLoop(animate);
 
 		const controls = new OrbitControls(camera, renderer.domElement);
+		controls.target.set(graph.bounds.center.x, graph.bounds.center.z, graph.bounds.center.y);
 
 		function animate(time: number) {
 			controls.update();
