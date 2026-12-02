@@ -92,6 +92,13 @@ export class PlacedVec3 {
 		this.dir.set(dx, dy, dz);
 	}
 
+	normalize() {
+		const norm = this.norm();
+		this.dir.x /= norm;
+		this.dir.y /= norm;
+		this.dir.z /= norm;
+	}
+
 	toLineLike3D(options: Omit<G3D.LineLikeGraphicProps, 'obj'>): G3D.LineLikeGraphic {
 		const opt = Object.assign(options, { obj: this });
 		return new G3D.LineLikeGraphic(opt);
