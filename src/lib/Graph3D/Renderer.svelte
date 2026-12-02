@@ -39,7 +39,14 @@
 			1000
 		);
 		camera.position.set(graph.bounds.xMax * 2.5, graph.bounds.zMax * 2.5, graph.bounds.yMax * 2.5);
-		// camera.rotation.x = -Math.PI / 4;
+		graph.scene.add(camera);
+
+		const spot1 = new THREE.PointLight(0xffffff, 10000);
+		camera.add(spot1);
+		spot1.position.set(-30, 20, 0);
+		const spot2 = new THREE.PointLight(0xffffff, 10000);
+		camera.add(spot2);
+		spot2.position.set(30, -10, 0);
 
 		const renderer = new THREE.WebGLRenderer();
 		renderer.setSize(container.clientWidth, container.clientHeight);
