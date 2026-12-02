@@ -11,6 +11,7 @@ export function newMaterial2(
 		side === 'back' ? THREE.BackSide : side === 'front' ? THREE.FrontSide : THREE.DoubleSide;
 	const result = new THREE.MeshPhongMaterial({
 		transparent: material.transparent,
+		depthWrite: !material.transparent,
 		side: threeSide
 	});
 	$effect(() => {
