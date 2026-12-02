@@ -74,7 +74,7 @@ export class PlacedVec3 {
 	}
 
 	norm(): number {
-		return Math.sqrt((this.dir.x ^ 2) + (this.dir.y ^ 2) + (this.dir.z ^ 2));
+		return Math.sqrt(this.dir.x ** 2 + this.dir.y ** 2 + this.dir.z ** 2);
 	}
 
 	normedDir(): Vec3 {

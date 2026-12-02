@@ -145,6 +145,7 @@ export class VectorFieldVisualizer {
 	}
 
 	frame() {
+		if (!this.visible) return;
 		this.graphLayer.clear();
 		this.increment();
 		this.draw();
@@ -152,6 +153,7 @@ export class VectorFieldVisualizer {
 	}
 
 	start(numParticles: number = 500) {
+		this.particles.length = 0;
 		this.computeBounds();
 		for (let i = 0; i < numParticles; i++) this.spawnParticle(true);
 		requestAnimationFrame(() => this.frame());
