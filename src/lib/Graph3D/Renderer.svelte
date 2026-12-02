@@ -33,12 +33,12 @@
 
 	onMount(() => {
 		const camera = new THREE.PerspectiveCamera(
-			75,
+			35,
 			container.clientWidth / container.clientHeight,
 			0.1,
 			1000
 		);
-		camera.position.set(5, 5, 5);
+		camera.position.set(graph.bounds.xMax * 2.5, graph.bounds.zMax * 2.5, graph.bounds.yMax * 2.5);
 		// camera.rotation.x = -Math.PI / 4;
 
 		const renderer = new THREE.WebGLRenderer();
