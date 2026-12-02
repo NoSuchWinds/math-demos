@@ -1,11 +1,6 @@
 import { Equation1_2 } from '$lib/Equation1_2';
 import { type GetSet, type FlexibleValue, FlexVal } from '$lib/FlexVal.svelte';
-import {
-	AreaLikeGraphic,
-	type AreaLikeGraphicProps,
-	LineLikeGraphic,
-	type LineLikeGraphicProps
-} from '$lib/Graph2D';
+import * as G2D from '$lib/Graph2D';
 
 export type Rectangle = Rectangle_Dimensions | Rectangle_Bounds;
 
@@ -97,13 +92,13 @@ export class Rectangle_Dimensions {
 		return this._height.getSet();
 	}
 
-	toAreaLike2D(options: Omit<AreaLikeGraphicProps, 'obj'> = {}): AreaLikeGraphic {
-		const opt: AreaLikeGraphicProps = Object.assign(options, { obj: this });
-		return new AreaLikeGraphic(opt);
+	toAreaLike2D(options: Omit<G2D.AreaLikeGraphicProps, 'obj'> = {}): G2D.AreaLikeGraphic {
+		const opt: G2D.AreaLikeGraphicProps = Object.assign(options, { obj: this });
+		return new G2D.AreaLikeGraphic(opt);
 	}
-	toLineLike2D(options: Omit<LineLikeGraphicProps, 'obj'> = {}): LineLikeGraphic {
-		const opt: LineLikeGraphicProps = Object.assign(options, { obj: this });
-		return new LineLikeGraphic(opt);
+	toLineLike2D(options: Omit<G2D.LineLikeGraphicProps, 'obj'> = {}): G2D.LineLikeGraphic {
+		const opt: G2D.LineLikeGraphicProps = Object.assign(options, { obj: this });
+		return new G2D.LineLikeGraphic(opt);
 	}
 
 	toParametric(): [Equation1_2, Equation1_2, Equation1_2, Equation1_2] {
@@ -201,6 +196,10 @@ export class Rectangle_Bounds {
 		this.top = val;
 	}
 
+	get center(): G2D.Point {
+		return new G2D.Point(this.xMin + this.width / 2, this.yMin + this.height / 2);
+	}
+
 	leftGetSet(): GetSet<number> {
 		return this._left.getSet();
 	}
@@ -214,13 +213,13 @@ export class Rectangle_Bounds {
 		return this._top.getSet();
 	}
 
-	toAreaLike2D(options: Omit<AreaLikeGraphicProps, 'obj'> = {}): AreaLikeGraphic {
-		const opt: AreaLikeGraphicProps = Object.assign(options, { obj: this });
-		return new AreaLikeGraphic(opt);
+	toAreaLike2D(options: Omit<G2D.AreaLikeGraphicProps, 'obj'> = {}): G2D.AreaLikeGraphic {
+		const opt: G2D.AreaLikeGraphicProps = Object.assign(options, { obj: this });
+		return new G2D.AreaLikeGraphic(opt);
 	}
-	toLineLike2D(options: Omit<LineLikeGraphicProps, 'obj'> = {}): LineLikeGraphic {
-		const opt: LineLikeGraphicProps = Object.assign(options, { obj: this });
-		return new LineLikeGraphic(opt);
+	toLineLike2D(options: Omit<G2D.LineLikeGraphicProps, 'obj'> = {}): G2D.LineLikeGraphic {
+		const opt: G2D.LineLikeGraphicProps = Object.assign(options, { obj: this });
+		return new G2D.LineLikeGraphic(opt);
 	}
 
 	toParametric(): Equation1_2[] {

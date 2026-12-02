@@ -1,2 +1,2 @@
-export { viridis } from './viridis';
+export * as viridis from './viridis';
 export { nullmap } from './nullmap';

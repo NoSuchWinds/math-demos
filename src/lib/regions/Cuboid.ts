@@ -1,5 +1,5 @@
 import { type GetSet, type FlexibleValue, FlexVal } from '$lib/FlexVal.svelte';
-import { SurfaceLikeGraphic, type SurfaceLikeGraphicProps } from '../Graph3D';
+import * as G3D from '../Graph3D';
 
 export type Cuboid = Cuboid_Dimensions | Cuboid_Bounds;
 
@@ -102,9 +102,17 @@ export class Cuboid_Dimensions {
 		return Math.max(this.z1, this.z2);
 	}
 
-	toSurfaceLike3D(options: Omit<SurfaceLikeGraphicProps, 'obj'> = {}): SurfaceLikeGraphic {
-		const opt: SurfaceLikeGraphicProps = Object.assign(options, { obj: this });
-		return new SurfaceLikeGraphic(opt);
+	get center(): G3D.Point {
+		return new G3D.Point(
+			this.xMin + this.width / 2,
+			this.yMin + this.depth / 2,
+			this.zMin + this.height / 2
+		);
+	}
+
+	toSurfaceLike3D(options: Omit<G3D.SurfaceLikeGraphicProps, 'obj'> = {}): G3D.SurfaceLikeGraphic {
+		const opt: G3D.SurfaceLikeGraphicProps = Object.assign(options, { obj: this });
+		return new G3D.SurfaceLikeGraphic(opt);
 	}
 }
 
@@ -207,8 +215,16 @@ export class Cuboid_Bounds {
 		return Math.max(this.z1, this.z2);
 	}
 
-	toSurfaceLike3D(options: Omit<SurfaceLikeGraphicProps, 'obj'> = {}): SurfaceLikeGraphic {
-		const opt: SurfaceLikeGraphicProps = Object.assign(options, { obj: this });
-		return new SurfaceLikeGraphic(opt);
+	get center(): G3D.Point {
+		return new G3D.Point(
+			this.xMin + this.width / 2,
+			this.yMin + this.depth / 2,
+			this.zMin + this.height / 2
+		);
+	}
+
+	toSurfaceLike3D(options: Omit<G3D.SurfaceLikeGraphicProps, 'obj'> = {}): G3D.SurfaceLikeGraphic {
+		const opt: G3D.SurfaceLikeGraphicProps = Object.assign(options, { obj: this });
+		return new G3D.SurfaceLikeGraphic(opt);
 	}
 }

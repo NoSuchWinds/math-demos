@@ -5,7 +5,7 @@ import * as G3D from '.';
 
 // export type LineStyle = 'solid' | 'dashed' | 'dotted';
 
-export type LineLikeGraphicObj = Vec3;
+export type LineLikeGraphicObj = G3D.PlacedVec3 | G3D.Line | G3D.LineSegments;
 
 export type LineLikeGraphicProps<Obj extends LineLikeGraphicObj = LineLikeGraphicObj> = {
 	obj: Obj;
