@@ -13,8 +13,8 @@
 	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5), numLayers: 2 });
 
 	let fStr: string = $state('(x^2+y^2)/10');
-	let partialXStr: string = $state('(2x+y^2)/10');
-	let partialYStr: string = $state('(x^2+2y)/10');
+	let partialXStr: string = $state('x/5');
+	let partialYStr: string = $state('y/5');
 
 	const f = new Equation2_1(G(() => parseForSurface(fStr) ?? (() => NaN)));
 	const dfdx = new Equation2_1(G(() => parseForSurface(partialXStr) ?? (() => NaN)));
@@ -42,13 +42,42 @@
 		G(() => P3.x),
 		G(() => P3.y),
 		G(() => P3.z),
-		G(() => 0),
-		G(() => 0),
-		G(() => 1),
-		4,
-		4
+		G(() => grad.x),
+		G(() => grad.y),
+		-1,
+		5,
+		5
 	);
 	graph3.add(tangetPlane.toSurfaceLike3D({ color: C('purple'), opacity: 1 }));
+
+	const xPartialLine = new G3D.Line(
+		G(() => P3.x),
+		G(() => P3.y),
+		G(() => P3.z),
+		1,
+		0,
+		G(() => grad.x)
+	);
+	graph3.add(xPartialLine.toLineLike3D({ color: C('orange') }));
+	const yPartialLine = new G3D.Line(
+		G(() => P3.x),
+		G(() => P3.y),
+		G(() => P3.z),
+		0,
+		1,
+		G(() => grad.y)
+	);
+	graph3.add(yPartialLine.toLineLike3D({ color: C('orange') }));
+
+	const gradVector3 = new G3D.PlacedVec3(
+		G(() => P3.x),
+		G(() => P3.y),
+		G(() => P3.z),
+		G(() => grad.x),
+		G(() => grad.y),
+		G(() => grad.x ** 2 + grad.y ** 2)
+	);
+	graph3.add(gradVector3.toLineLike3D({ color: C('red') }));
 </script>
 
 <div class="m-4 flex flex-row gap-4">
@@ -133,6 +162,21 @@
 					<mo>,</mo>
 					<mn>{P3.z.toFixed(2)}</mn>
 					<mo>)</mo>
+				</math>
+			</div>
+			<div class="flex flex-row items-center">
+				<math>
+					<mo>∇</mo>
+					<mi>f</mi>
+					<mo>(</mo>
+					<mi>P</mi>
+					<mo>)</mo>
+					<mo>=</mo>
+					<mo>[</mo>
+					<mn>{grad.x.toFixed(2)}</mn>
+					<mo>,</mo>
+					<mn>{grad.y.toFixed(2)}</mn>
+					<mo>]</mo>
 				</math>
 			</div>
 		</div>
