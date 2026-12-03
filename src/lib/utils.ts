@@ -18,3 +18,12 @@ export function fracTo255(fraction: number): number {
 export function randRange(min: number, max: number): number {
 	return Math.random() * (max - min) + min;
 }
+
+export function convertRange(
+	inputRange: [number, number],
+	outputRange: [number, number],
+	input: number
+): number {
+	const progress = (input - inputRange[0]) / (inputRange[1] - inputRange[0]);
+	return outputRange[0] + progress * (outputRange[1] - outputRange[0]);
+}
