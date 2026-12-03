@@ -4,7 +4,7 @@
 	import { G } from '$lib/FlexVal.svelte';
 	import * as G3D from '$lib/Graph3D';
 	import { Input, Label, NumberInput } from '@nosuchwinds/unidentified-sv';
-	import { parseForSurface } from '$lib/formulae';
+	import { parseXY } from '$lib/formulae';
 
 	let px = $state(0);
 	let py = $state(0);
@@ -33,7 +33,7 @@
 		G(() => height)
 	);
 	// graph.add(new G3D.SurfaceLikeGraphic({ obj: cube, color: C('blue'), opacity: G(() => opacity) }));
-	const eq2 = new Equation2_1(G(() => parseForSurface(equationStr) ?? (() => NaN)));
+	const eq2 = new Equation2_1(G(() => parseXY(equationStr) ?? (() => NaN)));
 	// graph.add(eq2.toSurfaceLike3D({ color: C('cyan') }));
 
 	const v = new G3D.PlacedVec3(0, 0, 0, 1, -1, 1);

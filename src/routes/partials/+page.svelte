@@ -3,8 +3,7 @@
 	import * as G2D from '$lib/Graph2D';
 	import { Input, NumberInput, ButtonsSelectOneOrZero } from '@nosuchwinds/unidentified-sv';
 	import { C } from '$lib/Color.svelte';
-	import { parseForSurface } from '$lib/formulae';
-	import { Equation2_1 } from '$lib/Equation2_1';
+	import { parseForSurface } from '$libparseXYtion2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
 	import { viridis, scientific } from '$lib/palettes/gradients';
 	import { Vec2 } from '$lib/vec.svelte';
@@ -36,11 +35,8 @@
 			zMax: 5,
 			visible: G(() => g2dshow === 'fn')
 		}),
-		0
-	);
-	const gradField = new G2D.VectorFieldVisualizer(
-		new Equation2_2((x: number, y: number) => [dfdx.eq(x, y), dfdy.eq(x, y)]),
-		graph2.layers[1],
+		0parseXY	);
+	const gradField = new G2D.VectorFieldVisualizer(parseXYnew Equation2_2((x: number, y: number) => [dfdx.eq(x, y), dfdy.eq(x, yparseXYgraph2.layers[1],
 		C(50, 150, 170),
 		G(() => g2dshow === 'grad')
 	);

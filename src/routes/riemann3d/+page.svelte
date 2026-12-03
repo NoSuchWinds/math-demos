@@ -7,7 +7,7 @@
 	import { G } from '$lib/FlexVal.svelte';
 	import { Rectangle_Bounds } from '$lib/regions';
 	import { Input, NumberInput, SingleSelect } from '@nosuchwinds/unidentified-sv';
-	import { parseForSurface } from '$lib/formulae';
+	import { parseXY } from '$lib/formulae';
 	const π = Math.PI;
 
 	const region = new Rectangle_Bounds(0, π, 0, π);
@@ -44,7 +44,7 @@
 	regionGraph.addInteractable(new G2D.MoveableRectangle({ obj: region }));
 
 	// const eq = new Equation2_1((x: number, y: number) => Math.sin(x) * Math.cos(y) + 1);
-	const eq = new Equation2_1(G(() => parseForSurface(eqStr) ?? (() => NaN)));
+	const eq = new Equation2_1(G(() => parseXY(eqStr) ?? (() => NaN)));
 
 	graph.add(
 		eq.toSurfaceLike3D({

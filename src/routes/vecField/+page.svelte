@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { C } from '$lib/Color.svelte';
 	import { Equation2_2 } from '$lib/Equation2_2';
-	import { parseForSurface } from '$lib/formulae';
+	import { parseXY } from '$lib/formulae';
 	import * as G2D from '$lib/Graph2D';
 	import { onMount } from 'svelte';
 	import { Input } from '@nosuchwinds/unidentified-sv';
@@ -12,8 +12,8 @@
 
 	let xEqStr = $state('sin(y)');
 	let yEqStr = $state('sin(x)');
-	const xEq = $derived(parseForSurface(xEqStr) ?? (() => NaN));
-	const yEq = $derived(parseForSurface(yEqStr) ?? (() => NaN));
+	const xEq = $derived(parseXY(xEqStr) ?? (() => NaN));
+	const yEq = $derived(parseXY(yEqStr) ?? (() => NaN));
 
 	const field1 = new Equation2_2((x: number, y: number) => [xEq(x, y), yEq(x, y)]);
 	// const field1 = new Equation2_2((x: number, y: number) => [x * x - y * y - 4, 2 * x * y]);

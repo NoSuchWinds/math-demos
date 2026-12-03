@@ -7,7 +7,7 @@
 <script lang="ts">
 	import { Equation2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
-	import { parseXY } from '$lib/formulae';
+	import { parseEqualityXY } from '$lib/formulae';
 	import { onMount } from 'svelte';
 	import * as G2D from '.';
 	import FormulaEditor from './FormulaEditor.svelte';
@@ -32,7 +32,9 @@
 	function newFormula(afterId?: string) {
 		const id = uuid();
 		textValues[id] = '';
-		graphics[id] = new Equation2_1(G(() => parseXY(textValues[id]) ?? (() => NaN))).toLineLike2D({
+		graphics[id] = new Equation2_1(
+			G(() => parseEqualityXY(textValues[id]) ?? (() => NaN))
+		).toLineLike2D({
 			color: palette[colorForNewFormulaIndex].color
 		});
 		deleteFns[id] = (hadFocus: boolean) => {
