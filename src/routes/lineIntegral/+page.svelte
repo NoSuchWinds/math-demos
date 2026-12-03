@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { C } from '$lib/Color.svelte';
 	import { Equation1_2 } from '$lib/Equation1_2';
+	import { Equation1_3 } from '$lib/Equation1_3';
 	import { Equation2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
 	import { parse, parseXY, Variable } from '$lib/formulae';
@@ -19,7 +20,7 @@
 	let pathStrX = $state('cos(t)');
 	let pathStrY = $state('sin(t)');
 	let tMin = $state(0);
-	let tMax = $state(1);
+	let tMax = $state(6.28);
 	let pathX: (t: number) => number = $derived.by(() => {
 		const parsed = parse(pathStrX, { t: new Variable('t') });
 		if (parsed === null) return () => NaN;
@@ -30,14 +31,27 @@
 		if (parsed === null) return () => NaN;
 		return (t: number): number => parsed.evaluate({ t });
 	});
-	let path = new Equation1_2((t) => {
+	const path2 = new Equation1_2((t) => {
 		const newT = convertRange([0, 1], [tMin, tMax], t);
 		return [pathX(newT), pathY(newT)];
 	});
+	const path3 = new Equation1_3((t) => {
+		const newT = convertRange([0, 1], [tMin, tMax], t);
+		return [pathX(newT), pathY(newT), 0];
+	});
+	const path3surface = new Equation1_3((t) => {
+		const newT = convertRange([0, 1], [tMin, tMax], t);
+		const x = pathX(newT);
+		const y = pathY(newT);
+		const z = f.eq(x, y);
+		return [x, y, z];
+	});
 
-	g2.add(new G2D.LineLikeGraphic({ obj: path, color: C('purple') }));
+	g2.add(new G2D.LineLikeGraphic({ obj: path2, color: C('purple') }));
 
 	g3.add(f.toSurfaceLike3D({ color: C('red'), opacity: 0.8 }));
+	g3.add(path3.toLineLike3D({ color: C('purple') }));
+	g3.add(path3surface.toLineLike3D({ color: C('purple') }));
 </script>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
@@ -91,7 +105,7 @@
 			<G2D.Renderer
 				graph={g2}
 				moveableView={true}
-				class="mt-auto aspect-square overflow-clip rounded-md border"
+				class="mt-auto aspect-square overflow-clip rounded-md border bg-background/50 backdrop-blur-sm"
 			/>
 		</div>
 	</div>
