@@ -12,7 +12,8 @@ export function newMaterial2(
 	const result = new THREE.MeshPhongMaterial({
 		transparent: material.transparent,
 		depthWrite: !material.transparent,
-		side: threeSide
+		side: threeSide,
+		shininess: 50
 	});
 	$effect(() => {
 		result.color = material.color.toThreeColor();

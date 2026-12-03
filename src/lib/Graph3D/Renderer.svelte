@@ -39,16 +39,16 @@
 		const camera = new THREE.PerspectiveCamera(
 			35,
 			container.clientWidth / container.clientHeight,
-			0.1,
-			1000
+			0.5,
+			50
 		);
 		camera.position.set(graph.bounds.xMax * 2.5, graph.bounds.zMax * 2.5, graph.bounds.yMax * 2.5);
 		graph.scene.add(camera);
 
-		const spot1 = new THREE.PointLight(0xffffff, 10000);
+		const spot1 = new THREE.PointLight(0xffffff, 3000);
 		camera.add(spot1);
 		spot1.position.set(-30, 20, 0);
-		const spot2 = new THREE.PointLight(0xffffff, 10000);
+		const spot2 = new THREE.PointLight(0xffffff, 3000);
 		camera.add(spot2);
 		spot2.position.set(30, -10, 0);
 
@@ -76,6 +76,11 @@
 
 		// const saoPass = new SAOPass(graph.scene, camera);
 		// composer.addPass(saoPass);
+		// saoPass.params.saoIntensity = 0.02;
+		// saoPass.params.saoBias = 0.5;
+		// saoPass.params.saoMinResolution = 0.001;
+		// console.log(saoPass.params);
+		// saoPass.params.output = SAOPass.OUTPUT.SAO;
 
 		const outputPass = new OutputPass();
 		composer.addPass(outputPass);

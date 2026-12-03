@@ -141,7 +141,7 @@ export class Graph {
 		this.scene = new THREE.Scene();
 		this.scene.background = new THREE.Color(0xffffff);
 
-		const sky = new THREE.AmbientLight(0xffffff, 5);
+		const sky = new THREE.AmbientLight(0xffffff, 1);
 		this.lights.push({ name: 'sky', light: sky });
 		this.scene.add(sky);
 
