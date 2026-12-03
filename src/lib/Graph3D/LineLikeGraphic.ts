@@ -1,11 +1,12 @@
 import { Color, C } from '$lib/Color.svelte';
+import type { Equation1_3 } from '$lib/Equation1_3';
 import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
 import type { Vec3 } from '$lib/vec.svelte';
 import * as G3D from '.';
 
 // export type LineStyle = 'solid' | 'dashed' | 'dotted';
 
-export type LineLikeGraphicObj = G3D.PlacedVec3 | G3D.Line | G3D.LineSegments;
+export type LineLikeGraphicObj = G3D.PlacedVec3 | G3D.Line | G3D.LineSegments | Equation1_3;
 
 export type LineLikeGraphicProps<Obj extends LineLikeGraphicObj = LineLikeGraphicObj> = {
 	obj: Obj;

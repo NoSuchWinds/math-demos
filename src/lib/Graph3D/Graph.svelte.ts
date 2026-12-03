@@ -6,6 +6,8 @@ import { Color, C } from '$lib/Color.svelte';
 import { Equation2_1 } from '$lib/Equation2_1';
 import * as G3D from '.';
 import { FlexVal, G, type FlexibleValue } from '$lib/FlexVal.svelte';
+import { Equation1_3 } from '$lib/Equation1_3';
+import { renderParametric3 } from '$lib/parametric';
 // import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
 
 export type GraphProps = {
@@ -209,6 +211,8 @@ export class Graph {
 				this.drawPlacedVec3(obj as G3D.LineLikeGraphic<G3D.PlacedVec3>, extraVisible);
 			} else if (obj.obj instanceof G3D.Line) {
 				this.drawLine(obj as G3D.LineLikeGraphic<G3D.Line>, extraVisible);
+			} else if (obj.obj instanceof Equation1_3) {
+				this.drawParametricEq(obj as G3D.LineLikeGraphic<Equation1_3>, extraVisible);
 			} else {
 				obj.obj;
 			}
@@ -296,6 +300,41 @@ export class Graph {
 			obj.geometry = new THREE.TubeGeometry(
 				curve,
 				graphic.obj.geometry.length - 1 + (graphic.obj.geometry.length - 2) * 6,
+				0.02 * graphic.thickness
+			);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+	}
+	drawParametricEq(graphic: G3D.LineLikeGraphic<Equation1_3>, extraVisible?: () => boolean) {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
+		this.scene.add(obj);
+
+		$effect(() => {
+			const points = renderParametric3(graphic.obj.eq);
+			const curve = new THREE.CurvePath<THREE.Vector3>();
+			for (let i = 0; i < points.length - 1; i++) {
+				const p1 = points[i];
+				const p2 = points[i + 1];
+				curve.add(
+					new THREE.LineCurve3(
+						new THREE.Vector3(p1[0], p1[2], p1[1]),
+						new THREE.Vector3(p2[0], p2[2], p2[1])
+					)
+				);
+			}
+			obj.geometry.dispose();
+			obj.geometry = new THREE.TubeGeometry(
+				curve,
+				points.length - 1 + (points.length - 2) * 6,
 				0.02 * graphic.thickness
 			);
 		});
