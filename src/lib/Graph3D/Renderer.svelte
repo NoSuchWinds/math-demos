@@ -11,46 +11,83 @@
 	import * as THREE from 'three';
 	import * as G3D from '.';
 	import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-	import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
+	import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+	import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+	import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';
+	import { SAOPass } from 'three/addons/postprocessing/SAOPass.js';
+	import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 	let { graph, class: className = '' }: RendererProps = $props();
 	let container: HTMLDivElement;
 
-	const groundPlane = new THREE.Mesh(
-		new THREE.PlaneGeometry(
-			(graph.bounds.xMax - graph.bounds.xMin) * 1.5,
-			(graph.bounds.yMax - graph.bounds.yMin) * 1.5
-		),
-		new THREE.MeshPhongMaterial({
-			color: 0xffffff,
-			side: THREE.DoubleSide,
-			transparent: true,
-			opacity: 0.5
-		})
-	);
-	groundPlane.rotation.x = Math.PI * -0.5;
-	graph.scene.add(groundPlane);
+	// const groundPlane = new THREE.Mesh(
+	// 	new THREE.PlaneGeometry(
+	// 		(graph.bounds.xMax - graph.bounds.xMin) * 1.5,
+	// 		(graph.bounds.yMax - graph.bounds.yMin) * 1.5
+	// 	),
+	// 	new THREE.MeshPhongMaterial({
+	// 		color: 0xffffff,
+	// 		side: THREE.DoubleSide,
+	// 		transparent: true,
+	// 		opacity: 0.5
+	// 	})
+	// );
+	// groundPlane.rotation.x = Math.PI * -0.5;
+	// graph.scene.add(groundPlane);
 
 	onMount(() => {
 		const camera = new THREE.PerspectiveCamera(
-			75,
+			35,
 			container.clientWidth / container.clientHeight,
-			0.1,
-			1000
+			0.5,
+			50
 		);
-		camera.position.set(5, 5, 5);
-		// camera.rotation.x = -Math.PI / 4;
+		camera.position.set(graph.bounds.xMax * 2.5, graph.bounds.zMax * 2.5, graph.bounds.yMax * 2.5);
+		graph.scene.add(camera);
 
-		const renderer = new THREE.WebGLRenderer();
+		const spot1 = new THREE.PointLight(0xffffff, 3000);
+		camera.add(spot1);
+		spot1.position.set(-30, 20, 0);
+		const spot2 = new THREE.PointLight(0xffffff, 3000);
+		camera.add(spot2);
+		spot2.position.set(30, -10, 0);
+
+		const renderer = new THREE.WebGLRenderer({ antialias: true });
 		renderer.setSize(container.clientWidth, container.clientHeight);
 		container.appendChild(renderer.domElement);
 		renderer.setAnimationLoop(animate);
 
 		const controls = new OrbitControls(camera, renderer.domElement);
+		controls.target.set(graph.bounds.center.x, graph.bounds.center.z, graph.bounds.center.y);
+
+		const composer = new EffectComposer(renderer);
+
+		const renderPass = new RenderPass(graph.scene, camera);
+		composer.addPass(renderPass);
+
+		const ssaoPass = new SSAOPass(
+			graph.scene,
+			camera,
+			container.clientWidth,
+			container.clientHeight,
+			8
+		);
+		composer.addPass(ssaoPass);
+
+		// const saoPass = new SAOPass(graph.scene, camera);
+		// composer.addPass(saoPass);
+		// saoPass.params.saoIntensity = 0.02;
+		// saoPass.params.saoBias = 0.5;
+		// saoPass.params.saoMinResolution = 0.001;
+		// console.log(saoPass.params);
+		// saoPass.params.output = SAOPass.OUTPUT.SAO;
+
+		const outputPass = new OutputPass();
+		composer.addPass(outputPass);
 
 		function animate(time: number) {
 			controls.update();
-			renderer.render(graph.scene, camera);
+			composer.render();
 		}
 	});
 </script>

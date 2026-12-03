@@ -1,6 +1,7 @@
 <script lang="ts" module>
 	export type Graph2DProps = {
 		graph: G2D.Graph;
+		recalculateSize?: () => void;
 		class?: string;
 	} & (
 		| {
@@ -29,7 +30,12 @@
 	import MoveableCircleRenderer from './interactables/MoveableCircleRenderer.svelte';
 	import { deepCloneAttribute } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-	let { graph, class: className = '', ...restProps }: Graph2DProps = $props();
+	let {
+		graph,
+		recalculateSize = $bindable(),
+		class: className = '',
+		...restProps
+	}: Graph2DProps = $props();
 	let moveableView: boolean = $derived(
 		'moveableView' in restProps ? (restProps.moveableView ?? false) : false
 	);
@@ -44,9 +50,7 @@
 	let graphInteractions: HTMLDivElement;
 	const resizeObserver = getResizeObserver();
 	onMount(() => {
-		const observerId = resizeObserver.observe(container, (entry) => {
-			let width = entry.borderBoxSize[0].inlineSize;
-			let height = entry.borderBoxSize[0].blockSize;
+		function recalculate(width: number, height: number) {
 			if ('heightFromRatio' in restProps) {
 				height = (graph.bounds.height / graph.bounds.width) * width * restProps.heightFromRatio;
 				container.style.height = height + 'px';
@@ -63,7 +67,20 @@
 				// This shouldn't be necessary; the $effect in GraphLayer.prototype.setCanvas should handle it, but for some reason it doesn't
 				layer.render();
 			});
+		}
+
+		const observerId = resizeObserver.observe(container, (entry) => {
+			const width = entry.borderBoxSize[0].inlineSize;
+			const height = entry.borderBoxSize[0].blockSize;
+			recalculate(width, height);
 		});
+
+		recalculateSize = () => {
+			const bbox = container.getBoundingClientRect();
+			const width = bbox.width;
+			const height = bbox.height;
+			recalculate(width, height);
+		};
 
 		if (graph.interactables.some((e) => e instanceof G2D.ValueDisplay2_1)) {
 			container.addEventListener('mousemove', (e) => {

@@ -17,12 +17,12 @@ export class CompoundObject {
 		this._visible.val = value;
 	}
 
-	constructor(
-		objs: FlexibleValue<VisualObject[]>,
-		visible: FlexibleValue<boolean> = true,
-		drawAboveAxes: FlexibleValue<boolean> = true
-	) {
+	constructor(objs: FlexibleValue<VisualObject[]>, visible: FlexibleValue<boolean> = true) {
 		this._objs = new FlexVal(objs);
 		this._visible = new FlexVal(visible);
+	}
+
+	getVisibleGetter(): () => boolean {
+		return this._visible.getSet().getter;
 	}
 }
