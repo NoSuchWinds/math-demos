@@ -8,6 +8,7 @@ import * as G3D from '.';
 import { FlexVal, G, type FlexibleValue } from '$lib/FlexVal.svelte';
 import { Equation1_3 } from '$lib/Equation1_3';
 import { renderParametric3 } from '$lib/parametric';
+import { Equation2_3 } from '$lib/Equation2_3';
 // import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
 
 export type GraphProps = {
@@ -223,6 +224,8 @@ export class Graph {
 		} else if (obj instanceof G3D.SurfaceLikeGraphic) {
 			if (obj.obj instanceof Equation2_1) {
 				this.drawEq2_1(obj as G3D.SurfaceLikeGraphic<Equation2_1>, extraVisible);
+			} else if (obj.obj instanceof Equation2_3) {
+				this.drawParametricSurface(obj as G3D.SurfaceLikeGraphic<Equation2_3>, extraVisible);
 			} else if (obj.obj instanceof G3D.Cuboid_Bounds || obj.obj instanceof G3D.Cuboid_Dimensions) {
 				this.drawCuboid(obj as G3D.SurfaceLikeGraphic<G3D.Cuboid>, extraVisible);
 			} else if (obj.obj instanceof G3D.Plane) {
@@ -254,6 +257,42 @@ export class Graph {
 					const y = (yMax - yMin) * v + yMin;
 					const z = graphic.obj.eq(x, y);
 					target.set(x, z, y);
+				},
+				25,
+				25
+			);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+	}
+
+	drawParametricSurface(
+		graphic: G3D.SurfaceLikeGraphic<Equation2_3>,
+		extraVisible?: () => boolean
+	) {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
+		this.scene.add(obj);
+
+		$effect(() => {
+			const xMin = Math.max(this.bounds.xMin, graphic.clipBox?.xMin ?? -Infinity);
+			const yMin = Math.max(this.bounds.yMin, graphic.clipBox?.yMin ?? -Infinity);
+			const xMax = Math.min(this.bounds.xMax, graphic.clipBox?.xMax ?? Infinity);
+			const yMax = Math.min(this.bounds.yMax, graphic.clipBox?.yMax ?? Infinity);
+			obj.geometry.dispose();
+			obj.geometry = new ParametricGeometry(
+				(u: number, v: number, target: THREE.Vector3) => {
+					// const x = (xMax - xMin) * u + xMin;
+					// const y = (yMax - yMin) * v + yMin;
+					const point = graphic.obj.eq(u, v);
+					target.set(point[0], point[2], point[1]);
 				},
 				25,
 				25

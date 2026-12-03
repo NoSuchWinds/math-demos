@@ -2,8 +2,9 @@ import { Color, C } from '$lib/Color.svelte';
 import * as G3D from '.';
 import type { Equation2_1 } from '$lib/Equation2_1';
 import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
+import type { Equation2_3 } from '$lib/Equation2_3';
 
-export type SurfaceLikeGraphicObj = Equation2_1 | G3D.Cuboid | G3D.Plane;
+export type SurfaceLikeGraphicObj = Equation2_1 | G3D.Cuboid | G3D.Plane | Equation2_3;
 
 export type SurfaceLikeGraphicProps<Obj extends SurfaceLikeGraphicObj = SurfaceLikeGraphicObj> = {
 	obj: Obj;
