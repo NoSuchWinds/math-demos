@@ -83,7 +83,7 @@
 									)
 								)
 							).toSurfaceLike3D({
-								color: C('purple'),
+								color: C('#67158a'),
 								opacity: 1
 							})
 						);
@@ -114,8 +114,8 @@
 									)
 								)
 							).toSurfaceLike3D({
-								color: C('purple'),
-								opacity: 0.5
+								color: C('#67158a'),
+								opacity: 0.6
 							})
 						);
 					}
