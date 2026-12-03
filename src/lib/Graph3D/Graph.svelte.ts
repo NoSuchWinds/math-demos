@@ -178,7 +178,7 @@ export class Graph {
 						G(() => this.bounds.yMax),
 						0
 					)
-				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1, opacity: 1 })
+				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
 			);
 			this.add(
 				new G3D.LineSegments([
@@ -192,7 +192,7 @@ export class Graph {
 						G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
 						0
 					)
-				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1, opacity: 1 })
+				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
 			);
 		}
 	}
