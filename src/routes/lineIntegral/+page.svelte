@@ -1,0 +1,98 @@
+<script lang="ts">
+	import { C } from '$lib/Color.svelte';
+	import { Equation1_2 } from '$lib/Equation1_2';
+	import { Equation2_1 } from '$lib/Equation2_1';
+	import { G } from '$lib/FlexVal.svelte';
+	import { parse, parseXY, Variable } from '$lib/formulae';
+	import * as G2D from '$lib/Graph2D';
+	import * as G3D from '$lib/Graph3D';
+	import { convertRange } from '$lib/utils';
+	import { Input, NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { convertLatexToMarkup } from 'mathlive/ssr';
+
+	const g2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-1.5, 1.5, -1.5, 1.5) });
+	const g3 = new G3D.Graph();
+
+	let fStr = $state('sin(x)+2');
+	let f = new Equation2_1(G(() => parseXY(fStr) ?? (() => NaN)));
+
+	let pathStrX = $state('cos(t)');
+	let pathStrY = $state('sin(t)');
+	let tMin = $state(0);
+	let tMax = $state(1);
+	let pathX: (t: number) => number = $derived.by(() => {
+		const parsed = parse(pathStrX, { t: new Variable('t') });
+		if (parsed === null) return () => NaN;
+		return (t: number): number => parsed.evaluate({ t });
+	});
+	let pathY: (t: number) => number = $derived.by(() => {
+		const parsed = parse(pathStrY, { t: new Variable('t') });
+		if (parsed === null) return () => NaN;
+		return (t: number): number => parsed.evaluate({ t });
+	});
+	let path = new Equation1_2((t) => {
+		const newT = convertRange([0, 1], [tMin, tMax], t);
+		return [pathX(newT), pathY(newT)];
+	});
+
+	g2.add(new G2D.LineLikeGraphic({ obj: path, color: C('purple') }));
+
+	g3.add(f.toSurfaceLike3D({ color: C('red'), opacity: 0.8 }));
+</script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
+
+<div class="relative h-dvh w-dvw overflow-clip">
+	<G3D.Renderer graph={g3} class="h-full w-full" />
+
+	<div
+		class="absolute top-4 right-4 bottom-4 w-xs rounded-lg bg-white/60 p-4 shadow backdrop-blur-sm"
+	>
+		<div class="flex h-full flex-col gap-4">
+			<div class="flex flex-row items-center gap-2">
+				{@html convertLatexToMarkup('f(x,y)=')}
+				<Input bind:value={fStr} />
+			</div>
+
+			<div class="flex flex-col gap-2">
+				<div class="flex flex-row gap-2">
+					<div class="self-center">
+						{@html convertLatexToMarkup('\\vec{C}(t)=')}
+					</div>
+					<div class="w-1 border-y border-l border-black"></div>
+					<div class="flex grow flex-col gap-1">
+						<Input size="sm" bind:value={pathStrX} />
+						<Input size="sm" bind:value={pathStrY} />
+					</div>
+					<div class="w-1 border-y border-r border-black"></div>
+				</div>
+
+				<div class="gap flex flex-row items-center gap-2">
+					<NumberInput
+						bind:value={tMin}
+						min={-100}
+						max={100}
+						altStep={0.1}
+						stringify={{ fractionDigits: 2 }}
+						size="sm"
+					/>
+					{@html convertLatexToMarkup('\\le t\\le')}
+					<NumberInput
+						bind:value={tMax}
+						min={-100}
+						max={100}
+						altStep={0.1}
+						stringify={{ fractionDigits: 2 }}
+						size="sm"
+					/>
+				</div>
+			</div>
+
+			<G2D.Renderer
+				graph={g2}
+				moveableView={true}
+				class="mt-auto aspect-square overflow-clip rounded-md border"
+			/>
+		</div>
+	</div>
+</div>
