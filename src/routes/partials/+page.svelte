@@ -79,7 +79,7 @@
 		0,
 		G(() => grad.x)
 	);
-	graph3.add(xPartialLine.toLineLike3D({ color: C(170, 128, 21) }));
+	graph3.add(xPartialLine.toLineLike3D({ color: C('#e9c233') }));
 	const yPartialLine = new G3D.Line(
 		G(() => P3.x),
 		G(() => P3.y),
@@ -88,7 +88,7 @@
 		1,
 		G(() => grad.y)
 	);
-	graph3.add(yPartialLine.toLineLike3D({ color: C(170, 128, 21) }));
+	graph3.add(yPartialLine.toLineLike3D({ color: C('#e9c233') }));
 
 	const gradVector3 = new G3D.PlacedVec3(
 		G(() => P3.x),
