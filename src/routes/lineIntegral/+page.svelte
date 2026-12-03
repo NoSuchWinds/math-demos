@@ -3,6 +3,7 @@
 	import { Equation1_2 } from '$lib/Equation1_2';
 	import { Equation1_3 } from '$lib/Equation1_3';
 	import { Equation2_1 } from '$lib/Equation2_1';
+	import { Equation2_3 } from '$lib/Equation2_3';
 	import { G } from '$lib/FlexVal.svelte';
 	import { parse, parseXY, Variable } from '$lib/formulae';
 	import * as G2D from '$lib/Graph2D';
@@ -46,12 +47,20 @@
 		const z = f.eq(x, y);
 		return [x, y, z];
 	});
+	const summedSurface = new Equation2_3((u, v) => {
+		const newT = convertRange([0, 1], [tMin, tMax], u);
+		const x = pathX(newT);
+		const y = pathY(newT);
+		const zMax = f.eq(x, y);
+		return [x, y, v * zMax];
+	});
 
 	g2.add(new G2D.LineLikeGraphic({ obj: path2, color: C('purple') }));
 
 	g3.add(f.toSurfaceLike3D({ color: C('red'), opacity: 0.8 }));
 	g3.add(path3.toLineLike3D({ color: C('purple') }));
 	g3.add(path3surface.toLineLike3D({ color: C('purple') }));
+	g3.add(summedSurface.toSurfaceLike3D({ color: C('purple'), opacity: 1 }));
 </script>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
