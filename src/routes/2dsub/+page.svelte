@@ -275,7 +275,7 @@
 			{@html convertLatexToMarkup(system.yFnLabel)}
 			{@html convertLatexToMarkup(system.uFnLabel)}
 			{@html convertLatexToMarkup(system.vFnLabel)}
-			<math>
+			<!-- <math>
 				<mrow>
 					<VarName var={Pxy} />
 					<mo>=</mo>
@@ -288,7 +288,7 @@
 					<mo>=</mo>
 					<VarValue var={Puv} doColor={false} fractionDigits={3} />
 				</mrow>
-			</math>
+			</math> -->
 		</div>
 		<div class="flex gap-4 overflow-x-scroll p-4 pt-6">
 			<div class="relative h-full">
