@@ -1,7 +1,9 @@
-import { Variable, type Argument } from './types.ts';
+import { Variable } from './types.ts';
 import { parseEquality } from './parseEquality.ts';
 import * as Operations from './operations.ts';
 import { parse } from './parse.ts';
+
+export { Variable, parse, parseEquality };
 
 export function parseEqualityXY(input: string): ((x: number, y: number) => number) | null {
 	const x = new Variable('x');
