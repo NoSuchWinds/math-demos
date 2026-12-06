@@ -70,6 +70,34 @@
 	g3.add(path3.toLineLike3D({ color: C('purple') }));
 	g3.add(path3surface.toLineLike3D({ color: C('purple') }));
 	g3.add(summedSurface.toSurfaceLike3D({ color: C('purple'), opacity: 1 }));
+
+	const g_unwrap = new G2D.Graph({
+		bounds: new G2D.Rectangle_Bounds(
+			G(() => tMin - (tMax - tMin) * 0.1),
+			G(() => tMax + (tMax - tMin) * 0.1),
+			-0.2,
+			4
+		),
+		axes: { xLabel: 't', yLabel: 'z' }
+	});
+	g_unwrap.add(
+		new Equation1_2((param) => {
+			const newT = convertRange([0, 1], [tMin, tMax], param);
+			const x = pathX(newT);
+			const y = pathY(newT);
+			const z = f.eq(x, y);
+			return [newT, z];
+		}).toLineLike2D({ color: C('purple'), thickness: 1, opacity: 0.5 })
+	);
+	g_unwrap.add(
+		new Equation1_2((param) => {
+			const newT = convertRange([0, 1], [tMin, t], param);
+			const x = pathX(newT);
+			const y = pathY(newT);
+			const z = f.eq(x, y);
+			return [newT, z];
+		}).toLineLike2D({ color: C('purple'), thickness: 2.5 })
+	);
 </script>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
@@ -78,9 +106,9 @@
 	<G3D.Renderer graph={g3} class="h-full w-full" />
 
 	<div
-		class="absolute top-4 right-4 bottom-4 w-xs rounded-lg bg-white/60 p-4 shadow backdrop-blur-sm"
+		class="absolute top-4 right-4 bottom-4 w-xs overflow-y-scroll rounded-lg bg-white/60 p-4 shadow backdrop-blur-sm"
 	>
-		<div class="flex h-full flex-col gap-4">
+		<div class="flex min-h-full flex-col gap-4">
 			<div class="flex flex-row items-center gap-2">
 				{@html convertLatexToMarkup('f(x,y)=')}
 				<Input bind:value={fStr} />
@@ -131,6 +159,11 @@
 				graph={g2}
 				moveableView={true}
 				class="mt-auto aspect-square overflow-clip rounded-md border bg-background/50 backdrop-blur-sm"
+			/>
+
+			<G2D.Renderer
+				graph={g_unwrap}
+				class="aspect-square overflow-clip rounded-md border bg-background/50 backdrop-blur-sm"
 			/>
 		</div>
 	</div>
