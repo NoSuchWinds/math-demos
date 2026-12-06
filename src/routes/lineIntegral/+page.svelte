@@ -8,6 +8,7 @@
 	import { parse, parseXY, Variable } from '$lib/formulae';
 	import * as G2D from '$lib/Graph2D';
 	import * as G3D from '$lib/Graph3D';
+	import Slider from '$lib/Slider.svelte';
 	import { convertRange } from '$lib/utils';
 	import { Input, NumberInput } from '@nosuchwinds/unidentified-sv';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
@@ -22,6 +23,8 @@
 	let pathStrY = $state('sin(t)');
 	let tMin = $state(0);
 	let tMax = $state(6.28);
+	// svelte-ignore state_referenced_locally
+	let t = $state(tMax / 3);
 	let pathX: (t: number) => number = $derived.by(() => {
 		const parsed = parse(pathStrX, { t: new Variable('t') });
 		if (parsed === null) return () => NaN;
@@ -36,6 +39,10 @@
 		const newT = convertRange([0, 1], [tMin, tMax], t);
 		return [pathX(newT), pathY(newT)];
 	});
+	const path2partial = new Equation1_2((param) => {
+		const newT = convertRange([0, 1], [tMin, t], param);
+		return [pathX(newT), pathY(newT)];
+	});
 	const path3 = new Equation1_3((t) => {
 		const newT = convertRange([0, 1], [tMin, tMax], t);
 		return [pathX(newT), pathY(newT), 0];
@@ -48,14 +55,16 @@
 		return [x, y, z];
 	});
 	const summedSurface = new Equation2_3((u, v) => {
-		const newT = convertRange([0, 1], [tMin, tMax], u);
+		if (t === 6.28) t = 2 * Math.PI;
+		const newT = convertRange([0, 1], [tMin, t], u);
 		const x = pathX(newT);
 		const y = pathY(newT);
 		const zMax = f.eq(x, y);
 		return [x, y, v * zMax];
 	});
 
-	g2.add(new G2D.LineLikeGraphic({ obj: path2, color: C('purple') }));
+	g2.add(new G2D.LineLikeGraphic({ obj: path2, color: C('purple'), thickness: 1, opacity: 0.5 }));
+	g2.add(new G2D.LineLikeGraphic({ obj: path2partial, color: C('purple'), thickness: 2.5 }));
 
 	g3.add(f.toSurfaceLike3D({ color: C('red'), opacity: 0.8 }));
 	g3.add(path3.toLineLike3D({ color: C('purple') }));
@@ -109,6 +118,13 @@
 						size="sm"
 					/>
 				</div>
+			</div>
+
+			<div class="flex flex-row items-center gap-4">
+				<div class="">
+					{@html convertLatexToMarkup(`t=${t.toFixed(2)}`)}
+				</div>
+				<Slider bind:value={t} min={tMin} max={tMax} step={0.01} />
 			</div>
 
 			<G2D.Renderer
