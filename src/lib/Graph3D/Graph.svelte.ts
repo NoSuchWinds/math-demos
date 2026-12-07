@@ -230,6 +230,8 @@ export class Graph {
 				this.drawCuboid(obj as G3D.SurfaceLikeGraphic<G3D.Cuboid>, extraVisible);
 			} else if (obj.obj instanceof G3D.Plane) {
 				this.drawPlane(obj as G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible);
+			} else if (obj.obj instanceof G3D.Polygon) {
+				this.drawPolygon(obj as G3D.SurfaceLikeGraphic<G3D.Polygon>, extraVisible);
 			} else {
 				obj.obj;
 			}
@@ -515,6 +517,50 @@ export class Graph {
 			obj.geometry.dispose();
 			obj.geometry = new THREE.PlaneGeometry(graphic.obj.width, graphic.obj.height);
 		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+	}
+
+	drawPolygon(graphic: G3D.SurfaceLikeGraphic<G3D.Polygon>, extraVisible?: () => boolean) {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
+		this.scene.add(obj);
+
+		// $inspect(graphic.obj.vertices[2].x);
+
+		$effect(() => {
+			function* gen() {
+				for (let i = 0; i < graphic.obj.vertices.length; i++) {
+					const v1 = graphic.obj.vertices[i];
+					const v2 = graphic.obj.vertices[i + 1 === graphic.obj.vertices.length ? 0 : i + 1];
+					yield v1.x;
+					yield v1.z;
+					yield v1.y;
+					yield v2.x;
+					yield v2.z;
+					yield v2.y;
+					yield graphic.obj.center.x;
+					yield graphic.obj.center.z;
+					yield graphic.obj.center.y;
+				}
+			}
+
+			const vertices = new Float32Array(gen());
+			const geometry = new THREE.BufferGeometry();
+			geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+			geometry.computeVertexNormals();
+
+			obj.geometry.dispose();
+			obj.geometry = geometry;
+		});
+
 		if (extraVisible === undefined) {
 			$effect(() => {
 				obj.visible = graphic.visible;

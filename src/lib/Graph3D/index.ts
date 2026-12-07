@@ -7,6 +7,7 @@ import { Point } from './Point.svelte';
 import { Line } from './Line';
 import { LineSegments } from './LineSegments';
 import { Plane } from './Plane';
+import { Polygon } from './Polygon';
 import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions';
 import {
 	PointLikeGraphic,
@@ -63,6 +64,7 @@ export {
 	Line,
 	LineSegments,
 	Plane,
+	Polygon,
 	type Cuboid,
 	Cuboid_Bounds,
 	Cuboid_Dimensions,

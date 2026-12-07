@@ -10,8 +10,11 @@
 	import * as G3D from '$lib/Graph3D';
 	import Slider from '$lib/Slider.svelte';
 	import { convertRange } from '$lib/utils';
-	import { Input, NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { ButtonsSelectOne, Input, NumberInput } from '@nosuchwinds/unidentified-sv';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
+
+	const darkBlue = C(0, 95, 157);
+	const lightBlue = C(109, 181, 203);
 
 	const g2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-1.5, 1.5, -1.5, 1.5) });
 	const g3 = new G3D.Graph();
@@ -25,6 +28,18 @@
 	let tMax = $state(6.28);
 	// svelte-ignore state_referenced_locally
 	let t = $state(tMax / 3);
+
+	let mode: 'continuous' | 'riemann' = $state('riemann');
+	let N = $state(8);
+	const nMin = 2;
+	const nMax = 50;
+
+	let riemannTVals: number[] = $derived.by(() => {
+		const result: number[] = [];
+		for (let i = tMin; i <= t; i += (t - tMin) / N) result.push(i);
+		return result;
+	});
+
 	let pathX: (t: number) => number = $derived.by(() => {
 		const parsed = parse(pathStrX, { t: new Variable('t') });
 		if (parsed === null) return () => NaN;
@@ -64,12 +79,92 @@
 	});
 
 	g2.add(new G2D.LineLikeGraphic({ obj: path2, color: C('purple'), thickness: 1, opacity: 0.5 }));
-	g2.add(new G2D.LineLikeGraphic({ obj: path2partial, color: C('purple'), thickness: 2.5 }));
+	g2.add(
+		new G2D.LineLikeGraphic({
+			obj: path2partial,
+			color: C('purple'),
+			thickness: 2.5,
+			visible: G(() => mode === 'continuous')
+		})
+	);
+	g2.add(
+		new G2D.CompoundObject(
+			G(() => {
+				const result: G2D.LineLikeGraphic[] = [];
+				for (let i = 1; i < riemannTVals.length; i++) {
+					const t1 = riemannTVals[i - 1];
+					const t2 = riemannTVals[i];
+					result.push(
+						new G2D.LineLikeGraphic({
+							obj: new G2D.LineSegmentValues(
+								G(() => pathX(t1)),
+								G(() => pathY(t1)),
+								G(() => pathX(t2)),
+								G(() => pathY(t2))
+							),
+							color: i % 2 === 0 ? lightBlue : darkBlue
+						})
+					);
+				}
+				return result;
+			}),
+			G(() => mode === 'riemann')
+		)
+	);
 
 	g3.add(f.toSurfaceLike3D({ color: C('red'), opacity: 0.8 }));
 	g3.add(path3.toLineLike3D({ color: C('purple') }));
 	g3.add(path3surface.toLineLike3D({ color: C('purple') }));
-	g3.add(summedSurface.toSurfaceLike3D({ color: C('purple'), opacity: 1 }));
+	g3.add(
+		summedSurface.toSurfaceLike3D({
+			color: C('purple'),
+			opacity: 1,
+			visible: G(() => mode === 'continuous')
+		})
+	);
+	const riemannRects = new G3D.CompoundObject(
+		G(() => {
+			const result: G3D.SurfaceLikeGraphic<G3D.Polygon>[] = [];
+			for (let i = 1; i < riemannTVals.length; i++) {
+				const t1 = riemannTVals[i - 1];
+				const t2 = riemannTVals[i];
+				const [x1, y1] = [pathX(t1), pathY(t1)];
+				const [x2, y2] = [pathX(t2), pathY(t2)];
+				const z = f.eq(x1, y1);
+				result.push(
+					new G3D.Polygon(
+						[
+							new G3D.Point(
+								G(() => x1),
+								G(() => y1),
+								G(() => 0)
+							),
+							new G3D.Point(
+								G(() => x1),
+								G(() => y1),
+								G(() => z)
+							),
+							new G3D.Point(
+								G(() => x2),
+								G(() => y2),
+								G(() => z)
+							),
+							new G3D.Point(
+								G(() => x2),
+								G(() => y2),
+								G(() => 0)
+							)
+						],
+						new G3D.Point((x1 + x2) / 2, (y1 + y2) / 2, z / 2)
+					).toSurfaceLike3D({ color: i % 2 === 0 ? lightBlue : darkBlue })
+				);
+			}
+			return result;
+		}),
+		G(() => mode === 'riemann')
+	);
+	// $inspect((riemannRects.objs[0] as G3D.SurfaceLikeGraphic<G3D.Polygon>).obj.vertices[2].x);
+	g3.add(riemannRects);
 
 	const g_unwrap = new G2D.Graph({
 		bounds: new G2D.Rectangle_Bounds(
@@ -96,7 +191,7 @@
 			const y = pathY(newT);
 			const z = f.eq(x, y);
 			return [newT, z];
-		}).toLineLike2D({ color: C('purple'), thickness: 2.5 })
+		}).toLineLike2D({ color: C('purple'), thickness: 2.5, visible: G(() => mode === 'continuous') })
 	);
 </script>
 
@@ -154,6 +249,27 @@
 				</div>
 				<Slider bind:value={t} min={tMin} max={tMax} step={0.01} />
 			</div>
+
+			<ButtonsSelectOne.Root bind:value={mode}>
+				<ButtonsSelectOne.Item value="riemann" class="not-aria-pressed:bg-background">
+					Riemann sum
+				</ButtonsSelectOne.Item>
+				<ButtonsSelectOne.Item value="continuous" class="not-aria-pressed:bg-background">
+					Continuous
+				</ButtonsSelectOne.Item>
+			</ButtonsSelectOne.Root>
+
+			{#if mode === 'riemann'}
+				<div class="flex flex-row items-center gap-4">
+					<div class="flex flex-col">
+						{@html convertLatexToMarkup(`N=${N}`)}
+						<div class="invisible h-0" aria-hidden="true">
+							{@html convertLatexToMarkup(`N=${nMax}`)}
+						</div>
+					</div>
+					<Slider bind:value={N} min={nMin} max={nMax} step={1} />
+				</div>
+			{/if}
 
 			<G2D.Renderer
 				graph={g2}
