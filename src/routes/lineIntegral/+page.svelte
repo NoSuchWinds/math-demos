@@ -222,7 +222,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
 
 <div class="relative h-dvh w-dvw overflow-clip">
-	<G3D.Renderer graph={g3} class="h-full w-full" />
+	<G3D.Renderer graph={g3} class="h-full w-full" offsetRight={320} />
 
 	<div
 		class="absolute top-4 right-4 bottom-4 w-xs overflow-y-scroll rounded-lg bg-white/60 p-4 shadow backdrop-blur-sm"

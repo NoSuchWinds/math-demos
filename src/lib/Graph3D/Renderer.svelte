@@ -2,6 +2,10 @@
 	export type RendererProps = {
 		graph: G3D.Graph;
 		class?: string;
+		offsetLeft?: number;
+		offsetRight?: number;
+		offsetTop?: number;
+		offsetBottom?: number;
 	};
 </script>
 
@@ -17,7 +21,14 @@
 	import { SAOPass } from 'three/addons/postprocessing/SAOPass.js';
 	import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-	let { graph, class: className = '' }: RendererProps = $props();
+	let {
+		graph,
+		class: className = '',
+		offsetLeft = 0,
+		offsetRight = 0,
+		offsetBottom = 0,
+		offsetTop = 0
+	}: RendererProps = $props();
 	let container: HTMLDivElement;
 
 	// const groundPlane = new THREE.Mesh(
@@ -43,6 +54,14 @@
 			50
 		);
 		camera.position.set(graph.bounds.xMax * 2.5, graph.bounds.zMax * 2.5, graph.bounds.yMax * 2.5);
+		camera.setViewOffset(
+			container.clientWidth - offsetRight - offsetLeft,
+			container.clientHeight - offsetBottom - offsetTop,
+			-offsetLeft,
+			-offsetTop,
+			container.clientWidth,
+			container.clientHeight
+		);
 		graph.scene.add(camera);
 
 		const spot1 = new THREE.PointLight(0xffffff, 3000);
