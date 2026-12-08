@@ -33,7 +33,8 @@
 			G(() => A.n.x),
 			G(() => B.n.x)
 		),
-		color: G(() => (rectXpos ? C('#ddd') : C('#aaa')))
+		color: G(() => (rectXpos ? C('#ddd') : C('#aaa'))),
+		opacity: 0.4
 	});
 	const rectY = new G2D.AreaLikeGraphic({
 		obj: new G2D.Rectangle_Dimensions(
@@ -42,7 +43,8 @@
 			G(() => A.n.y),
 			G(() => B.n.y)
 		),
-		color: G(() => (rectYpos ? C('#ddd') : C('#aaa')))
+		color: G(() => (rectYpos ? C('#ddd') : C('#aaa'))),
+		opacity: 0.4
 	});
 
 	const rectXA = new G2D.LineLikeGraphic({

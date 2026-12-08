@@ -61,7 +61,7 @@ export class AreaLikeGraphic {
 		obj,
 		visible = true,
 		color = C('#000'),
-		opacity = 0.4,
+		opacity = 1,
 		style = 'solid',
 		drawAboveAxes = true
 	}: AreaLikeGraphicProps) {
