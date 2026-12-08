@@ -164,6 +164,26 @@
 		axes: { xLabel: 't', yLabel: 'z' }
 	});
 	g_unwrap.add(
+		new G2D.CompoundObject(
+			G(() => {
+				const result: G2D.VisualObject[] = [];
+				for (let i = 1; i < riemannTVals.length; i++) {
+					const t1 = riemannTVals[i - 1];
+					const t2 = riemannTVals[i];
+					const [x1, y1] = [pathX(t1), pathY(t1)];
+					const z = f.eq(x1, y1);
+
+					const rect = new G2D.Rectangle_Bounds(t1, t2, 0, z);
+					result.push(
+						rect.toAreaLike2D({ color: i % 2 === 0 ? lightBlue : darkBlue, opacity: 0.6 })
+					);
+				}
+				return result;
+			}),
+			G(() => mode === 'riemann')
+		)
+	);
+	g_unwrap.add(
 		new Equation1_2((param) => {
 			const newT = convertRange([0, 1], [tMin, tMax], param);
 			const x = pathX(newT);
