@@ -47,17 +47,14 @@
 		spot2.position.set(30, -10, 0);
 
 		const renderer = new THREE.WebGLRenderer({ antialias: true });
-		container.appendChild(renderer.domElement);
-		renderer.setAnimationLoop(animate);
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
 		const controls = new OrbitControls(camera, renderer.domElement);
 		controls.target.set(graph.bounds.center.x, graph.bounds.center.z, graph.bounds.center.y);
 
 		const composer = new EffectComposer(renderer);
-
 		const renderPass = new RenderPass(graph.scene, camera);
 		composer.addPass(renderPass);
-
 		const ssaoPass = new SSAOPass(
 			graph.scene,
 			camera,
@@ -66,7 +63,6 @@
 			8
 		);
 		composer.addPass(ssaoPass);
-
 		// const saoPass = new SAOPass(graph.scene, camera);
 		// composer.addPass(saoPass);
 		// saoPass.params.saoIntensity = 0.02;
@@ -74,31 +70,36 @@
 		// saoPass.params.saoMinResolution = 0.001;
 		// console.log(saoPass.params);
 		// saoPass.params.output = SAOPass.OUTPUT.SAO;
-
 		const outputPass = new OutputPass();
 		composer.addPass(outputPass);
+
+		onresize();
+		container.appendChild(renderer.domElement);
+		renderer.setAnimationLoop(animate);
 
 		function animate(time: number) {
 			controls.update();
 			composer.render();
 		}
 
+		function onresize() {
+			camera.aspect = container.clientWidth / container.clientHeight;
+			camera.setViewOffset(
+				container.clientWidth - offsetRight - offsetLeft,
+				container.clientHeight - offsetBottom - offsetTop,
+				-offsetLeft,
+				-offsetTop,
+				container.clientWidth,
+				container.clientHeight
+			);
+			renderer.setSize(container.clientWidth, container.clientHeight);
+			ssaoPass.setSize(container.clientWidth, container.clientHeight);
+			composer.setSize(container.clientWidth, container.clientHeight);
+			camera.updateProjectionMatrix();
+		}
+
 		resizeObserver.observe(container, (e) => {
-			requestAnimationFrame(() => {
-				camera.aspect = container.clientWidth / container.clientHeight;
-				camera.setViewOffset(
-					container.clientWidth - offsetRight - offsetLeft,
-					container.clientHeight - offsetBottom - offsetTop,
-					-offsetLeft,
-					-offsetTop,
-					container.clientWidth,
-					container.clientHeight
-				);
-				renderer.setSize(container.clientWidth, container.clientHeight);
-				ssaoPass.setSize(container.clientWidth, container.clientHeight);
-				composer.setSize(container.clientWidth, container.clientHeight);
-				camera.updateProjectionMatrix();
-			});
+			requestAnimationFrame(onresize);
 		});
 	});
 </script>
