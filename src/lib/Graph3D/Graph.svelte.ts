@@ -248,10 +248,18 @@ export class Graph {
 			}
 		} else if (obj instanceof G3D.CompoundObject) {
 			const disposeFns: (() => void)[] = [];
-			obj.objs.forEach((e) => disposeFns.push(this.drawObject(e, obj.getVisibleGetter())));
-			return () => {
+			const dispose = () => {
 				disposeFns.forEach((e) => e());
+				disposeFns.length = 0;
 			};
+
+			$effect(() => {
+				// console.log('redrawing compound');
+				obj.objs.forEach((e) => disposeFns.push(this.drawObject(e, obj.getVisibleGetter())));
+				return dispose;
+			});
+
+			return dispose;
 		} else {
 			return () => obj;
 		}
