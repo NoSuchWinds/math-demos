@@ -11,8 +11,10 @@ import {
 	LineLikeGraphic,
 	LineSegmentPoints,
 	LineSegmentValues,
+	PlacedVec2,
 	Point,
 	PointLikeGraphic,
+	Polygon,
 	Rectangle_Bounds,
 	Rectangle_Dimensions,
 	VerticalLine,
@@ -74,6 +76,16 @@ export class Graph2DLayer {
 			if (obj.obj instanceof Vec2) {
 				this.drawLine(0, 0, obj.obj.x, obj.obj.y, obj.color.hex, obj.thickness);
 				this.drawArrowhead(obj.obj.x, obj.obj.y, obj.obj.theta, obj.color.hex);
+			} else if (obj.obj instanceof PlacedVec2) {
+				this.drawLine(
+					obj.obj.pos.x,
+					obj.obj.pos.y,
+					obj.obj.focus.x,
+					obj.obj.focus.y,
+					obj.color.hex,
+					obj.thickness
+				);
+				this.drawArrowhead(obj.obj.focus.x, obj.obj.focus.y, obj.obj.theta(), obj.color.hex);
 			} else if (obj.obj instanceof Equation2_1) {
 				// this.drawEquationNearZero(obj.obj, obj.color.rgb, obj.opacity, 0.09);
 				this.drawEquationIsoline(obj.obj, obj.color.toHex(obj.opacity), obj.thickness);
@@ -115,7 +127,7 @@ export class Graph2DLayer {
 					obj.thickness
 				);
 			} else if (obj.obj instanceof Equation1_2) {
-				this.drawParametricEq(obj.obj, obj.color.hex, obj.opacity, obj.thickness);
+				this.drawParametricEq(obj.obj, obj.color.toHex(obj.opacity), obj.thickness);
 			} else if (obj.obj instanceof Equation2_2) {
 				this.drawVectorField(obj.obj, obj.color.toHex(obj.opacity), obj.thickness);
 			} else {
@@ -132,6 +144,8 @@ export class Graph2DLayer {
 				);
 			} else if (obj.obj instanceof Circle) {
 				this.fillCircle(obj.obj.x, obj.obj.y, obj.obj.radius, obj.color.toHex(obj.opacity));
+			} else if (obj.obj instanceof Polygon) {
+				this.fillPolygon(obj.obj.points, obj.color.toHex(obj.opacity));
 			} else {
 				obj.obj;
 			}
@@ -456,6 +470,19 @@ export class Graph2DLayer {
 		this.ctx.fill();
 	}
 
+	fillPolygon(points: Point[], color: string) {
+		if (!this.cvs || !this.ctx) throw new Error('No canvas');
+		const start = points.shift();
+		if (!start) return;
+		this.ctx.fillStyle = color;
+		this.ctx.beginPath();
+		this.ctx.moveTo(this.parent.cartToPxX(start.x), this.parent.cartToPxY(start.y));
+		for (let i = 0; i < points.length; i++) {
+			this.ctx.lineTo(this.parent.cartToPxX(points[i].x), this.parent.cartToPxY(points[i].y));
+		}
+		this.ctx.fill();
+	}
+
 	strokeCircle(x: number, y: number, radius: number, color: string, width: number = 1) {
 		if (!this.cvs || !this.ctx) throw new Error('No canvas');
 		this.ctx.strokeStyle = color;
@@ -519,7 +546,7 @@ export class Graph2DLayer {
 		}
 	}
 
-	drawParametricEq(equation: Equation1_2, color: string, opacity: number = 1, width: number = 2) {
+	drawParametricEq(equation: Equation1_2, color: string, width: number = 2) {
 		if (!this.cvs || !this.ctx) throw new Error('No canvas');
 		const curve = renderParametric2(equation.eq);
 		this.ctx.strokeStyle = color;

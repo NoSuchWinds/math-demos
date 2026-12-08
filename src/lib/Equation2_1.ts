@@ -25,7 +25,6 @@ export class Equation2_1 {
 	}
 	toSurfaceLike3D(options: Omit<SurfaceLikeGraphicProps, 'obj'> = {}): SurfaceLikeGraphic {
 		const opt: SurfaceLikeGraphicProps = Object.assign(options, { obj: this });
-		console.log(opt);
 		return new SurfaceLikeGraphic(opt);
 	}
 }

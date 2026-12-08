@@ -1,8 +1,11 @@
-import { Variable, type Argument } from './types.ts';
+import { Variable } from './types.ts';
 import { parseEquality } from './parseEquality.ts';
 import * as Operations from './operations.ts';
+import { parse } from './parse.ts';
 
-export function parseXY(input: string): ((x: number, y: number) => number) | null {
+export { Variable, parse, parseEquality };
+
+export function parseEqualityXY(input: string): ((x: number, y: number) => number) | null {
 	const x = new Variable('x');
 	const y = new Variable('y');
 	const r = new Operations.Sqrt(new Operations.Add(new Operations.Sqrt(x), new Operations.Sqrt(y)));
@@ -15,7 +18,9 @@ export function parseXY(input: string): ((x: number, y: number) => number) | nul
 	};
 }
 
-export function parseXYZ(input: string): ((x: number, y: number, z: number) => number) | null {
+export function parseEqualityXYZ(
+	input: string
+): ((x: number, y: number, z: number) => number) | null {
 	const x = new Variable('x');
 	const y = new Variable('y');
 	const z = new Variable('z');
@@ -24,5 +29,16 @@ export function parseXYZ(input: string): ((x: number, y: number, z: number) => n
 	if (parsed === null) return null;
 	return (x: number, y: number, z: number) => {
 		return parsed.evaluate({ x, y, z });
+	};
+}
+
+export function parseXY(input: string): ((x: number, y: number) => number) | null {
+	const x = new Variable('x');
+	const y = new Variable('y');
+	const varList = { x, y };
+	const parsed = parse(input, varList);
+	if (parsed === null) return null;
+	return (x: number, y: number) => {
+		return parsed.evaluate({ x, y });
 	};
 }

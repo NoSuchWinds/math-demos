@@ -1,68 +1,128 @@
 import * as THREE from 'three';
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { Color, C } from '$lib/Color.svelte';
 import { Equation2_1 } from '$lib/Equation2_1';
-import {
-	LineLikeGraphic,
-	newMaterial,
-	Plane,
-	PointLikeGraphic,
-	SurfaceLikeGraphic,
-	type VisualObject
-} from '.';
-import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
+import * as G3D from '.';
+import { FlexVal, G, type FlexibleValue } from '$lib/FlexVal.svelte';
+import { Equation1_3 } from '$lib/Equation1_3';
+import { renderParametric3 } from '$lib/parametric';
+import { Equation2_3 } from '$lib/Equation2_3';
+// import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
+
+// Returns a "dispose of object" callback
+type drawMethod<T extends G3D.VisualObject> = (
+	graphic: T,
+	extraVisible?: () => boolean
+) => () => void;
 
 export type GraphProps = {
 	bounds?: {
-		xMin: number;
-		xMax: number;
-		yMin: number;
-		yMax: number;
-		zMin: number;
-		zMax: number;
+		xMin: FlexibleValue<number>;
+		xMax: FlexibleValue<number>;
+		yMin: FlexibleValue<number>;
+		yMax: FlexibleValue<number>;
+		zMin: FlexibleValue<number>;
+		zMax: FlexibleValue<number>;
 	};
 	axes?: {
-		show?: boolean;
-		color?: Color;
-		width?: number;
-		showArrows?: boolean;
+		show?: FlexibleValue<boolean>;
+		color?: FlexibleValue<Color>;
+		width?: FlexibleValue<number>;
+		showArrows?: FlexibleValue<boolean>;
 	};
 	groundPlane?: {
-		show?: boolean;
-		opacity?: number;
+		show?: FlexibleValue<boolean>;
+		opacity?: FlexibleValue<number>;
 	};
 };
 
+class Axes {
+	private _show: FlexVal<boolean>;
+	private _color: FlexVal<Color>;
+	private _width: FlexVal<number>;
+	private _showArrows: FlexVal<boolean>;
+	get show(): boolean {
+		return this._show.val;
+	}
+	get color(): Color {
+		return this._color.val;
+	}
+	get width(): number {
+		return this._width.val;
+	}
+	get showArrows(): boolean {
+		return this._showArrows.val;
+	}
+	set show(val: boolean) {
+		this._show.val = val;
+	}
+	set color(val: Color) {
+		this._color.val = val;
+	}
+	set width(val: number) {
+		this._width.val = val;
+	}
+	set showArrows(val: boolean) {
+		this._showArrows.val = val;
+	}
+
+	constructor(
+		opt?: Partial<{
+			show: FlexibleValue<boolean>;
+			color: FlexibleValue<Color>;
+			width: FlexibleValue<number>;
+			showArrows: FlexibleValue<boolean>;
+		}>
+	) {
+		const show = opt?.show ?? true;
+		const color = opt?.color ?? C(0, 0, 0);
+		const width = opt?.width ?? 2;
+		const showArrows = opt?.showArrows ?? true;
+		this._show = new FlexVal(show);
+		this._color = new FlexVal(color);
+		this._width = new FlexVal(width);
+		this._showArrows = new FlexVal(showArrows);
+	}
+}
+
+class GroundPlane {
+	private _show: FlexVal<boolean>;
+	private _opacity: FlexVal<number>;
+	get show(): boolean {
+		return this._show.val;
+	}
+	get opacity(): number {
+		return this._opacity.val;
+	}
+	set show(val: boolean) {
+		this._show.val = val;
+	}
+	set opacity(val: number) {
+		this._opacity.val = val;
+	}
+
+	constructor(
+		opt?: Partial<{
+			show: FlexibleValue<boolean>;
+			opacity: FlexibleValue<number>;
+		}>
+	) {
+		const show = opt?.show ?? false;
+		const opacity = opt?.opacity ?? 0.5;
+		this._show = new FlexVal(show);
+		this._opacity = new FlexVal(opacity);
+	}
+}
+
 export class Graph {
-	objs: VisualObject[] = [];
+	objs: G3D.VisualObject[] = [];
 	scene: THREE.Scene;
 	lights: { name: string; light: THREE.Light }[] = [];
-	bounds: {
-		xMin: number;
-		xMax: number;
-		yMin: number;
-		yMax: number;
-		zMin: number;
-		zMax: number;
-	};
-	axes: {
-		show: boolean;
-		color: Color;
-		width: number;
-		showArrows: boolean;
-	} = $state({
-		show: true,
-		color: C(0, 0, 0),
-		width: 2,
-		showArrows: true
-	});
-	groundPlane: {
-		show: boolean;
-		opacity: number;
-	} = $state({
-		show: true,
-		opacity: 0.5
-	});
+	bounds: G3D.Cuboid_Bounds;
+	axes: Axes;
+	groundPlane: GroundPlane;
 
 	constructor({
 		bounds = {
@@ -76,80 +136,626 @@ export class Graph {
 		axes,
 		groundPlane
 	}: GraphProps = {}) {
-		this.bounds = $state(bounds);
-		if (axes?.show !== undefined) this.axes.show = axes.show;
-		if (axes?.color !== undefined) this.axes.color = axes.color;
-		if (axes?.width !== undefined) this.axes.width = axes.width;
-		if (axes?.showArrows !== undefined) this.axes.showArrows = axes.showArrows;
-		if (groundPlane?.show !== undefined) this.groundPlane.show = groundPlane.show;
-		if (groundPlane?.opacity !== undefined) this.groundPlane.opacity = groundPlane.opacity;
+		this.bounds = new G3D.Cuboid_Bounds(
+			bounds.xMin,
+			bounds.yMin,
+			bounds.zMin,
+			bounds.xMax,
+			bounds.yMax,
+			bounds.zMax
+		);
+		this.axes = new Axes(axes);
+		this.groundPlane = new GroundPlane(groundPlane);
 
 		this.scene = new THREE.Scene();
+		this.scene.background = new THREE.Color(0xffffff);
 
 		const sky = new THREE.AmbientLight(0xffffff, 1);
 		this.lights.push({ name: 'sky', light: sky });
 		this.scene.add(sky);
 
-		const sun = new THREE.DirectionalLight(0xffffff, 5);
-		sun.position.set(4, 10, 2);
-		sun.target.position.set(0, 0, 0);
-		this.lights.push({ name: 'sun', light: sun });
-		this.scene.add(sun);
-		this.scene.add(sun.target);
+		const groundPlaneObj = new G3D.SurfaceLikeGraphic({
+			obj: new G3D.Plane(
+				G(() => this.bounds.center.x),
+				G(() => this.bounds.center.y),
+				0,
+				0,
+				0,
+				1,
+				G(() => this.bounds.width),
+				G(() => this.bounds.depth)
+			),
+			visible: G(() => this.groundPlane.show),
+			color: C(255, 255, 255),
+			opacity: G(() => this.groundPlane.opacity)
+		});
+		this.add(groundPlaneObj);
+
+		for (let i = 0; i < 10 + 1; i++) {
+			this.add(
+				new G3D.LineSegments([
+					new G3D.Point(
+						G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
+						G(() => this.bounds.yMin),
+						0
+					),
+					new G3D.Point(
+						G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
+						G(() => this.bounds.yMax),
+						0
+					)
+				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
+			);
+			this.add(
+				new G3D.LineSegments([
+					new G3D.Point(
+						G(() => this.bounds.xMin),
+						G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
+						0
+					),
+					new G3D.Point(
+						G(() => this.bounds.xMax),
+						G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
+						0
+					)
+				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
+			);
+		}
 	}
 
-	add(obj: VisualObject) {
-		if (obj instanceof PointLikeGraphic) {
-		} else if (obj instanceof LineLikeGraphic) {
-		} else if (obj instanceof SurfaceLikeGraphic) {
-			if (obj.obj instanceof Equation2_1) {
-				const material = newMaterial(obj.color, 'double', obj.opacity);
-				this.drawEq2_1(obj.obj, material, obj.clipBox);
-			} else if (obj.obj instanceof Cuboid_Bounds || obj.obj instanceof Cuboid_Dimensions) {
-				const material = newMaterial(obj.color, 'front', obj.opacity);
-				this.drawCuboid(obj.obj, material);
-			} else {
-				obj.obj;
-			}
-		} else {
-			obj;
-		}
+	add(obj: G3D.VisualObject) {
+		this.drawObject(obj);
 		this.objs.push(obj);
 	}
 
-	drawEq2_1(eq: Equation2_1, material: THREE.Material, bounds: Cuboid | undefined) {
-		const xMin = Math.max(this.bounds.xMin, bounds?.xMin ?? -Infinity);
-		const yMin = Math.max(this.bounds.yMin, bounds?.yMin ?? -Infinity);
-		const xMax = Math.min(this.bounds.xMax, bounds?.xMax ?? Infinity);
-		const yMax = Math.min(this.bounds.yMax, bounds?.yMax ?? Infinity);
-		const geometry = new ParametricGeometry(
-			(u: number, v: number, target: THREE.Vector3) => {
-				const x = (xMax - xMin) * u + xMin;
-				const y = (yMax - yMin) * v + yMin;
-				const z = eq.eq(x, y);
-				target.set(x, z, y);
-			},
-			25,
-			25
-		);
-		const obj = new THREE.Mesh(geometry, material);
+	drawObject: drawMethod<G3D.VisualObject> = (
+		obj: G3D.VisualObject,
+		extraVisible?: () => boolean
+	) => {
+		if (obj instanceof G3D.PointLikeGraphic) {
+			return this.drawPoint(obj as G3D.PointLikeGraphic<G3D.Point>, extraVisible);
+		} else if (obj instanceof G3D.LineLikeGraphic) {
+			if (obj.obj instanceof G3D.LineSegments) {
+				return this.drawLineSegments(obj as G3D.LineLikeGraphic<G3D.LineSegments>, extraVisible);
+			} else if (obj.obj instanceof G3D.PlacedVec3) {
+				return this.drawPlacedVec3(obj as G3D.LineLikeGraphic<G3D.PlacedVec3>, extraVisible);
+			} else if (obj.obj instanceof G3D.Line) {
+				return this.drawLine(obj as G3D.LineLikeGraphic<G3D.Line>, extraVisible);
+			} else if (obj.obj instanceof Equation1_3) {
+				return this.drawParametricEq(obj as G3D.LineLikeGraphic<Equation1_3>, extraVisible);
+			} else {
+				obj.obj;
+				return () => {};
+			}
+		} else if (obj instanceof G3D.BasicLineLikeGraphic) {
+			if (obj.obj instanceof G3D.LineSegments) {
+				return this.drawBasicLineSegments(obj, extraVisible);
+			} else {
+				obj.obj;
+				return () => {};
+			}
+		} else if (obj instanceof G3D.SurfaceLikeGraphic) {
+			if (obj.obj instanceof Equation2_1) {
+				return this.drawEq2_1(obj as G3D.SurfaceLikeGraphic<Equation2_1>, extraVisible);
+			} else if (obj.obj instanceof Equation2_3) {
+				return this.drawParametricSurface(obj as G3D.SurfaceLikeGraphic<Equation2_3>, extraVisible);
+			} else if (obj.obj instanceof G3D.Cuboid_Bounds || obj.obj instanceof G3D.Cuboid_Dimensions) {
+				return this.drawCuboid(obj as G3D.SurfaceLikeGraphic<G3D.Cuboid>, extraVisible);
+			} else if (obj.obj instanceof G3D.Plane) {
+				return this.drawPlane(obj as G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible);
+			} else if (obj.obj instanceof G3D.Polygon) {
+				return this.drawPolygon(obj as G3D.SurfaceLikeGraphic<G3D.Polygon>, extraVisible);
+			} else {
+				return () => obj;
+			}
+		} else if (obj instanceof G3D.CompoundObject) {
+			const disposeFns: (() => void)[] = [];
+			const dispose = () => {
+				disposeFns.forEach((e) => e());
+				disposeFns.length = 0;
+			};
+
+			$effect(() => {
+				// console.log('redrawing compound');
+				obj.objs.forEach((e) => disposeFns.push(this.drawObject(e, obj.getVisibleGetter())));
+				return dispose;
+			});
+
+			return dispose;
+		} else {
+			return () => obj;
+		}
+	};
+
+	drawEq2_1: drawMethod<G3D.SurfaceLikeGraphic<Equation2_1>> = (
+		graphic: G3D.SurfaceLikeGraphic<Equation2_1>,
+		extraVisible?: () => boolean
+	) => {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
+
+		$effect(() => {
+			const xMin = Math.max(this.bounds.xMin, graphic.clipBox?.xMin ?? -Infinity);
+			const yMin = Math.max(this.bounds.yMin, graphic.clipBox?.yMin ?? -Infinity);
+			const xMax = Math.min(this.bounds.xMax, graphic.clipBox?.xMax ?? Infinity);
+			const yMax = Math.min(this.bounds.yMax, graphic.clipBox?.yMax ?? Infinity);
+			obj.geometry.dispose();
+			obj.geometry = new ParametricGeometry(
+				(u: number, v: number, target: THREE.Vector3) => {
+					const x = (xMax - xMin) * u + xMin;
+					const y = (yMax - yMin) * v + yMin;
+					const z = graphic.obj.eq(x, y);
+					target.set(x, z, y);
+				},
+				25,
+				25
+			);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawParametricSurface: drawMethod<G3D.SurfaceLikeGraphic<Equation2_3>> = (
+		graphic: G3D.SurfaceLikeGraphic<Equation2_3>,
+		extraVisible?: () => boolean
+	) => {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
+		this.scene.add(obj);
+
+		$effect(() => {
+			const xMin = Math.max(this.bounds.xMin, graphic.clipBox?.xMin ?? -Infinity);
+			const yMin = Math.max(this.bounds.yMin, graphic.clipBox?.yMin ?? -Infinity);
+			const xMax = Math.min(this.bounds.xMax, graphic.clipBox?.xMax ?? Infinity);
+			const yMax = Math.min(this.bounds.yMax, graphic.clipBox?.yMax ?? Infinity);
+			obj.geometry.dispose();
+			obj.geometry = new ParametricGeometry(
+				(u: number, v: number, target: THREE.Vector3) => {
+					// const x = (xMax - xMin) * u + xMin;
+					// const y = (yMax - yMin) * v + yMin;
+					const point = graphic.obj.eq(u, v);
+					target.set(point[0], point[2], point[1]);
+				},
+				25,
+				25
+			);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawBasicLineSegments: drawMethod<G3D.BasicLineLikeGraphic<G3D.LineSegments>> = (
+		graphic: G3D.BasicLineLikeGraphic<G3D.LineSegments>,
+		extraVisible?: () => boolean
+	) => {
+		const material = G3D.newLineMaterial(graphic.material, G(graphic.getThicknessGetter()));
+		const obj = new Line2(new LineGeometry(), material);
+		this.scene.add(obj);
+
+		$effect(() => {
+			const points = graphic.obj.geometry.map((e) => e.toThreeVector());
+			obj.geometry.setFromPoints(points);
+		});
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawLineSegments: drawMethod<G3D.LineLikeGraphic<G3D.LineSegments>> = (
+		graphic: G3D.LineLikeGraphic<G3D.LineSegments>,
+		extraVisible?: () => boolean
+	) => {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
+		this.scene.add(obj);
+
+		$effect(() => {
+			const curve = new THREE.CurvePath<THREE.Vector3>();
+			for (let i = 0; i < graphic.obj.geometry.length - 1; i++) {
+				const p1 = graphic.obj.geometry[i];
+				const p2 = graphic.obj.geometry[i + 1];
+				curve.add(new THREE.LineCurve3(p1.toThreeVector(), p2.toThreeVector()));
+			}
+			obj.geometry.dispose();
+			obj.geometry = new THREE.TubeGeometry(
+				curve,
+				graphic.obj.geometry.length - 1 + (graphic.obj.geometry.length - 2) * 6,
+				0.02 * graphic.thickness
+			);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawParametricEq: drawMethod<G3D.LineLikeGraphic<Equation1_3>> = (
+		graphic: G3D.LineLikeGraphic<Equation1_3>,
+		extraVisible?: () => boolean
+	) => {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
+		this.scene.add(obj);
+
+		$effect(() => {
+			const points = renderParametric3(graphic.obj.eq);
+			const curve = new THREE.CurvePath<THREE.Vector3>();
+			for (let i = 0; i < points.length - 1; i++) {
+				const p1 = points[i];
+				const p2 = points[i + 1];
+				curve.add(
+					new THREE.LineCurve3(
+						new THREE.Vector3(p1[0], p1[2], p1[1]),
+						new THREE.Vector3(p2[0], p2[2], p2[1])
+					)
+				);
+			}
+			obj.geometry.dispose();
+			obj.geometry = new THREE.TubeGeometry(
+				curve,
+				points.length - 1 + (points.length - 2) * 6,
+				0.02 * graphic.thickness
+			);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawLine: drawMethod<G3D.LineLikeGraphic<G3D.Line>> = (
+		graphic: G3D.LineLikeGraphic<G3D.Line>,
+		extraVisible?: () => boolean
+	) => {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
+		this.scene.add(obj);
+
+		$effect(() => {
+			// How many x-components away from xMin is pos? (etc.)
+			const dx1 = (this.bounds.xMin - graphic.obj.v.pos.x) / graphic.obj.v.dir.x;
+			const dy1 = (this.bounds.yMin - graphic.obj.v.pos.y) / graphic.obj.v.dir.y;
+			const dz1 = (this.bounds.zMin - graphic.obj.v.pos.z) / graphic.obj.v.dir.z;
+			const dx2 = (this.bounds.xMax - graphic.obj.v.pos.x) / graphic.obj.v.dir.x;
+			const dy2 = (this.bounds.yMax - graphic.obj.v.pos.y) / graphic.obj.v.dir.y;
+			const dz2 = (this.bounds.zMax - graphic.obj.v.pos.z) / graphic.obj.v.dir.z;
+
+			// For a [ + + + ] vector, take the [ + + + ] bondary walls, etc.
+			const corner1 = [
+				graphic.obj.v.dir.x >= 0 ? dx2 : dx1,
+				graphic.obj.v.dir.y >= 0 ? dy2 : dy1,
+				graphic.obj.v.dir.z >= 0 ? dz2 : dz1
+			];
+
+			// The boundary wall that is closest, relative to that component of the direction
+			let closest1 = Infinity;
+			corner1.forEach((e) => {
+				if (Math.abs(e) < Math.abs(closest1)) closest1 = e;
+			});
+			const p1 = new THREE.Vector3(
+				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest1,
+				graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest1,
+				graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest1
+			);
+
+			// For a [ + + + ] vector, take the [ - - - ] bondary walls, etc.
+			const corner2 = [
+				graphic.obj.v.dir.x >= 0 ? dx1 : dx2,
+				graphic.obj.v.dir.y >= 0 ? dy1 : dy2,
+				graphic.obj.v.dir.z >= 0 ? dz1 : dz2
+			];
+			let closest2 = Infinity;
+			corner2.forEach((e) => {
+				if (Math.abs(e) < Math.abs(closest2)) closest2 = e;
+			});
+			const p2 = new THREE.Vector3(
+				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest2,
+				graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest2,
+				graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest2
+			);
+
+			const curve = new THREE.LineCurve3(p1, p2);
+			obj.geometry.dispose();
+			obj.geometry = new THREE.TubeGeometry(curve, 1, 0.02 * graphic.thickness);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawPlacedVec3: drawMethod<G3D.LineLikeGraphic<G3D.PlacedVec3>> = (
+		graphic: G3D.LineLikeGraphic<G3D.PlacedVec3>,
+		extraVisible?: () => boolean
+	) => {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const tubeObj = new THREE.Mesh(undefined, material);
+		const coneObj = new THREE.Mesh(undefined, material);
+		this.scene.add(tubeObj);
+		this.scene.add(coneObj);
+
+		let coneRadius = () => 0.04 * graphic.thickness;
+		let coneHeight = () => 0.08 * graphic.thickness;
+
+		$effect(() => {
+			const curve = new THREE.LineCurve3(
+				graphic.obj.pos.toThreeVector(),
+				graphic.obj.pos.toThreeVector().add(
+					// `coneHeight() / graphic.obj.norm()` is the proportion of the vector's length that happens
+					// between the cone's base and its tip. We want the tube to stop at the cone's base.
+					graphic.obj.dir.toThreeVector().multiplyScalar(1 - coneHeight() / graphic.obj.norm())
+				)
+			);
+			tubeObj.geometry.dispose();
+			tubeObj.geometry = new THREE.TubeGeometry(curve, 1, 0.02 * graphic.thickness);
+
+			// Go to the vector origin
+			coneObj.position.set(graphic.obj.pos.x, graphic.obj.pos.z, graphic.obj.pos.y);
+			// Look at the tip (this points the side of the cone to the tip, so we're 90º off)
+			coneObj.lookAt(graphic.obj.focus.toThreeVector());
+			// Point the nose at the tip
+			coneObj.rotateX(Math.PI / 2);
+			// Move the center of the cone to the vector tip
+			coneObj.position.set(graphic.obj.focus.x, graphic.obj.focus.z, graphic.obj.focus.y);
+			// Move the center of the cone to the bottom of the cone, which as the effect of
+			// moving the cone's tip to its center, which is the vector tip
+			const newPos = coneObj.localToWorld(new THREE.Vector3(0, -coneHeight() / 2, 0));
+			coneObj.position.set(newPos.x, newPos.y, newPos.z);
+		});
+		$effect(() => {
+			coneObj.geometry.dispose();
+			coneObj.geometry = new THREE.ConeGeometry(coneRadius(), coneHeight(), 16);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				tubeObj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				tubeObj.visible = graphic.visible && extraVisible();
+			});
+		}
+
+		return () => {
+			this.scene.remove(coneObj);
+			coneObj.geometry.dispose();
+			coneObj.dispose();
+			this.scene.remove(tubeObj);
+			tubeObj.geometry.dispose();
+			tubeObj.dispose();
+			material.dispose();
+		};
+	};
+
+	drawPlane: drawMethod<G3D.SurfaceLikeGraphic<G3D.Plane>> = (
+		graphic: G3D.SurfaceLikeGraphic<G3D.Plane>,
+		extraVisible?: () => boolean
+	) => {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
+		// obj.rotation.x = Math.PI * -0.5;
+		this.scene.add(obj);
+
+		$effect(() => {
+			obj.position.set(graphic.obj.v.pos.x, graphic.obj.v.pos.z, graphic.obj.v.pos.y);
+			obj.lookAt(graphic.obj.v.focus.toThreeVector());
+		});
+		$effect(() => {
+			obj.geometry.dispose();
+			obj.geometry = new THREE.PlaneGeometry(graphic.obj.width, graphic.obj.height);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawPolygon: drawMethod<G3D.SurfaceLikeGraphic<G3D.Polygon>> = (
+		graphic: G3D.SurfaceLikeGraphic<G3D.Polygon>,
+		extraVisible?: () => boolean
+	) => {
+		const material = G3D.newMaterial2(graphic.material, 'double');
+		const obj = new THREE.Mesh(undefined, material);
+		this.scene.add(obj);
+
+		// $inspect(graphic.obj.vertices[2].x);
+
+		$effect(() => {
+			function* gen() {
+				for (let i = 0; i < graphic.obj.vertices.length; i++) {
+					const v1 = graphic.obj.vertices[i];
+					const v2 = graphic.obj.vertices[i + 1 === graphic.obj.vertices.length ? 0 : i + 1];
+					yield v1.x;
+					yield v1.z;
+					yield v1.y;
+					yield v2.x;
+					yield v2.z;
+					yield v2.y;
+					yield graphic.obj.center.x;
+					yield graphic.obj.center.z;
+					yield graphic.obj.center.y;
+				}
+			}
+
+			const vertices = new Float32Array(gen());
+			const geometry = new THREE.BufferGeometry();
+			geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+			geometry.computeVertexNormals();
+
+			obj.geometry.dispose();
+			obj.geometry = geometry;
+		});
+
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawCuboid(graphic: G3D.SurfaceLikeGraphic<G3D.Cuboid>, extraVisible?: () => boolean) {
+		const material = G3D.newMaterial2(graphic.material, 'front');
+		const obj = new THREE.Mesh(undefined, material);
+		this.scene.add(obj);
+
+		$effect(() => {
+			obj.position.set(
+				graphic.obj.x + graphic.obj.width / 2,
+				graphic.obj.z + graphic.obj.height / 2,
+				graphic.obj.y + graphic.obj.depth / 2
+			);
+		});
+		$effect(() => {
+			// Geometry properties cannot be updated, so we instantiate a new geometry.
+			// Another strategy would be scaling the existing geometry. I'm not sure if the
+			// current approach will end up being too expensive.
+			obj.geometry.dispose();
+			obj.geometry = new THREE.BoxGeometry(
+				graphic.obj.width,
+				graphic.obj.height,
+				graphic.obj.depth
+			);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
 	}
 
-	drawPlane(plane: Plane, material: THREE.Material) {
-		const geometry = new THREE.PlaneGeometry(plane.width, plane.height);
-		const obj = new THREE.Mesh(geometry, material);
-		obj.position.set(plane.x + plane.width / 2, plane.z, plane.y + plane.height / 2);
-	}
-
-	drawCuboid(cuboid: Cuboid, material: THREE.Material) {
-		const geometry = new THREE.BoxGeometry(cuboid.width, cuboid.height, cuboid.depth);
-		const obj = new THREE.Mesh(geometry, material);
-		obj.position.set(
-			cuboid.x + cuboid.width / 2,
-			cuboid.z + cuboid.height / 2,
-			cuboid.y + cuboid.depth / 2
-		);
+	drawPoint: drawMethod<G3D.PointLikeGraphic<G3D.Point>> = (
+		graphic: G3D.PointLikeGraphic<G3D.Point>,
+		extraVisible?: () => boolean
+	) => {
+		const material = G3D.newMaterial2(graphic.material, 'front');
+		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
-	}
+
+		$effect(() => {
+			obj.position.set(graphic.obj.x, graphic.obj.z, graphic.obj.y);
+		});
+		$effect(() => {
+			obj.geometry.dispose();
+			obj.geometry = new THREE.SphereGeometry(0.03 * graphic.size);
+		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
 }

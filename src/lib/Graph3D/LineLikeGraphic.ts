@@ -1,13 +1,15 @@
 import { Color, C } from '$lib/Color.svelte';
+import type { Equation1_3 } from '$lib/Equation1_3';
 import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
 import type { Vec3 } from '$lib/vec.svelte';
+import * as G3D from '.';
 
 // export type LineStyle = 'solid' | 'dashed' | 'dotted';
 
-export type LineLikeGraphicObj = Vec3;
+export type LineLikeGraphicObj = G3D.PlacedVec3 | G3D.Line | G3D.LineSegments | Equation1_3;
 
-export type LineLikeGraphicProps = {
-	obj: LineLikeGraphicObj;
+export type LineLikeGraphicProps<Obj extends LineLikeGraphicObj = LineLikeGraphicObj> = {
+	obj: Obj;
 	visible?: FlexibleValue<boolean>;
 	color?: FlexibleValue<Color>;
 	opacity?: FlexibleValue<number>;
@@ -15,12 +17,11 @@ export type LineLikeGraphicProps = {
 	// style?: FlexibleValue<LineStyle>;
 };
 
-export class LineLikeGraphic {
-	private _obj: LineLikeGraphicObj;
+export class LineLikeGraphic<Obj extends LineLikeGraphicObj = LineLikeGraphicObj> {
+	private _obj: Obj;
 	private _visible: FlexVal<boolean>;
-	private _color: FlexVal<Color>;
-	private _opacity: FlexVal<number>;
 	private _thickness: FlexVal<number>;
+	material: G3D.Material;
 	// private _style: FlexVal<LineStyle>;
 
 	public get visible(): boolean {
@@ -28,18 +29,6 @@ export class LineLikeGraphic {
 	}
 	public set visible(value: boolean) {
 		this._visible.val = value;
-	}
-	public get color(): Color {
-		return this._color.val;
-	}
-	public set color(value: Color) {
-		this._color.val = value;
-	}
-	public get opacity(): number {
-		return this._opacity.val;
-	}
-	public set opacity(value: number) {
-		this._opacity.val = value;
 	}
 	public get thickness(): number {
 		return this._thickness.val;
@@ -64,11 +53,10 @@ export class LineLikeGraphic {
 		opacity = 1,
 		thickness = 2
 		// style = 'solid',
-	}: LineLikeGraphicProps) {
+	}: LineLikeGraphicProps<Obj>) {
 		this._obj = obj;
 		this._visible = new FlexVal(visible);
-		this._color = new FlexVal(color);
-		this._opacity = new FlexVal(opacity);
+		this.material = new G3D.Material(color, opacity);
 		this._thickness = new FlexVal(thickness);
 		// this._style = new FlexVal(style);
 	}

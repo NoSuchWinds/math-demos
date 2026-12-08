@@ -1,13 +1,19 @@
 <script lang="ts" module>
 	export type Graph2DProps = {
 		graph: G2D.Graph;
+		recalculateSize?: () => void;
 		class?: string;
 	} & (
 		| {
+				moveableView?: boolean;
+		  }
+		| {
 				heightFromRatio: number;
+				moveableView?: false;
 		  }
 		| {
 				widthFromRatio: number;
+				moveableView?: false;
 		  }
 		| {}
 	);
@@ -22,8 +28,17 @@
 	import RendererLayer from './RendererLayer.svelte';
 	import MoveableRectangleRenderer from './interactables/MoveableRectangleRenderer.svelte';
 	import MoveableCircleRenderer from './interactables/MoveableCircleRenderer.svelte';
+	import { deepCloneAttribute } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-	let { graph, class: className = '', ...restProps }: Graph2DProps = $props();
+	let {
+		graph,
+		recalculateSize = $bindable(),
+		class: className = '',
+		...restProps
+	}: Graph2DProps = $props();
+	let moveableView: boolean = $derived(
+		'moveableView' in restProps ? (restProps.moveableView ?? false) : false
+	);
 
 	let hoverActive: boolean = $state(false);
 	let hoverXpx: number = $state(0);
@@ -32,11 +47,10 @@
 	let hoverYcart: number = $state(0);
 
 	let container: HTMLDivElement;
+	let graphInteractions: HTMLDivElement;
 	const resizeObserver = getResizeObserver();
 	onMount(() => {
-		const observerId = resizeObserver.observe(container, (entry) => {
-			let width = entry.borderBoxSize[0].inlineSize;
-			let height = entry.borderBoxSize[0].blockSize;
+		function recalculate(width: number, height: number) {
 			if ('heightFromRatio' in restProps) {
 				height = (graph.bounds.height / graph.bounds.width) * width * restProps.heightFromRatio;
 				container.style.height = height + 'px';
@@ -53,7 +67,20 @@
 				// This shouldn't be necessary; the $effect in GraphLayer.prototype.setCanvas should handle it, but for some reason it doesn't
 				layer.render();
 			});
+		}
+
+		const observerId = resizeObserver.observe(container, (entry) => {
+			const width = entry.borderBoxSize[0].inlineSize;
+			const height = entry.borderBoxSize[0].blockSize;
+			recalculate(width, height);
 		});
+
+		recalculateSize = () => {
+			const bbox = container.getBoundingClientRect();
+			const width = bbox.width;
+			const height = bbox.height;
+			recalculate(width, height);
+		};
 
 		if (graph.interactables.some((e) => e instanceof G2D.ValueDisplay2_1)) {
 			container.addEventListener('mousemove', (e) => {
@@ -68,6 +95,56 @@
 			});
 		}
 
+		if (moveableView) {
+			graphInteractions.addEventListener('mousedown', (e) => {
+				const downX = e.clientX;
+				const downY = e.clientY;
+				const { xMin, xMax, yMin, yMax } = graph.bounds;
+				document.addEventListener('mousemove', handleMove);
+				document.addEventListener('mouseup', () =>
+					document.removeEventListener('mousemove', handleMove)
+				);
+
+				function handleMove(e: MouseEvent) {
+					const dxPx = downX - e.clientX;
+					const dyPx = e.clientY - downY;
+					const dx = graph.pxToCartLengthX(dxPx);
+					const dy = graph.pxToCartLengthY(dyPx);
+					((graph.bounds.xMin = xMin + dx),
+						(graph.bounds.xMax = xMax + dx),
+						(graph.bounds.yMin = yMin + dy),
+						(graph.bounds.yMax = yMax + dy));
+				}
+			});
+
+			graphInteractions.addEventListener('wheel', (e) => {
+				const ZOOM_SPEED = 0.98;
+
+				e.preventDefault();
+				const boundingBox = container.getBoundingClientRect();
+				const zoomCenterX = graph.pxToCartX(e.clientX - boundingBox.left);
+				const zoomCenterY = graph.pxToCartY(e.clientY - boundingBox.top);
+				const leftShare = (zoomCenterX - graph.bounds.left) / graph.bounds.width;
+				const rightShare = 1 - leftShare;
+				const bottomShare = (zoomCenterY - graph.bounds.bottom) / graph.bounds.height;
+				const topShare = 1 - bottomShare;
+
+				const targetWidth = graph.bounds.width * Math.pow(ZOOM_SPEED, -e.deltaY);
+				const targetHeight = graph.bounds.height * Math.pow(ZOOM_SPEED, -e.deltaY);
+
+				const dWidth = targetWidth - graph.bounds.width;
+				const dHeight = targetHeight - graph.bounds.height;
+
+				graph.bounds.xMin -= dWidth * leftShare;
+				graph.bounds.xMax += dWidth * rightShare;
+				graph.bounds.yMin -= dHeight * bottomShare;
+				graph.bounds.yMax += dHeight * topShare;
+
+				console.log(graph.bounds.width, targetWidth);
+				console.log(graph.bounds.height, targetHeight);
+			});
+		}
+
 		return () => {
 			resizeObserver.unobserve(observerId);
 		};
@@ -79,6 +156,7 @@
 		{#each graph.layers as layer}
 			<RendererLayer {layer} class="absolute" />
 		{/each}
+		<div class="absolute inset-0" bind:this={graphInteractions}></div>
 		{#each graph.interactables as interactable}
 			{#if interactable.visible}
 				{#if interactable instanceof G2D.DraggablePoint}

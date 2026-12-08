@@ -11,17 +11,19 @@ export const lerpFns = {
 	}
 };
 
-export class ColorMap {
-	evaluate(t: number): Color {
-		return C({ r: 0, g: 0, b: 0 });
-	}
+export interface ColorMap {
+	evaluate: (t: number) => Color;
+}
 
-	constructor(fn?: (t: number) => Color) {
-		if (fn) this.evaluate = fn;
+export class ColorMapFn implements ColorMap {
+	evaluate: (t: number) => Color;
+
+	constructor(fn: (t: number) => Color) {
+		this.evaluate = fn;
 	}
 }
 
-export class ColorMapStops extends ColorMap {
+export class ColorMapStops implements ColorMap {
 	stops: {
 		color: Color;
 		pos: number;
@@ -29,7 +31,6 @@ export class ColorMapStops extends ColorMap {
 	colorspace: keyof typeof lerpFns = $state('rgb');
 
 	constructor(stops: { color: Color; pos: number }[], colorspace?: keyof typeof lerpFns) {
-		super();
 		this.stops = stops;
 		if (colorspace) this.colorspace = colorspace;
 	}
@@ -54,13 +55,12 @@ export class ColorMapStops extends ColorMap {
 	}
 }
 
-export class ColorMap256 extends ColorMap {
+export class ColorMap256 implements ColorMap {
 	stops: Color[];
 
 	constructor(stops: [number, number, number][], outof: 1 | 256 = 1) {
 		if (stops.length !== 256)
 			throw new Error(`ColorMap256 constructor: provided ${stops.length} stops, needs 256`);
-		super();
 		const mul = outof === 1 ? 256 : 1;
 		this.stops = stops.map((stop) => C(stop[0] * mul, stop[1] * mul, stop[2] * mul));
 	}
@@ -71,5 +71,16 @@ export class ColorMap256 extends ColorMap {
 		// if (target >= 255) target = 255;
 		const target = fracTo255(t);
 		return this.stops[target];
+	}
+}
+
+export class ColorMapConstant implements ColorMap {
+	color: Color;
+	evaluate() {
+		return this.color;
+	}
+
+	constructor(color: Color) {
+		this.color = color;
 	}
 }
