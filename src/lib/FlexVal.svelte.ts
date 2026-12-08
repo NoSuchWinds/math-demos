@@ -69,12 +69,12 @@ export class FlexVal<T> {
 
 	addHook(fn: (oldVal: T, newVal: T) => void): string {
 		const id = uuid();
-		this.hooks.id = fn;
+		this.hooks[id] = fn;
 		return id;
 	}
 	removeHook(id: string): boolean {
 		if (id in this.hooks) {
-			delete this.hooks.id;
+			delete this.hooks[id];
 			return true;
 		} else return false;
 	}
