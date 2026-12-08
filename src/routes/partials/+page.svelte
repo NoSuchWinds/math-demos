@@ -3,7 +3,8 @@
 	import * as G2D from '$lib/Graph2D';
 	import { Input, NumberInput, ButtonsSelectOneOrZero } from '@nosuchwinds/unidentified-sv';
 	import { C } from '$lib/Color.svelte';
-	import { parseForSurface } from '$libparseXYtion2_1 } from '$lib/Equation2_1';
+	import { parseXY } from '$lib/formulae';
+	import { Equation2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
 	import { viridis, scientific } from '$lib/palettes/gradients';
 	import { Vec2 } from '$lib/vec.svelte';
@@ -21,9 +22,9 @@
 
 	let g2dshow: 'fn' | 'grad' | null = $state(null);
 
-	const f = new Equation2_1(G(() => parseForSurface(fStr) ?? (() => NaN)));
-	const dfdx = new Equation2_1(G(() => parseForSurface(partialXStr) ?? (() => NaN)));
-	const dfdy = new Equation2_1(G(() => parseForSurface(partialYStr) ?? (() => NaN)));
+	const f = new Equation2_1(G(() => parseXY(fStr) ?? (() => NaN)));
+	const dfdx = new Equation2_1(G(() => parseXY(partialXStr) ?? (() => NaN)));
+	const dfdy = new Equation2_1(G(() => parseXY(partialYStr) ?? (() => NaN)));
 	graph3.add(f.toSurfaceLike3D({ color: C(57, 90, 155), opacity: 0.7 }));
 
 	const P2 = new G2D.Point(0, 0);
@@ -35,8 +36,11 @@
 			zMax: 5,
 			visible: G(() => g2dshow === 'fn')
 		}),
-		0parseXY	);
-	const gradField = new G2D.VectorFieldVisualizer(parseXYnew Equation2_2((x: number, y: number) => [dfdx.eq(x, y), dfdy.eq(x, yparseXYgraph2.layers[1],
+		0
+	);
+	const gradField = new G2D.VectorFieldVisualizer(
+		new Equation2_2((x: number, y: number) => [dfdx.eq(x, y), dfdy.eq(x, y)]),
+		graph2.layers[1],
 		C(50, 150, 170),
 		G(() => g2dshow === 'grad')
 	);
