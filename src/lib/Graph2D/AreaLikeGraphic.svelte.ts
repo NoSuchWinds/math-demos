@@ -1,10 +1,10 @@
 import { Color, C } from '$lib/Color.svelte';
 import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
-import { type Rectangle, type Circle } from '.';
+import { type Rectangle, type Circle, Polygon } from '.';
 
 export type FillStyle = 'solid' | 'hatched-up' | 'hatched-down' | 'hatched-cross';
 
-export type AreaLikeGraphicObj = Rectangle | Circle;
+export type AreaLikeGraphicObj = Rectangle | Circle | Polygon;
 
 export type AreaLikeGraphicProps = {
 	obj: AreaLikeGraphicObj;

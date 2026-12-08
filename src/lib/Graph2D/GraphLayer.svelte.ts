@@ -14,6 +14,7 @@ import {
 	PlacedVec2,
 	Point,
 	PointLikeGraphic,
+	Polygon,
 	Rectangle_Bounds,
 	Rectangle_Dimensions,
 	VerticalLine,
@@ -143,6 +144,8 @@ export class Graph2DLayer {
 				);
 			} else if (obj.obj instanceof Circle) {
 				this.fillCircle(obj.obj.x, obj.obj.y, obj.obj.radius, obj.color.toHex(obj.opacity));
+			} else if (obj.obj instanceof Polygon) {
+				this.fillPolygon(obj.obj.points, obj.color.toHex(obj.opacity));
 			} else {
 				obj.obj;
 			}
@@ -464,6 +467,19 @@ export class Graph2DLayer {
 			0,
 			2 * Math.PI
 		);
+		this.ctx.fill();
+	}
+
+	fillPolygon(points: Point[], color: string) {
+		if (!this.cvs || !this.ctx) throw new Error('No canvas');
+		const start = points.shift();
+		if (!start) return;
+		this.ctx.fillStyle = color;
+		this.ctx.beginPath();
+		this.ctx.moveTo(this.parent.cartToPxX(start.x), this.parent.cartToPxY(start.y));
+		for (let i = 0; i < points.length; i++) {
+			this.ctx.lineTo(this.parent.cartToPxX(points[i].x), this.parent.cartToPxY(points[i].y));
+		}
 		this.ctx.fill();
 	}
 
