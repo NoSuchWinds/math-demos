@@ -13,6 +13,7 @@
 	import { convertRange } from '$lib/utils';
 	import { ButtonsSelectOne, Input, NumberInput } from '@nosuchwinds/unidentified-sv';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
+	import 'mathlive/static.css';
 
 	const darkBlue = C(0, 95, 157);
 	const lightBlue = C(109, 181, 203);
@@ -218,8 +219,6 @@
 		}).toLineLike2D({ color: C('purple'), thickness: 2.5, visible: G(() => mode === 'continuous') })
 	);
 </script>
-
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
 
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G3D.Renderer graph={g3} class="h-full w-full" offsetRight={320} />

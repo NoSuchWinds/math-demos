@@ -12,6 +12,7 @@
 	import { Equation2_2 } from '$lib/Equation2_2';
 	import { onMount } from 'svelte';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
+	import 'mathlive/static.css';
 
 	const graph3 = new G3D.Graph();
 	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5), numLayers: 3 });
@@ -115,8 +116,6 @@
 		});
 	});
 </script>
-
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
 
 <div class="m-4 flex flex-row gap-4">
 	<G3D.Renderer graph={graph3} class="aspect-square w-xl overflow-clip rounded-md border shadow" />

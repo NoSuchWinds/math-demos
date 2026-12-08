@@ -12,6 +12,7 @@
 	import VarValue from '$lib/VarValue.svelte';
 	import { Vec2 } from '$lib/vec.svelte';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
+	import 'mathlive/static.css';
 	import { coordSystems, type coordSystem } from './coordSystems';
 	import { SingleSelect } from '@nosuchwinds/unidentified-sv';
 	import { ArrowRightLeft, Redo } from '@nosuchwinds/unidentified-sv/icons';
@@ -261,8 +262,6 @@
 		});
 	}
 </script>
-
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
 
 <div class="h-dvh w-dvw">
 	<div class="grid h-full w-full grid-rows-[16rem_1fr]">

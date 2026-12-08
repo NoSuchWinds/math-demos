@@ -6,6 +6,7 @@
 	import { onMount } from 'svelte';
 	import { Input } from '@nosuchwinds/unidentified-sv';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
+	import 'mathlive/static.css';
 
 	const graph = new G2D.Graph({ numLayers: 2 });
 	// graph.setAllBounds(3);
@@ -31,8 +32,6 @@
 		});
 	});
 </script>
-
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mathlive/mathlive-static.css" />
 
 <div class="m-4 flex flex-col gap-4">
 	<G2D.Renderer {graph} moveableView={true} class="aspect-square w-lg rounded-md border shadow" />
