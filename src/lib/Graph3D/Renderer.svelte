@@ -14,6 +14,7 @@
 	import { cn } from '$lib/utils';
 	import * as THREE from 'three';
 	import * as G3D from '.';
+	import { getResizeObserver } from '@nosuchwinds/unidentified-sv';
 	import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 	import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 	import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -31,37 +32,11 @@
 	}: RendererProps = $props();
 	let container: HTMLDivElement;
 
-	// const groundPlane = new THREE.Mesh(
-	// 	new THREE.PlaneGeometry(
-	// 		(graph.bounds.xMax - graph.bounds.xMin) * 1.5,
-	// 		(graph.bounds.yMax - graph.bounds.yMin) * 1.5
-	// 	),
-	// 	new THREE.MeshPhongMaterial({
-	// 		color: 0xffffff,
-	// 		side: THREE.DoubleSide,
-	// 		transparent: true,
-	// 		opacity: 0.5
-	// 	})
-	// );
-	// groundPlane.rotation.x = Math.PI * -0.5;
-	// graph.scene.add(groundPlane);
+	const resizeObserver = getResizeObserver();
 
 	onMount(() => {
-		const camera = new THREE.PerspectiveCamera(
-			35,
-			container.clientWidth / container.clientHeight,
-			0.5,
-			50
-		);
+		const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 50);
 		camera.position.set(graph.bounds.xMax * 2.5, graph.bounds.zMax * 2.5, graph.bounds.yMax * 2.5);
-		camera.setViewOffset(
-			container.clientWidth - offsetRight - offsetLeft,
-			container.clientHeight - offsetBottom - offsetTop,
-			-offsetLeft,
-			-offsetTop,
-			container.clientWidth,
-			container.clientHeight
-		);
 		graph.scene.add(camera);
 
 		const spot1 = new THREE.PointLight(0xffffff, 3000);
@@ -72,7 +47,6 @@
 		spot2.position.set(30, -10, 0);
 
 		const renderer = new THREE.WebGLRenderer({ antialias: true });
-		renderer.setSize(container.clientWidth, container.clientHeight);
 		container.appendChild(renderer.domElement);
 		renderer.setAnimationLoop(animate);
 
@@ -108,6 +82,24 @@
 			controls.update();
 			composer.render();
 		}
+
+		resizeObserver.observe(container, (e) => {
+			requestAnimationFrame(() => {
+				camera.aspect = container.clientWidth / container.clientHeight;
+				camera.setViewOffset(
+					container.clientWidth - offsetRight - offsetLeft,
+					container.clientHeight - offsetBottom - offsetTop,
+					-offsetLeft,
+					-offsetTop,
+					container.clientWidth,
+					container.clientHeight
+				);
+				renderer.setSize(container.clientWidth, container.clientHeight);
+				ssaoPass.setSize(container.clientWidth, container.clientHeight);
+				composer.setSize(container.clientWidth, container.clientHeight);
+				camera.updateProjectionMatrix();
+			});
+		});
 	});
 </script>
 
