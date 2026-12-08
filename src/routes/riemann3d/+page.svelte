@@ -8,6 +8,7 @@
 	import { Rectangle_Bounds } from '$lib/regions';
 	import { Input, NumberInput, SingleSelect } from '@nosuchwinds/unidentified-sv';
 	import { parseXY } from '$lib/formulae';
+	import { untrack } from 'svelte';
 	const π = Math.PI;
 
 	const region = new Rectangle_Bounds(0, π, 0, π);
@@ -17,7 +18,7 @@
 	let yMax: number = $state(π + 1);
 	let numSegmentsX: number = $state(5);
 	let numSegmentsY: number = $state(5);
-	let view: 'surface' | 'cuboids' | 'both' = $state('surface');
+	let view: 'surface' | 'cuboids' | 'both' = $state('cuboids');
 	let eqStr: string = $state('sin(x)*cos(y)+1');
 
 	const graph = new G3D.Graph({
@@ -62,69 +63,77 @@
 		})
 	);
 
+	let cuboids = $derived.by(() => {
+		numSegmentsX;
+		numSegmentsY;
+
+		// We don't want to re-instantiate all these cuboids whenever the region boundaries
+		// update, only when `numSegements{X,Y}` update; `untrack` removes
+		return untrack(() => {
+			const result: G3D.VisualObject[] = [];
+			for (let u = 0; u < numSegmentsX; u++) {
+				for (let v = 0; v < numSegmentsY; v++) {
+					result.push(
+						new G3D.Cuboid_Dimensions(
+							G(() => region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u),
+							G(() => region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v),
+							0,
+							G(() => (region.xMax - region.xMin) / numSegmentsX),
+							G(() => (region.yMax - region.yMin) / numSegmentsY),
+							G(() =>
+								eq.eq(
+									region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u,
+									region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v
+								)
+							)
+						).toSurfaceLike3D({
+							color: C('#67158a'),
+							opacity: 1
+						})
+					);
+				}
+			}
+			return result;
+		});
+	});
+
 	graph.add(
 		new G3D.CompoundObject(
-			G(() => {
-				console.log('remaking compound object');
-				const result: G3D.VisualObject[] = [];
-				for (let u = 0; u < numSegmentsX; u++) {
-					for (let v = 0; v < numSegmentsY; v++) {
-						result.push(
-							new G3D.Cuboid_Dimensions(
-								G(() => region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u),
-								G(() => region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v),
-								0,
-								G(() => (region.xMax - region.xMin) / numSegmentsX),
-								G(() => (region.yMax - region.yMin) / numSegmentsY),
-								G(() =>
-									eq.eq(
-										region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u,
-										region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v
-									)
-								)
-							).toSurfaceLike3D({
-								color: C('#67158a'),
-								opacity: 1
-							})
-						);
-					}
-				}
-				return result;
-			}),
+			G(() => cuboids),
 			G(() => view === 'cuboids')
 		)
 	);
-	graph.add(
-		new G3D.CompoundObject(
-			G(() => {
-				const result: G3D.VisualObject[] = [];
-				for (let u = 0; u < numSegmentsX; u++) {
-					for (let v = 0; v < numSegmentsY; v++) {
-						result.push(
-							new G3D.Cuboid_Dimensions(
-								G(() => region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u),
-								G(() => region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v),
-								0,
-								G(() => (region.xMax - region.xMin) / numSegmentsX),
-								G(() => (region.yMax - region.yMin) / numSegmentsY),
-								G(() =>
-									eq.eq(
-										region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u,
-										region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v
-									)
-								)
-							).toSurfaceLike3D({
-								color: C('#67158a'),
-								opacity: 0.6
-							})
-						);
-					}
-				}
-				return result;
-			}),
-			G(() => view === 'both')
-		)
-	);
+	// graph.add(
+	// 	new G3D.CompoundObject(
+	// 		G(() => {
+	// 			const result: G3D.VisualObject[] = [];
+	// 			for (let u = 0; u < numSegmentsX; u++) {
+	// 				for (let v = 0; v < numSegmentsY; v++) {
+	// 					result.push(
+	// 						new G3D.Cuboid_Dimensions(
+	// 							G(() => region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u),
+	// 							G(() => region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v),
+	// 							0,
+	// 							G(() => (region.xMax - region.xMin) / numSegmentsX),
+	// 							G(() => (region.yMax - region.yMin) / numSegmentsY),
+	// 							G(() =>
+	// 								eq.eq(
+	// 									region.xMin + ((region.xMax - region.xMin) / numSegmentsX) * u,
+	// 									region.yMin + ((region.yMax - region.yMin) / numSegmentsY) * v
+	// 								)
+	// 							)
+	// 						).toSurfaceLike3D({
+	// 							color: C('#67158a'),
+	// 							opacity: 0.6
+	// 						})
+	// 					);
+	// 				}
+	// 			}
+	// 			return result;
+	// 		}),
+	// 		G(() => view === 'both')
+	// 	)
+	// );
 </script>
 
 <div class="m-4 flex flex-row gap-4">

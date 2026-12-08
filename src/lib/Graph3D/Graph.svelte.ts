@@ -11,6 +11,12 @@ import { renderParametric3 } from '$lib/parametric';
 import { Equation2_3 } from '$lib/Equation2_3';
 // import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
 
+// Returns a "dispose of object" callback
+type drawMethod<T extends G3D.VisualObject> = (
+	graphic: T,
+	extraVisible?: () => boolean
+) => () => void;
+
 export type GraphProps = {
 	bounds?: {
 		xMin: FlexibleValue<number>;
@@ -202,45 +208,67 @@ export class Graph {
 		this.objs.push(obj);
 	}
 
-	drawObject(obj: G3D.VisualObject, extraVisible?: () => boolean) {
+	drawObject: drawMethod<G3D.VisualObject> = (
+		obj: G3D.VisualObject,
+		extraVisible?: () => boolean
+	) => {
 		if (obj instanceof G3D.PointLikeGraphic) {
-			this.drawPoint(obj as G3D.PointLikeGraphic<G3D.Point>, extraVisible);
+			return this.drawPoint(obj as G3D.PointLikeGraphic<G3D.Point>, extraVisible);
 		} else if (obj instanceof G3D.LineLikeGraphic) {
 			if (obj.obj instanceof G3D.LineSegments) {
-				this.drawLineSegments(obj as G3D.LineLikeGraphic<G3D.LineSegments>, extraVisible);
+				return this.drawLineSegments(obj as G3D.LineLikeGraphic<G3D.LineSegments>, extraVisible);
 			} else if (obj.obj instanceof G3D.PlacedVec3) {
-				this.drawPlacedVec3(obj as G3D.LineLikeGraphic<G3D.PlacedVec3>, extraVisible);
+				return this.drawPlacedVec3(obj as G3D.LineLikeGraphic<G3D.PlacedVec3>, extraVisible);
 			} else if (obj.obj instanceof G3D.Line) {
-				this.drawLine(obj as G3D.LineLikeGraphic<G3D.Line>, extraVisible);
+				return this.drawLine(obj as G3D.LineLikeGraphic<G3D.Line>, extraVisible);
 			} else if (obj.obj instanceof Equation1_3) {
-				this.drawParametricEq(obj as G3D.LineLikeGraphic<Equation1_3>, extraVisible);
+				return this.drawParametricEq(obj as G3D.LineLikeGraphic<Equation1_3>, extraVisible);
 			} else {
 				obj.obj;
+				return () => {};
 			}
 		} else if (obj instanceof G3D.BasicLineLikeGraphic) {
 			if (obj.obj instanceof G3D.LineSegments) {
-				this.drawBasicLineSegments(obj, extraVisible);
+				return this.drawBasicLineSegments(obj, extraVisible);
+			} else {
+				obj.obj;
+				return () => {};
 			}
 		} else if (obj instanceof G3D.SurfaceLikeGraphic) {
 			if (obj.obj instanceof Equation2_1) {
-				this.drawEq2_1(obj as G3D.SurfaceLikeGraphic<Equation2_1>, extraVisible);
+				return this.drawEq2_1(obj as G3D.SurfaceLikeGraphic<Equation2_1>, extraVisible);
 			} else if (obj.obj instanceof Equation2_3) {
-				this.drawParametricSurface(obj as G3D.SurfaceLikeGraphic<Equation2_3>, extraVisible);
+				return this.drawParametricSurface(obj as G3D.SurfaceLikeGraphic<Equation2_3>, extraVisible);
 			} else if (obj.obj instanceof G3D.Cuboid_Bounds || obj.obj instanceof G3D.Cuboid_Dimensions) {
-				this.drawCuboid(obj as G3D.SurfaceLikeGraphic<G3D.Cuboid>, extraVisible);
+				return this.drawCuboid(obj as G3D.SurfaceLikeGraphic<G3D.Cuboid>, extraVisible);
 			} else if (obj.obj instanceof G3D.Plane) {
-				this.drawPlane(obj as G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible);
+				return this.drawPlane(obj as G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible);
 			} else {
-				obj.obj;
+				return () => obj;
 			}
 		} else if (obj instanceof G3D.CompoundObject) {
-			obj.objs.forEach((e) => this.drawObject(e, obj.getVisibleGetter()));
-		} else {
-			obj;
-		}
-	}
+			const disposeFns: (() => void)[] = [];
+			const dispose = () => {
+				disposeFns.forEach((e) => e());
+				disposeFns.length = 0;
+			};
 
-	drawEq2_1(graphic: G3D.SurfaceLikeGraphic<Equation2_1>, extraVisible?: () => boolean) {
+			$effect(() => {
+				// console.log('redrawing compound');
+				obj.objs.forEach((e) => disposeFns.push(this.drawObject(e, obj.getVisibleGetter())));
+				return dispose;
+			});
+
+			return dispose;
+		} else {
+			return () => obj;
+		}
+	};
+
+	drawEq2_1: drawMethod<G3D.SurfaceLikeGraphic<Equation2_1>> = (
+		graphic: G3D.SurfaceLikeGraphic<Equation2_1>,
+		extraVisible?: () => boolean
+	) => {
 		const material = G3D.newMaterial2(graphic.material, 'double');
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
@@ -271,12 +299,19 @@ export class Graph {
 				obj.visible = graphic.visible && extraVisible();
 			});
 		}
-	}
 
-	drawParametricSurface(
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawParametricSurface: drawMethod<G3D.SurfaceLikeGraphic<Equation2_3>> = (
 		graphic: G3D.SurfaceLikeGraphic<Equation2_3>,
 		extraVisible?: () => boolean
-	) {
+	) => {
 		const material = G3D.newMaterial2(graphic.material, 'double');
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
@@ -307,12 +342,19 @@ export class Graph {
 				obj.visible = graphic.visible && extraVisible();
 			});
 		}
-	}
 
-	drawBasicLineSegments(
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawBasicLineSegments: drawMethod<G3D.BasicLineLikeGraphic<G3D.LineSegments>> = (
 		graphic: G3D.BasicLineLikeGraphic<G3D.LineSegments>,
 		extraVisible?: () => boolean
-	) {
+	) => {
 		const material = G3D.newLineMaterial(graphic.material, G(graphic.getThicknessGetter()));
 		const obj = new Line2(new LineGeometry(), material);
 		this.scene.add(obj);
@@ -321,9 +363,19 @@ export class Graph {
 			const points = graphic.obj.geometry.map((e) => e.toThreeVector());
 			obj.geometry.setFromPoints(points);
 		});
-	}
 
-	drawLineSegments(graphic: G3D.LineLikeGraphic<G3D.LineSegments>, extraVisible?: () => boolean) {
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawLineSegments: drawMethod<G3D.LineLikeGraphic<G3D.LineSegments>> = (
+		graphic: G3D.LineLikeGraphic<G3D.LineSegments>,
+		extraVisible?: () => boolean
+	) => {
 		const material = G3D.newMaterial2(graphic.material, 'double');
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
@@ -351,8 +403,19 @@ export class Graph {
 				obj.visible = graphic.visible && extraVisible();
 			});
 		}
-	}
-	drawParametricEq(graphic: G3D.LineLikeGraphic<Equation1_3>, extraVisible?: () => boolean) {
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawParametricEq: drawMethod<G3D.LineLikeGraphic<Equation1_3>> = (
+		graphic: G3D.LineLikeGraphic<Equation1_3>,
+		extraVisible?: () => boolean
+	) => {
 		const material = G3D.newMaterial2(graphic.material, 'double');
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
@@ -386,9 +449,19 @@ export class Graph {
 				obj.visible = graphic.visible && extraVisible();
 			});
 		}
-	}
 
-	drawLine(graphic: G3D.LineLikeGraphic<G3D.Line>, extraVisible?: () => boolean) {
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawLine: drawMethod<G3D.LineLikeGraphic<G3D.Line>> = (
+		graphic: G3D.LineLikeGraphic<G3D.Line>,
+		extraVisible?: () => boolean
+	) => {
 		const material = G3D.newMaterial2(graphic.material, 'double');
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
@@ -449,9 +522,19 @@ export class Graph {
 				obj.visible = graphic.visible && extraVisible();
 			});
 		}
-	}
 
-	drawPlacedVec3(graphic: G3D.LineLikeGraphic<G3D.PlacedVec3>, extraVisible?: () => boolean) {
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawPlacedVec3: drawMethod<G3D.LineLikeGraphic<G3D.PlacedVec3>> = (
+		graphic: G3D.LineLikeGraphic<G3D.PlacedVec3>,
+		extraVisible?: () => boolean
+	) => {
 		const material = G3D.newMaterial2(graphic.material, 'double');
 		const tubeObj = new THREE.Mesh(undefined, material);
 		const coneObj = new THREE.Mesh(undefined, material);
@@ -499,9 +582,22 @@ export class Graph {
 				tubeObj.visible = graphic.visible && extraVisible();
 			});
 		}
-	}
 
-	drawPlane(graphic: G3D.SurfaceLikeGraphic<G3D.Plane>, extraVisible?: () => boolean) {
+		return () => {
+			this.scene.remove(coneObj);
+			coneObj.geometry.dispose();
+			coneObj.dispose();
+			this.scene.remove(tubeObj);
+			tubeObj.geometry.dispose();
+			tubeObj.dispose();
+			material.dispose();
+		};
+	};
+
+	drawPlane: drawMethod<G3D.SurfaceLikeGraphic<G3D.Plane>> = (
+		graphic: G3D.SurfaceLikeGraphic<G3D.Plane>,
+		extraVisible?: () => boolean
+	) => {
 		const material = G3D.newMaterial2(graphic.material, 'double');
 		const obj = new THREE.Mesh(undefined, material);
 		// obj.rotation.x = Math.PI * -0.5;
@@ -524,9 +620,19 @@ export class Graph {
 				obj.visible = graphic.visible && extraVisible();
 			});
 		}
-	}
 
-	drawCuboid(graphic: G3D.SurfaceLikeGraphic<G3D.Cuboid>, extraVisible?: () => boolean) {
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawCuboid: drawMethod<G3D.SurfaceLikeGraphic<G3D.Cuboid>> = (
+		graphic: G3D.SurfaceLikeGraphic<G3D.Cuboid>,
+		extraVisible?: () => boolean
+	) => {
 		const material = G3D.newMaterial2(graphic.material, 'front');
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
@@ -558,9 +664,19 @@ export class Graph {
 				obj.visible = graphic.visible && extraVisible();
 			});
 		}
-	}
 
-	drawPoint(graphic: G3D.PointLikeGraphic<G3D.Point>, extraVisible?: () => boolean) {
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
+
+	drawPoint: drawMethod<G3D.PointLikeGraphic<G3D.Point>> = (
+		graphic: G3D.PointLikeGraphic<G3D.Point>,
+		extraVisible?: () => boolean
+	) => {
 		const material = G3D.newMaterial2(graphic.material, 'front');
 		const obj = new THREE.Mesh(undefined, material);
 		this.scene.add(obj);
@@ -581,5 +697,12 @@ export class Graph {
 				obj.visible = graphic.visible && extraVisible();
 			});
 		}
-	}
+
+		return () => {
+			this.scene.remove(obj);
+			obj.geometry.dispose();
+			obj.material.dispose();
+			obj.dispose();
+		};
+	};
 }
