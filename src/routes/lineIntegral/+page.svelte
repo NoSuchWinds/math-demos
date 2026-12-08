@@ -33,15 +33,15 @@
 	let N = $state(8);
 	const nMin = 2;
 	const nMax = 50;
+	let segmentsToDraw = $derived(Math.round(((t - tMin) / (tMax - tMin)) * N));
 
 	let riemannTVals: number[] = $derived.by(() => {
 		const result: number[] = [];
 		// for (let i = tMin; i <= t; i += (t - tMin) / N) result.push(i);
-		for (let i = 0, progress = tMin; i < N + 1; i++, progress += (t - tMin) / N)
+		for (let i = 0, progress = tMin; i < segmentsToDraw + 1; i++, progress += (tMax - tMin) / N)
 			result.push(progress);
 		return result;
 	});
-	$inspect(riemannTVals);
 
 	let pathX: (t: number) => number = $derived.by(() => {
 		const parsed = parse(pathStrX, { t: new Variable('t') });
@@ -235,7 +235,12 @@
 				<div class="">
 					{@html convertLatexToMarkup(`t=${t.toFixed(2)}`)}
 				</div>
-				<Slider bind:value={t} min={tMin} max={tMax} step={0.01} />
+				<Slider
+					bind:value={t}
+					min={tMin}
+					max={tMax}
+					step={mode === 'continuous' ? 0.01 : (tMax - tMin) / N}
+				/>
 			</div>
 
 			<ButtonsSelectOne.Root bind:value={mode}>
