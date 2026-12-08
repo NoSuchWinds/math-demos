@@ -89,7 +89,7 @@
 			<div class="size-1.5 rounded-full bg-primary"></div>
 		</div>
 		{#if (max - min) / step <= 10}
-			{#each Array(Math.floor((max - min) / step)).fill(undefined) as _, i}
+			{#each Array(Math.ceil((max - min) / step) - 1).fill(undefined) as _, i}
 				<div
 					class="absolute -bottom-0.5 h-1 translate-y-full border-l border-border/70"
 					style="left: {((step * (i + 1)) / (max - min)) * 100}%;"
