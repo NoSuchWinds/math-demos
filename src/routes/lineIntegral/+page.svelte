@@ -8,6 +8,7 @@
 	import { parse, parseXY, Variable } from '$lib/formulae';
 	import * as G2D from '$lib/Graph2D';
 	import * as G3D from '$lib/Graph3D';
+	import { renderParametric2 } from '$lib/parametric';
 	import Slider from '$lib/Slider.svelte';
 	import { convertRange } from '$lib/utils';
 	import { ButtonsSelectOne, Input, NumberInput } from '@nosuchwinds/unidentified-sv';
@@ -29,7 +30,7 @@
 	// svelte-ignore state_referenced_locally
 	let t = $state(tMax / 3);
 
-	let mode: 'continuous' | 'riemann' = $state('riemann');
+	let mode: 'continuous' | 'riemann' = $state('continuous');
 	let N = $state(8);
 	const nMin = 2;
 	const nMax = 50;
@@ -182,6 +183,21 @@
 			}),
 			G(() => mode === 'riemann')
 		)
+	);
+	g_unwrap.add(
+		new G2D.Polygon(
+			G(() => [
+				new G2D.Point(tMin, 0),
+				...renderParametric2((param) => {
+					const newT = convertRange([0, 1], [tMin, t], param);
+					const x = pathX(newT);
+					const y = pathY(newT);
+					const z = f.eq(x, y);
+					return [newT, z];
+				}).map((e) => new G2D.Point(e[0], e[1])),
+				new G2D.Point(t, 0)
+			])
+		).toAreaLike2D({ color: C('purple'), opacity: 0.6, visible: G(() => mode === 'continuous') })
 	);
 	g_unwrap.add(
 		new Equation1_2((param) => {

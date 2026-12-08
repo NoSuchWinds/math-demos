@@ -2,7 +2,7 @@
  * If the approximated midpoint and the actual midpoint are less than `ERR_FACTOR`
  * times as far apart as the two points, stop recursing.
  */
-const ERR_FACTOR = 0.02;
+const ERR_FACTOR = 0.004; // we might need a more nuanced criteron that takes into account broader curvature; this is too small in some cases and too large in others.
 /**
  * Keep recursing to at least this depth, regardless of error.
  * (Guarantees at least 2^`MIN_DEPTH`+1 points)
