@@ -126,7 +126,7 @@ export class Graph2DLayer {
 					obj.thickness
 				);
 			} else if (obj.obj instanceof Equation1_2) {
-				this.drawParametricEq(obj.obj, obj.color.hex, obj.opacity, obj.thickness);
+				this.drawParametricEq(obj.obj, obj.color.toHex(obj.opacity), obj.thickness);
 			} else if (obj.obj instanceof Equation2_2) {
 				this.drawVectorField(obj.obj, obj.color.toHex(obj.opacity), obj.thickness);
 			} else {
@@ -530,7 +530,7 @@ export class Graph2DLayer {
 		}
 	}
 
-	drawParametricEq(equation: Equation1_2, color: string, opacity: number = 1, width: number = 2) {
+	drawParametricEq(equation: Equation1_2, color: string, width: number = 2) {
 		if (!this.cvs || !this.ctx) throw new Error('No canvas');
 		const curve = renderParametric2(equation.eq);
 		this.ctx.strokeStyle = color;
