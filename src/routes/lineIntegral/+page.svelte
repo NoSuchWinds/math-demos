@@ -36,9 +36,12 @@
 
 	let riemannTVals: number[] = $derived.by(() => {
 		const result: number[] = [];
-		for (let i = tMin; i <= t; i += (t - tMin) / N) result.push(i);
+		// for (let i = tMin; i <= t; i += (t - tMin) / N) result.push(i);
+		for (let i = 0, progress = tMin; i < N + 1; i++, progress += (t - tMin) / N)
+			result.push(progress);
 		return result;
 	});
+	$inspect(riemannTVals);
 
 	let pathX: (t: number) => number = $derived.by(() => {
 		const parsed = parse(pathStrX, { t: new Variable('t') });
@@ -122,49 +125,34 @@
 			visible: G(() => mode === 'continuous')
 		})
 	);
-	const riemannRects = new G3D.CompoundObject(
-		G(() => {
-			const result: G3D.SurfaceLikeGraphic<G3D.Polygon>[] = [];
-			for (let i = 1; i < riemannTVals.length; i++) {
-				const t1 = riemannTVals[i - 1];
-				const t2 = riemannTVals[i];
-				const [x1, y1] = [pathX(t1), pathY(t1)];
-				const [x2, y2] = [pathX(t2), pathY(t2)];
-				const z = f.eq(x1, y1);
-				result.push(
-					new G3D.Polygon(
-						[
-							new G3D.Point(
-								G(() => x1),
-								G(() => y1),
-								G(() => 0)
-							),
-							new G3D.Point(
-								G(() => x1),
-								G(() => y1),
-								G(() => z)
-							),
-							new G3D.Point(
-								G(() => x2),
-								G(() => y2),
-								G(() => z)
-							),
-							new G3D.Point(
-								G(() => x2),
-								G(() => y2),
-								G(() => 0)
-							)
-						],
-						new G3D.Point((x1 + x2) / 2, (y1 + y2) / 2, z / 2)
-					).toSurfaceLike3D({ color: i % 2 === 0 ? lightBlue : darkBlue })
-				);
-			}
-			return result;
-		}),
-		G(() => mode === 'riemann')
+
+	g3.add(
+		new G3D.CompoundObject(
+			G(() => {
+				const result: G3D.SurfaceLikeGraphic<G3D.Polygon>[] = [];
+				for (let i = 1; i < riemannTVals.length; i++) {
+					const t1 = riemannTVals[i - 1];
+					const t2 = riemannTVals[i];
+					const [x1, y1] = [pathX(t1), pathY(t1)];
+					const [x2, y2] = [pathX(t2), pathY(t2)];
+					const z = f.eq(x1, y1);
+					result.push(
+						new G3D.Polygon(
+							G(() => [
+								new G3D.Point(x1, y1, 0),
+								new G3D.Point(x1, y1, z),
+								new G3D.Point(x2, y2, z),
+								new G3D.Point(x2, y2, 0)
+							]),
+							G(() => new G3D.Point((x1 + x2) / 2, (y1 + y2) / 2, z / 2))
+						).toSurfaceLike3D({ color: i % 2 === 0 ? lightBlue : darkBlue })
+					);
+				}
+				return result;
+			}),
+			G(() => mode === 'riemann')
+		)
 	);
-	// $inspect((riemannRects.objs[0] as G3D.SurfaceLikeGraphic<G3D.Polygon>).obj.vertices[2].x);
-	g3.add(riemannRects);
 
 	const g_unwrap = new G2D.Graph({
 		bounds: new G2D.Rectangle_Bounds(
