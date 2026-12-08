@@ -73,3 +73,14 @@ export class ColorMap256 implements ColorMap {
 		return this.stops[target];
 	}
 }
+
+export class ColorMapConstant implements ColorMap {
+	color: Color;
+	evaluate() {
+		return this.color;
+	}
+
+	constructor(color: Color) {
+		this.color = color;
+	}
+}
