@@ -117,77 +117,81 @@
 	});
 </script>
 
-<div class="m-4 flex flex-row gap-4">
-	<G3D.Renderer graph={graph3} class="aspect-square w-xl overflow-clip rounded-md border shadow" />
+<div class="relative h-dvh w-dvw overflow-clip">
+	<G3D.Renderer graph={graph3} class="h-full w-full" offsetRight={320} />
 
-	<div class="flex w-xs flex-col gap-4">
-		<div class="grid-cols-1, grid auto-rows-8 gap-2">
-			<div class="flex flex-row items-center gap-2">
-				{@html convertLatexToMarkup('f(x,y)=')}
-				<Input bind:value={fStr} />
+	<div
+		class="absolute top-4 right-4 bottom-4 w-xs overflow-y-scroll rounded-lg bg-white/60 p-4 shadow backdrop-blur-sm"
+	>
+		<div class="flex flex-col gap-4">
+			<div class="grid-cols-1, grid auto-rows-8 gap-2">
+				<div class="flex flex-row items-center gap-2">
+					{@html convertLatexToMarkup('f(x,y)=')}
+					<Input bind:value={fStr} />
+				</div>
+				<div class="flex flex-row items-center gap-2">
+					{@html convertLatexToMarkup('\\frac{\\partial f}{\\partial x}=')}
+					<Input bind:value={partialXStr} />
+				</div>
+				<div class="flex flex-row items-center gap-2">
+					{@html convertLatexToMarkup('\\frac{\\partial f}{\\partial y}=')}
+					<Input bind:value={partialYStr} />
+				</div>
+				<div class="flex flex-row items-center">
+					{@html convertLatexToMarkup(`P=(`)}
+					<NumberInput
+						bind:value={P2.x}
+						min={-5}
+						max={5}
+						step={0.1}
+						shiftStep={1}
+						altStep={0.01}
+						stringify={{ fractionDigits: 2 }}
+						size="xs"
+						class="ml-1"
+					/>
+					{@html convertLatexToMarkup(`,`)}
+					<NumberInput
+						bind:value={P2.y}
+						min={-5}
+						max={5}
+						step={0.1}
+						shiftStep={1}
+						altStep={0.01}
+						stringify={{ fractionDigits: 2 }}
+						size="xs"
+						class="ml-1"
+					/>
+					{@html convertLatexToMarkup(`,${P3.z.toFixed(2)})`)}
+				</div>
+				<div class="flex flex-row items-center">
+					{@html convertLatexToMarkup(`\\nabla f(P)=[${grad.x.toFixed(2)},${grad.y.toFixed(2)}]`)}
+				</div>
 			</div>
-			<div class="flex flex-row items-center gap-2">
-				{@html convertLatexToMarkup('\\frac{\\partial f}{\\partial x}=')}
-				<Input bind:value={partialXStr} />
-			</div>
-			<div class="flex flex-row items-center gap-2">
-				{@html convertLatexToMarkup('\\frac{\\partial f}{\\partial y}=')}
-				<Input bind:value={partialYStr} />
-			</div>
-			<div class="flex flex-row items-center">
-				{@html convertLatexToMarkup(`P=(`)}
-				<NumberInput
-					bind:value={P2.x}
-					min={-5}
-					max={5}
-					step={0.1}
-					shiftStep={1}
-					altStep={0.01}
-					stringify={{ fractionDigits: 2 }}
-					size="xs"
-					class="ml-1"
-				/>
-				{@html convertLatexToMarkup(`,`)}
-				<NumberInput
-					bind:value={P2.y}
-					min={-5}
-					max={5}
-					step={0.1}
-					shiftStep={1}
-					altStep={0.01}
-					stringify={{ fractionDigits: 2 }}
-					size="xs"
-					class="ml-1"
-				/>
-				{@html convertLatexToMarkup(`,${P3.z.toFixed(2)})`)}
-			</div>
-			<div class="flex flex-row items-center">
-				{@html convertLatexToMarkup(`\\nabla f(P)=[${grad.x.toFixed(2)},${grad.y.toFixed(2)}]`)}
-			</div>
-		</div>
 
-		<div class="flex flex-col items-stretch">
-			<G2D.Renderer
-				graph={graph2}
-				class="overflow-clip rounded-md rounded-br-none border shadow"
-				heightFromRatio={1}
-			/>
-			<div class="flex flex-row items-center justify-end gap-2">
-				<div class="">Show:</div>
-				<ButtonsSelectOneOrZero.Root bind:value={g2dshow} class="z-10 shadow">
-					<ButtonsSelectOneOrZero.Item
-						value="fn"
-						class="-mt-px gap-2 rounded-t-none! not-aria-pressed:bg-background"
-					>
-						<SquareFunction /> Function
-					</ButtonsSelectOneOrZero.Item>
-					<ButtonsSelectOneOrZero.Item
-						value="grad"
-						class="-mt-px gap-2 rounded-t-none! not-aria-pressed:bg-background"
-					>
-						<Triangle class="rotate-180" /> Gradient
-					</ButtonsSelectOneOrZero.Item>
-				</ButtonsSelectOneOrZero.Root>
+			<div class="flex flex-col items-stretch">
+				<G2D.Renderer
+					graph={graph2}
+					class="overflow-clip rounded-md rounded-br-none border bg-background/50 backdrop-blur-sm"
+					heightFromRatio={1}
+				/>
+				<div class="flex flex-row items-center justify-end gap-2">
+					<div class="">Show:</div>
+					<ButtonsSelectOneOrZero.Root bind:value={g2dshow} class="z-10">
+						<ButtonsSelectOneOrZero.Item
+							value="fn"
+							class="-mt-px gap-2 rounded-t-none! not-aria-pressed:bg-background"
+						>
+							<SquareFunction /> Function
+						</ButtonsSelectOneOrZero.Item>
+						<ButtonsSelectOneOrZero.Item
+							value="grad"
+							class="-mt-px gap-2 rounded-t-none! not-aria-pressed:bg-background"
+						>
+							<Triangle class="rotate-180" /> Gradient
+						</ButtonsSelectOneOrZero.Item>
+					</ButtonsSelectOneOrZero.Root>
+				</div>
 			</div>
 		</div>
 	</div>
