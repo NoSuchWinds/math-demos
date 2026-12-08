@@ -6,12 +6,12 @@
 	import { G } from '$lib/FlexVal.svelte';
 	import VarValueEditable from '$lib/VarValueEditable.svelte';
 	import { Input, NumberInput } from '@nosuchwinds/unidentified-sv';
-	import { parseForLine } from '$lib/formulae';
+	import { parseX } from '$lib/formulae';
 
 	const graph = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-0.2, 4.2, -0.2, 2.2) });
 
 	let eqStr = $state('.2*x^2');
-	const eq = new Equation1_1(G(() => parseForLine(eqStr) ?? (() => NaN)));
+	const eq = new Equation1_1(G(() => parseX(eqStr) ?? (() => NaN)));
 	let a = new NumberVar({ n: 1, name: 'a', color: C('purple') });
 	let b = new NumberVar({ n: 3, name: 'b', color: C('purple') });
 	let n = new NumberVar({ n: 5, name: 'n', color: C('black') });

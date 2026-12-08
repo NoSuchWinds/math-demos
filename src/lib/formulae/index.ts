@@ -42,3 +42,10 @@ export function parseXY(input: string): ((x: number, y: number) => number) | nul
 		return parsed.evaluate({ x, y });
 	};
 }
+
+export function parseX(input: string): ((x: number) => number) | null {
+	const varList = { x: new Variable('x') };
+	const parsed = parse(input, varList);
+	if (parsed === null) return null;
+	return (x: number) => parsed.evaluate({ x });
+}
