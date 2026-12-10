@@ -118,7 +118,8 @@
 			<div class="size-1.5 rounded-full bg-primary"></div>
 			<div
 				class={cn(
-					'absolute -left-2 hidden -translate-x-full rounded bg-background/60 px-2 tabular-nums shadow backdrop-blur-sm select-none group-hocus:block',
+					// TODO: The blur doesn't actually work here. This needs to be rendered as a popover, relative to the document body (https://medium.com/@aqib-2/why-backdrop-filter-fails-with-positioned-child-elements-0b82b504f440)
+					'absolute -left-2 hidden -translate-x-full rounded bg-background/80 px-2 tabular-nums shadow backdrop-blur-sm select-none group-hocus:block',
 					dragging && 'block'
 				)}
 				aria-hidden="true"
