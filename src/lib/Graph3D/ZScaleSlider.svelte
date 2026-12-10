@@ -56,7 +56,7 @@
 	>
 		<div
 			class={cn(
-				'group absolute z-10 flex size-5 translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-primary/30 transition-colors duration-200 hocus:bg-primary',
+				'group absolute z-10 flex size-5 translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-primary/40 transition-colors duration-200 hocus:bg-primary',
 				dragging && 'bg-primary'
 			)}
 			style="bottom: {zScaleToPx(graph.zScale)}px"
@@ -128,7 +128,7 @@
 		</div>
 		{#each stopsPx as px}
 			<div
-				class="absolute -left-0.5 w-1 -translate-x-full border-b border-border/70"
+				class="absolute -left-0.5 w-1 -translate-x-full border-b border-gray-500"
 				style="bottom: {px}px;"
 			></div>
 		{/each}
