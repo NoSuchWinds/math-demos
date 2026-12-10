@@ -120,7 +120,9 @@
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G3D.Renderer graph={graph3} class="h-full w-full" offsetRight={320} />
 
-	<div class="absolute inset-4 grid grid-cols-[1fr_320px] gap-4">
+	<div
+		class="pointer-events-none absolute inset-4 grid grid-cols-[1fr_320px] gap-4 *:pointer-events-auto"
+	>
 		<div class="self-end justify-self-end rounded-lg bg-white/60 p-4 shadow backdrop-blur-sm">
 			<G3D.ZScaleSlider graph={graph3} class="" />
 		</div>
