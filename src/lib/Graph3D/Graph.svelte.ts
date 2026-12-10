@@ -622,7 +622,14 @@ export class Graph {
 
 		$effect(() => {
 			obj.position.set(graphic.obj.v.pos.x, this.z(graphic.obj.v.pos.z), graphic.obj.v.pos.y);
-			obj.lookAt(graphic.obj.v.focus.toThreeVector(this.z));
+			obj.lookAt(
+				new THREE.Vector3(
+					graphic.obj.v.focus.x,
+					// https://www.desmos.com/calculator/tawm8y2xag (TODO: does it matter that graphic.obj.v.focus is wrong?)
+					this.z(graphic.obj.v.pos.z) + graphic.obj.v.dir.z / this.zScale,
+					graphic.obj.v.focus.y
+				)
+			);
 		});
 		$effect(() => {
 			obj.geometry.dispose();
