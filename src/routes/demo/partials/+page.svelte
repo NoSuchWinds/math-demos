@@ -114,6 +114,8 @@
 			if (g2dshow === 'grad') gradField.start();
 			else graph2.layers[1].render();
 		});
+
+		return () => graph3.scene.dispose();
 	});
 </script>
 

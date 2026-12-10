@@ -14,6 +14,7 @@
 	import { ButtonsSelectOne, Input, NumberInput } from '@nosuchwinds/unidentified-sv';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
+	import { onMount } from 'svelte';
 
 	const darkBlue = C(0, 95, 157);
 	const lightBlue = C(109, 181, 203);
@@ -218,6 +219,10 @@
 			return [newT, z];
 		}).toLineLike2D({ color: C('purple'), thickness: 2.5, visible: G(() => mode === 'continuous') })
 	);
+
+	onMount(() => {
+		return () => g3.scene.dispose();
+	});
 </script>
 
 <div class="relative h-dvh w-dvw overflow-clip">
