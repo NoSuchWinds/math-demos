@@ -5,3 +5,7 @@
 :root {
 	--primary: oklch(0.7409 0.1433 15.88);
 }
+
+@utility glassy {
+	@apply bg-background/60 backdrop-blur-sm;
+}

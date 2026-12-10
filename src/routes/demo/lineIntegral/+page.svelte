@@ -6,6 +6,7 @@
 	import { Equation2_3 } from '$lib/Equation2_3';
 	import { G } from '$lib/FlexVal.svelte';
 	import { parse, parseXY, Variable } from '$lib/formulae';
+	import GlassPane from '$lib/GlassPane.svelte';
 	import * as G2D from '$lib/Graph2D';
 	import * as G3D from '$lib/Graph3D';
 	import { renderParametric2 } from '$lib/parametric';
@@ -228,9 +229,7 @@
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G3D.Renderer graph={g3} class="h-full w-full" offsetRight={320} />
 
-	<div
-		class="absolute top-4 right-4 bottom-4 w-xs overflow-y-scroll rounded-lg bg-white/60 p-4 shadow backdrop-blur-sm"
-	>
+	<GlassPane class="absolute top-4 right-4 bottom-4 w-xs overflow-y-scroll ">
 		<div class="flex min-h-full flex-col gap-4">
 			<div class="flex flex-row items-center gap-2">
 				{@html convertLatexToMarkup('f(x,y)=')}
@@ -315,5 +314,5 @@
 				class="aspect-square overflow-clip rounded-md border bg-background/50 backdrop-blur-sm"
 			/>
 		</div>
-	</div>
+	</GlassPane>
 </div>

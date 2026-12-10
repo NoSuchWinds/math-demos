@@ -13,6 +13,7 @@
 	import { onMount } from 'svelte';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
+	import GlassPane from '$lib/GlassPane.svelte';
 
 	const graph3 = new G3D.Graph();
 	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5), numLayers: 3 });
@@ -125,11 +126,11 @@
 	<div
 		class="pointer-events-none absolute inset-4 grid grid-cols-[1fr_320px] gap-4 *:pointer-events-auto"
 	>
-		<div class="self-end justify-self-end rounded-lg bg-white/60 p-4 shadow backdrop-blur-sm">
+		<GlassPane class="self-end justify-self-end">
 			<G3D.ZScaleSlider graph={graph3} class="" />
-		</div>
+		</GlassPane>
 
-		<div class="col-start-2 overflow-y-scroll rounded-lg bg-white/60 p-4 shadow backdrop-blur-sm">
+		<GlassPane class="col-start-2 overflow-y-scroll">
 			<div class="flex flex-col gap-4">
 				<div class="grid-cols-1, grid auto-rows-8 gap-2">
 					<div class="flex flex-row items-center gap-2">
@@ -201,6 +202,6 @@
 					</div>
 				</div>
 			</div>
-		</div>
+		</GlassPane>
 	</div>
 </div>
