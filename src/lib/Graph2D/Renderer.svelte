@@ -97,6 +97,7 @@
 
 		if (moveableView) {
 			graphInteractions.addEventListener('mousedown', (e) => {
+				e.preventDefault();
 				const downX = e.clientX;
 				const downY = e.clientY;
 				const { xMin, xMax, yMin, yMax } = graph.bounds;
@@ -166,7 +167,8 @@
 						style="left: {graph.cartToPxX(interactable.obj.x)}px;
 						top: {graph.cartToPxY(interactable.obj.y)}px;
 						background-color: {interactable.color.hex};"
-						onmousedown={() => {
+						onmousedown={(e) => {
+							e.preventDefault();
 							function handleMove(e: MouseEvent) {
 								const [x, y] = graph.mouseEventToCart(e);
 								(interactable as G2D.DraggablePoint).obj.x = x;
