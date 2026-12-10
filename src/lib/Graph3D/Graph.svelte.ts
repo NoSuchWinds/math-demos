@@ -560,16 +560,17 @@ export class Graph {
 		let coneHeight = () => 0.08 * graphic.thickness;
 
 		$effect(() => {
+			const norm = Math.sqrt(
+				graphic.obj.dir.x ** 2 + graphic.obj.dir.y ** 2 + this.z(graphic.obj.dir.z) ** 2
+			);
 			const curve = new THREE.LineCurve3(
 				graphic.obj.pos.toThreeVector(this.z),
-				graphic.obj.norm() === 0
+				norm === 0
 					? graphic.obj.pos.toThreeVector(this.z)
 					: graphic.obj.pos.toThreeVector(this.z).add(
-							// `coneHeight() / graphic.obj.norm()` is the proportion of the vector's length that happens
+							// `coneHeight() / norm` is the proportion of the vector's length that happens
 							// between the cone's base and its tip. We want the tube to stop at the cone's base.
-							graphic.obj.dir
-								.toThreeVector(this.z)
-								.multiplyScalar(1 - coneHeight() / graphic.obj.norm())
+							graphic.obj.dir.toThreeVector(this.z).multiplyScalar(1 - coneHeight() / norm)
 						)
 			);
 			tubeObj.geometry.dispose();

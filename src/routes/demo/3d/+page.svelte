@@ -37,7 +37,8 @@
 	// graph.add(eq2.toSurfaceLike3D({ color: C('cyan') }));
 
 	const v = new G3D.PlacedVec3(0, 0, 0, 1, -1, 1);
-	// graph.add(v.toLineLike3D({ color: C('red') }));
+	graph.add(v.toLineLike3D({ color: C('red'), opacity: 0.5 }));
+	graph.add(new G3D.Line(1, -1, 0, 0, 0, 1).toLineLike3D({ color: C('purple') }));
 
 	// graph.add(
 	// 	new G3D.Plane(5, 0, 0, -1, 0, 0, 16, 16).toSurfaceLike3D({ color: C('purple'), opacity: 0.5 })
@@ -61,9 +62,9 @@
 
 	// graph.add(new G3D.Point(0, 0, 3).toPointLike3D({ size: 80, color: C(150, 0, 0) }));
 
-	graph.add(
-		new Equation2_1((x, y) => Math.sin(x) * Math.cos(y) + 1).toSurfaceLike3D({ color: C('red') })
-	);
+	// graph.add(
+	// 	new Equation2_1((x, y) => Math.sin(x) * Math.cos(y) + 1).toSurfaceLike3D({ color: C('red') })
+	// );
 </script>
 
 <div class="m-4 flex flex-row gap-4">
@@ -135,6 +136,9 @@
 		/>
 		<div class="col-span-2">
 			<Input bind:value={equationStr} />
+		</div>
+		<div class="col-span-2 justify-self-start">
+			<G3D.ZScaleSlider {graph} />
 		</div>
 	</div>
 </div>
