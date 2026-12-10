@@ -562,13 +562,15 @@ export class Graph {
 		$effect(() => {
 			const curve = new THREE.LineCurve3(
 				graphic.obj.pos.toThreeVector(this.z),
-				graphic.obj.pos.toThreeVector(this.z).add(
-					// `coneHeight() / graphic.obj.norm()` is the proportion of the vector's length that happens
-					// between the cone's base and its tip. We want the tube to stop at the cone's base.
-					graphic.obj.dir
-						.toThreeVector(this.z)
-						.multiplyScalar(1 - coneHeight() / graphic.obj.norm())
-				)
+				graphic.obj.norm() === 0
+					? graphic.obj.pos.toThreeVector(this.z)
+					: graphic.obj.pos.toThreeVector(this.z).add(
+							// `coneHeight() / graphic.obj.norm()` is the proportion of the vector's length that happens
+							// between the cone's base and its tip. We want the tube to stop at the cone's base.
+							graphic.obj.dir
+								.toThreeVector(this.z)
+								.multiplyScalar(1 - coneHeight() / graphic.obj.norm())
+						)
 			);
 			tubeObj.geometry.dispose();
 			tubeObj.geometry = new THREE.TubeGeometry(curve, 1, 0.02 * graphic.thickness);
