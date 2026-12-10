@@ -31,6 +31,7 @@ import {
 } from './SurfaceLikeGraphic.svelte';
 import { CompoundObject } from './CompoundObject';
 import Renderer from './Renderer.svelte';
+import ZScaleSlider from './ZScaleSlider.svelte';
 import { newMaterial2, newLineMaterial } from './newMaterial.svelte';
 
 type VisualObject =
@@ -85,6 +86,8 @@ export {
 	//
 	type VisualObject,
 	type Interactable,
+	//
+	ZScaleSlider,
 	//
 	newMaterial,
 	newMaterial2,

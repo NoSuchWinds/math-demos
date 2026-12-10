@@ -36,6 +36,7 @@ export type GraphProps = {
 		show?: FlexibleValue<boolean>;
 		opacity?: FlexibleValue<number>;
 	};
+	zScale?: FlexibleValue<number>;
 };
 
 class Axes {
@@ -123,6 +124,16 @@ export class Graph {
 	bounds: G3D.Cuboid_Bounds;
 	axes: Axes;
 	groundPlane: GroundPlane;
+	_zScale: FlexVal<number>;
+	get zScale() {
+		return this._zScale.val;
+	}
+	set zScale(val: number) {
+		this._zScale.val = val;
+	}
+	z = (val: number) => {
+		return val * this.zScale;
+	};
 
 	constructor({
 		bounds = {
@@ -134,7 +145,8 @@ export class Graph {
 			zMax: 5
 		},
 		axes,
-		groundPlane
+		groundPlane,
+		zScale = 1
 	}: GraphProps = {}) {
 		this.bounds = new G3D.Cuboid_Bounds(
 			bounds.xMin,
@@ -146,6 +158,7 @@ export class Graph {
 		);
 		this.axes = new Axes(axes);
 		this.groundPlane = new GroundPlane(groundPlane);
+		this._zScale = new FlexVal(zScale);
 
 		this.scene = new THREE.Scene();
 		this.scene.background = new THREE.Color(0xffffff);
@@ -286,7 +299,7 @@ export class Graph {
 					const x = (xMax - xMin) * u + xMin;
 					const y = (yMax - yMin) * v + yMin;
 					const z = graphic.obj.eq(x, y);
-					target.set(x, z, y);
+					target.set(x, this.z(z), y);
 				},
 				25,
 				25
@@ -329,7 +342,7 @@ export class Graph {
 					// const x = (xMax - xMin) * u + xMin;
 					// const y = (yMax - yMin) * v + yMin;
 					const point = graphic.obj.eq(u, v);
-					target.set(point[0], point[2], point[1]);
+					target.set(point[0], this.z(point[2]), point[1]);
 				},
 				25,
 				25
@@ -362,7 +375,7 @@ export class Graph {
 		this.scene.add(obj);
 
 		$effect(() => {
-			const points = graphic.obj.geometry.map((e) => e.toThreeVector());
+			const points = graphic.obj.geometry.map((e) => e.toThreeVector(this.z));
 			obj.geometry.setFromPoints(points);
 		});
 
@@ -387,7 +400,7 @@ export class Graph {
 			for (let i = 0; i < graphic.obj.geometry.length - 1; i++) {
 				const p1 = graphic.obj.geometry[i];
 				const p2 = graphic.obj.geometry[i + 1];
-				curve.add(new THREE.LineCurve3(p1.toThreeVector(), p2.toThreeVector()));
+				curve.add(new THREE.LineCurve3(p1.toThreeVector(this.z), p2.toThreeVector(this.z)));
 			}
 			obj.geometry.dispose();
 			obj.geometry = new THREE.TubeGeometry(
@@ -430,8 +443,8 @@ export class Graph {
 				const p2 = points[i + 1];
 				curve.add(
 					new THREE.LineCurve3(
-						new THREE.Vector3(p1[0], p1[2], p1[1]),
-						new THREE.Vector3(p2[0], p2[2], p2[1])
+						new THREE.Vector3(p1[0], this.z(p1[2]), p1[1]),
+						new THREE.Vector3(p2[0], this.z(p2[2]), p2[1])
 					)
 				);
 			}
@@ -491,7 +504,7 @@ export class Graph {
 			});
 			const p1 = new THREE.Vector3(
 				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest1,
-				graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest1,
+				this.z(graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest1),
 				graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest1
 			);
 
@@ -507,7 +520,7 @@ export class Graph {
 			});
 			const p2 = new THREE.Vector3(
 				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest2,
-				graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest2,
+				this.z(graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest2),
 				graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest2
 			);
 
@@ -548,24 +561,26 @@ export class Graph {
 
 		$effect(() => {
 			const curve = new THREE.LineCurve3(
-				graphic.obj.pos.toThreeVector(),
-				graphic.obj.pos.toThreeVector().add(
+				graphic.obj.pos.toThreeVector(this.z),
+				graphic.obj.pos.toThreeVector(this.z).add(
 					// `coneHeight() / graphic.obj.norm()` is the proportion of the vector's length that happens
 					// between the cone's base and its tip. We want the tube to stop at the cone's base.
-					graphic.obj.dir.toThreeVector().multiplyScalar(1 - coneHeight() / graphic.obj.norm())
+					graphic.obj.dir
+						.toThreeVector(this.z)
+						.multiplyScalar(1 - coneHeight() / graphic.obj.norm())
 				)
 			);
 			tubeObj.geometry.dispose();
 			tubeObj.geometry = new THREE.TubeGeometry(curve, 1, 0.02 * graphic.thickness);
 
 			// Go to the vector origin
-			coneObj.position.set(graphic.obj.pos.x, graphic.obj.pos.z, graphic.obj.pos.y);
+			coneObj.position.set(graphic.obj.pos.x, this.z(graphic.obj.pos.z), graphic.obj.pos.y);
 			// Look at the tip (this points the side of the cone to the tip, so we're 90º off)
-			coneObj.lookAt(graphic.obj.focus.toThreeVector());
+			coneObj.lookAt(graphic.obj.focus.toThreeVector(this.z));
 			// Point the nose at the tip
 			coneObj.rotateX(Math.PI / 2);
 			// Move the center of the cone to the vector tip
-			coneObj.position.set(graphic.obj.focus.x, graphic.obj.focus.z, graphic.obj.focus.y);
+			coneObj.position.set(graphic.obj.focus.x, this.z(graphic.obj.focus.z), graphic.obj.focus.y);
 			// Move the center of the cone to the bottom of the cone, which as the effect of
 			// moving the cone's tip to its center, which is the vector tip
 			const newPos = coneObj.localToWorld(new THREE.Vector3(0, -coneHeight() / 2, 0));
@@ -606,11 +621,19 @@ export class Graph {
 		this.scene.add(obj);
 
 		$effect(() => {
-			obj.position.set(graphic.obj.v.pos.x, graphic.obj.v.pos.z, graphic.obj.v.pos.y);
-			obj.lookAt(graphic.obj.v.focus.toThreeVector());
+			obj.position.set(graphic.obj.v.pos.x, this.z(graphic.obj.v.pos.z), graphic.obj.v.pos.y);
+			obj.lookAt(
+				new THREE.Vector3(
+					graphic.obj.v.focus.x,
+					// https://www.desmos.com/calculator/tawm8y2xag (TODO: does it matter that graphic.obj.v.focus is wrong?)
+					this.z(graphic.obj.v.pos.z) + graphic.obj.v.dir.z / this.zScale,
+					graphic.obj.v.focus.y
+				)
+			);
 		});
 		$effect(() => {
 			obj.geometry.dispose();
+			// TODO: this doesn't consider zScale
 			obj.geometry = new THREE.PlaneGeometry(graphic.obj.width, graphic.obj.height);
 		});
 		if (extraVisible === undefined) {
@@ -642,18 +665,19 @@ export class Graph {
 		// $inspect(graphic.obj.vertices[2].x);
 
 		$effect(() => {
+			const z = this.z;
 			function* gen() {
 				for (let i = 0; i < graphic.obj.vertices.length; i++) {
 					const v1 = graphic.obj.vertices[i];
 					const v2 = graphic.obj.vertices[i + 1 === graphic.obj.vertices.length ? 0 : i + 1];
 					yield v1.x;
-					yield v1.z;
+					yield z(v1.z);
 					yield v1.y;
 					yield v2.x;
-					yield v2.z;
+					yield z(v2.z);
 					yield v2.y;
 					yield graphic.obj.center.x;
-					yield graphic.obj.center.z;
+					yield z(graphic.obj.center.z);
 					yield graphic.obj.center.y;
 				}
 			}
@@ -693,7 +717,7 @@ export class Graph {
 		$effect(() => {
 			obj.position.set(
 				graphic.obj.x + graphic.obj.width / 2,
-				graphic.obj.z + graphic.obj.height / 2,
+				graphic.obj.z + this.z(graphic.obj.height / 2),
 				graphic.obj.y + graphic.obj.depth / 2
 			);
 		});
@@ -704,7 +728,7 @@ export class Graph {
 			obj.geometry.dispose();
 			obj.geometry = new THREE.BoxGeometry(
 				graphic.obj.width,
-				graphic.obj.height,
+				this.z(graphic.obj.height), // TODO
 				graphic.obj.depth
 			);
 		});
@@ -735,7 +759,7 @@ export class Graph {
 		this.scene.add(obj);
 
 		$effect(() => {
-			obj.position.set(graphic.obj.x, graphic.obj.z, graphic.obj.y);
+			obj.position.set(graphic.obj.x, this.z(graphic.obj.z), graphic.obj.y);
 		});
 		$effect(() => {
 			obj.geometry.dispose();

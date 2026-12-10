@@ -38,8 +38,8 @@ class Triplet {
 		this.z = z;
 	}
 
-	toThreeVector(): THREE.Vector3 {
-		return new THREE.Vector3(this.x, this.z, this.y);
+	toThreeVector(zScale: (val: number) => number = (v) => v): THREE.Vector3 {
+		return new THREE.Vector3(this.x, zScale(this.z), this.y);
 	}
 
 	toPointReactive(): G3D.Point {

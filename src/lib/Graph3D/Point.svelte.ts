@@ -32,8 +32,8 @@ export class Point {
 		this._z = new FlexVal(z);
 	}
 
-	toThreeVector(): THREE.Vector3 {
-		return new THREE.Vector3(this.x, this.z, this.y);
+	toThreeVector(zScale: (val: number) => number = (v) => v): THREE.Vector3 {
+		return new THREE.Vector3(this.x, zScale(this.z), this.y);
 	}
 
 	toPointLike3D(options: Omit<G3D.PointLikeGraphicProps, 'obj'> = {}): G3D.PointLikeGraphic {
