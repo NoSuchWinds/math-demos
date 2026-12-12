@@ -8,7 +8,7 @@
 	import { Rectangle_Bounds } from '$lib/regions';
 	import { Input, NumberInput, SingleSelect } from '@nosuchwinds/unidentified-sv';
 	import { parseXY } from '$lib/formulae';
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	const π = Math.PI;
 
 	const region = new Rectangle_Bounds(0, π, 0, π);
@@ -134,6 +134,10 @@
 	// 		G(() => view === 'both')
 	// 	)
 	// );
+
+	onMount(() => {
+		return () => graph.scene.dispose();
+	});
 </script>
 
 <div class="m-4 flex flex-row gap-4">

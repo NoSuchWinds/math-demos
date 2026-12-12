@@ -98,9 +98,22 @@
 			camera.updateProjectionMatrix();
 		}
 
-		resizeObserver.observe(container, (e) => {
+		const resizeId = resizeObserver.observe(container, (e) => {
 			requestAnimationFrame(onresize);
 		});
+
+		return () => {
+			renderer.dispose();
+			composer.dispose();
+			spot1.dispose();
+			spot2.dispose();
+			controls.dispose();
+			camera.dispose();
+			renderPass.dispose();
+			ssaoPass.dispose();
+			outputPass.dispose();
+			resizeObserver.unobserve(resizeId);
+		};
 	});
 </script>
 

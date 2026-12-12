@@ -5,6 +5,7 @@
 	import * as G3D from '$lib/Graph3D';
 	import { Input, Label, NumberInput } from '@nosuchwinds/unidentified-sv';
 	import { parseXY } from '$lib/formulae';
+	import { onMount } from 'svelte';
 
 	let px = $state(0);
 	let py = $state(0);
@@ -65,6 +66,10 @@
 	// graph.add(
 	// 	new Equation2_1((x, y) => Math.sin(x) * Math.cos(y) + 1).toSurfaceLike3D({ color: C('red') })
 	// );
+
+	onMount(() => {
+		return () => graph.scene.dispose();
+	});
 </script>
 
 <div class="m-4 flex flex-row gap-4">
