@@ -3,8 +3,9 @@
 	import Slide from './Slide.svelte';
 	import * as G2D from '$lib/Graph2D';
 	import * as G3D from '$lib/Graph3D';
-	import LineIntegral from '../demo/lineIntegral/+page.svelte';
 	import NavWidget from './NavWidget.svelte';
+	import TitleSlide from './TitleSlide2.svelte';
+	import LineIntegral from '../demo/lineIntegral/+page.svelte';
 
 	const slides: { slide: Snippet; title: string; image?: string }[] = [
 		{ slide: titleSlide, title: 'Title' },
@@ -15,10 +16,11 @@
 </script>
 
 {#snippet titleSlide()}
-	<Slide class="flex flex-col gap-10 px-[15vw] pt-[30vh]">
+	<!-- <Slide class="flex flex-col gap-10 px-[15vw] pt-[30vh]">
 		<h1 class="text-4xl font-bold">Interactive visualizations of calculus concepts</h1>
 		<div class="text-gray-400">Jane Pauley-DeLapp</div>
-	</Slide>
+	</Slide> -->
+	<TitleSlide />
 {/snippet}
 {#snippet lineIntegral()}
 	<LineIntegral />
