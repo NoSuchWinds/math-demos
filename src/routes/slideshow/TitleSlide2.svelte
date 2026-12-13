@@ -3,6 +3,7 @@
 	import { Equation1_2 } from '$lib/Equation1_2';
 	import { G } from '$lib/FlexVal.svelte';
 	import * as G2D from '$lib/Graph2D';
+	import Slider from '$lib/Slider.svelte';
 	import { convertRange } from '$lib/utils';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
@@ -84,6 +85,7 @@
 	graph2.add(blueTraceProgress.toLineLike2D({ color: C('blue'), thickness: 3 }));
 
 	let container: HTMLDivElement;
+	let phiDragging = $state(false);
 
 	function reset() {
 		phi = 0;
@@ -95,17 +97,19 @@
 		let prevFrame = NaN;
 		function animate(t: number) {
 			const elapsed = (isNaN(prevFrame) ? 16 : t - prevFrame) / 1000;
-			phi += elapsed * radPerSec;
-			if (phi >= Math.PI / 2) reset();
+			if (!phiDragging) {
+				phi += elapsed * radPerSec;
+				if (phi >= Math.PI / 2) reset();
+			}
 			requestAnimationFrame(animate);
 		}
 	});
 </script>
 
 <div class="relative h-dvh w-dvw" bind:this={container}>
-	<G2D.Renderer {graph} class="h-full w-full" />
+	<G2D.Renderer {graph} class="h-full w-full" resizeYtoRatio={1} />
 
-	<div class="absolute inset-0 mx-[15vw] mt-[20vh] flex flex-col items-start gap-[5vh]">
+	<div class="absolute inset-0 z-10 mx-[15vw] mt-[20vh] flex flex-col items-start gap-[5vh]">
 		<h1 class="w-fit text-5xl font-bold text-shadow-lg">
 			Interactive visualizations<br />of calculus concepts
 		</h1>
@@ -118,7 +122,7 @@
 			class="w-sm rounded border bg-background shadow-lg"
 			heightFromRatio={1}
 		/>
-		<div class="flex flex-col items-start">
+		<div class="flex flex-col items-start gap-2">
 			<div class="">
 				{@html convertLatexToMarkup(`\\phi=${phi.toFixed(2)}`)}
 			</div>
@@ -134,6 +138,15 @@
 					</span>
 				{/if}
 				{@html convertLatexToMarkup(`=${rMax.toFixed(2)}`)}
+			</div>
+			<div class="flex h-8 w-full flex-row items-center">
+				<Slider
+					bind:value={phi}
+					min={0}
+					max={Math.PI / 2}
+					step={0.01}
+					bind:dragging={phiDragging}
+				/>
 			</div>
 		</div>
 	</div>
