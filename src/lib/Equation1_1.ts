@@ -1,7 +1,9 @@
 import { FlexVal, G, type FlexibleValue } from '$lib/FlexVal.svelte';
 import { LineLikeGraphic, type LineLikeGraphicProps } from '$lib/Graph2D';
+import { Equation1_2 } from './Equation1_2';
 import { Equation2_1 } from './Equation2_1';
 import { SurfaceLikeGraphic, type SurfaceLikeGraphicProps } from './Graph3D';
+import { convertRange } from './utils';
 
 export namespace Equation1_1 {
 	export type Eq = (x: number) => number;
@@ -21,17 +23,16 @@ export class Equation1_1 {
 	}
 
 	toEquation2_1(): Equation2_1 {
-		return new Equation2_1(G(() => (x: number, y: number) => this.eq(x) - y));
+		return new Equation2_1((x: number, y: number) => this.eq(x) - y);
+	}
+	toEquation1_2(range: [number, number] = [0, 1]): Equation1_2 {
+		return new Equation1_2((t: number) => {
+			const x = convertRange([0, 1], range, t);
+			return [x, this.eq(x)];
+		});
 	}
 	toLineLike2D(options: Omit<LineLikeGraphicProps, 'obj'> = {}): LineLikeGraphic {
-		// TODO: implement drawing algorithm specifically for Equation1_1 to be more efficient than isoline
-		const opt: LineLikeGraphicProps = Object.assign(options, { obj: this.toEquation2_1() });
+		const opt: LineLikeGraphicProps = Object.assign(options, { obj: this });
 		return new LineLikeGraphic(opt);
 	}
-
-	// toSurfaceLike3D(options: Omit<SurfaceLikeGraphicProps, 'obj'> = {}): SurfaceLikeGraphic {
-	//   const opt: SurfaceLikeGraphicProps = Object.assign(options, { obj: this });
-	//   console.log(opt);
-	//   return new SurfaceLikeGraphic(opt);
-	// }
 }

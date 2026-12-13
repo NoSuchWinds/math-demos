@@ -34,6 +34,14 @@ import { DraggablePoint } from './interactables/DraggablePoint';
 import { ValueDisplay2_1 } from './interactables/ValueDisplay2_1';
 import { MoveableRectangle } from './interactables/MoveableRectangle';
 import { MoveableCircle } from './interactables/MoveableCircle';
+import {
+	MoveableVerticalLine,
+	type MoveableVerticalLineProps
+} from './interactables/MoveableVerticalLine';
+import {
+	MoveableHorizontalLine,
+	type MoveableHorizontalLineProps
+} from './interactables/MoveableHorizontalLine';
 
 type VisualObject =
 	| PointLikeGraphic
@@ -42,7 +50,13 @@ type VisualObject =
 	| EquationColorMap
 	| CompoundObject
 	| VectorFieldVisualizer;
-type Interactable = DraggablePoint | ValueDisplay2_1 | MoveableRectangle | MoveableCircle;
+type Interactable =
+	| DraggablePoint
+	| ValueDisplay2_1
+	| MoveableRectangle
+	| MoveableCircle
+	| MoveableVerticalLine
+	| MoveableHorizontalLine;
 
 export {
 	Renderer,
@@ -95,5 +109,9 @@ export {
 	ValueDisplay2_1,
 	MoveableRectangle,
 	MoveableCircle,
+	MoveableVerticalLine,
+	type MoveableVerticalLineProps,
+	MoveableHorizontalLine,
+	type MoveableHorizontalLineProps,
 	type Interactable
 };

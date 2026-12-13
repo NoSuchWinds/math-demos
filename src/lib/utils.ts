@@ -27,3 +27,28 @@ export function convertRange(
 	const progress = (input - inputRange[0]) / (inputRange[1] - inputRange[0]);
 	return outputRange[0] + progress * (outputRange[1] - outputRange[0]);
 }
+
+/**
+ * Stringifies a number to `fractionDigits` decimal points, or fewer if necessary.
+ * @param num Number to parse
+ * @param fractionDigits Digits after the decimal point (default: 2)
+ * @param includeLatex If true, output includes "\\approx" or "=" depending on whether the stringified output is approximate (default: false)
+ * @example approx(1.125, 2)  // "1.13"
+ * @example approx(1.1, 2)  // "1.1"
+ * @example approx(1, 2, true)  // "= 1"
+ * @example approx(Math.PI, 1, true) // "\\approx 3.1"
+ */
+export function approx(
+	num: number,
+	fractionDigits: number = 2,
+	includeLatex: boolean = false
+): string {
+	let result: string;
+	const fixed = num.toFixed(fractionDigits);
+	if (num.toString().length < fixed.length) result = num.toString();
+	else result = fixed;
+	if (includeLatex) {
+		result = (parseFloat(result) === num ? '= ' : '\\approx ') + result;
+	}
+	return result;
+}
