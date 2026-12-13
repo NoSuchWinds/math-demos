@@ -472,12 +472,12 @@ export class Graph2DLayer {
 
 	fillPolygon(points: Point[], color: string) {
 		if (!this.cvs || !this.ctx) throw new Error('No canvas');
-		const start = points.shift();
+		const start = points[0];
 		if (!start) return;
 		this.ctx.fillStyle = color;
 		this.ctx.beginPath();
 		this.ctx.moveTo(this.parent.cartToPxX(start.x), this.parent.cartToPxY(start.y));
-		for (let i = 0; i < points.length; i++) {
+		for (let i = 1; i < points.length; i++) {
 			this.ctx.lineTo(this.parent.cartToPxX(points[i].x), this.parent.cartToPxY(points[i].y));
 		}
 		this.ctx.fill();
