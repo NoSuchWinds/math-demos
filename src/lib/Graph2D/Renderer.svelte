@@ -5,6 +5,11 @@
 		class?: string;
 	} & (
 		| {
+				resizeXtoRatio?: number;
+				moveableView?: boolean;
+		  }
+		| {
+				resizeYtoRatio?: number;
 				moveableView?: boolean;
 		  }
 		| {
@@ -74,6 +79,22 @@
 			const height = entry.borderBoxSize[0].blockSize;
 			recalculate(width, height);
 		});
+
+		setTimeout(() => {
+			if ('resizeXtoRatio' in restProps && restProps.resizeXtoRatio !== undefined) {
+				const currentRatio = graph.cartToPxLengthY(1) / graph.cartToPxLengthX(1);
+				const targetWidth = graph.bounds.width / currentRatio / restProps.resizeXtoRatio;
+				const extraWidth = (targetWidth - graph.bounds.width) / 2;
+				graph.bounds.right += extraWidth;
+				graph.bounds.left -= extraWidth;
+			} else if ('resizeYtoRatio' in restProps && restProps.resizeYtoRatio !== undefined) {
+				const currentRatio = graph.cartToPxLengthY(1) / graph.cartToPxLengthX(1);
+				const targetHeight = (graph.bounds.height * currentRatio) / restProps.resizeYtoRatio;
+				const extraHeight = (targetHeight - graph.bounds.height) / 2;
+				graph.bounds.top += extraHeight;
+				graph.bounds.bottom -= extraHeight;
+			}
+		}, 0);
 
 		recalculateSize = () => {
 			const bbox = container.getBoundingClientRect();
