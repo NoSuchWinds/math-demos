@@ -4,13 +4,20 @@
 		min: number;
 		max: number;
 		step?: number;
+		dragging?: boolean;
 	};
 </script>
 
 <script lang="ts">
 	import { cn } from './utils';
 
-	let { value = $bindable(), min, max, step = 0.1 }: SliderProps = $props();
+	let {
+		value = $bindable(),
+		min,
+		max,
+		step = 0.1,
+		dragging = $bindable(false)
+	}: SliderProps = $props();
 
 	let minDisplay: string = $derived.by(() => {
 		const twoPlaces = min.toFixed(2);
@@ -24,7 +31,6 @@
 	});
 
 	let track: HTMLDivElement;
-	let dragging = $state(false);
 
 	function setValue(newVal: number) {
 		if (isNaN(newVal)) return;
