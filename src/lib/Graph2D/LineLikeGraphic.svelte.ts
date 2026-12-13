@@ -12,6 +12,7 @@ import {
 import { Equation2_1 } from '$lib/Equation2_1';
 import type { Equation1_2 } from '$lib/Equation1_2';
 import type { Equation2_2 } from '$lib/Equation2_2';
+import { Equation1_1 } from '$lib/Equation1_1';
 
 export type LineStyle = 'solid' | 'dashed' | 'dotted';
 
@@ -25,7 +26,8 @@ export type LineLikeGraphicObj =
 	| Rectangle
 	| Equation1_2
 	| Circle
-	| Equation2_2;
+	| Equation2_2
+	| Equation1_1;
 
 export type LineLikeGraphicProps = {
 	obj: LineLikeGraphicObj;

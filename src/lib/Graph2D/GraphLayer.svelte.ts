@@ -24,6 +24,7 @@ import {
 import { Equation1_2 } from '$lib/Equation1_2';
 import { renderParametric2 } from '$lib/parametric';
 import { Equation2_2 } from '$lib/Equation2_2';
+import { Equation1_1 } from '$lib/Equation1_1';
 
 export class Graph2DLayer {
 	parent: Graph;
@@ -130,6 +131,12 @@ export class Graph2DLayer {
 				this.drawParametricEq(obj.obj, obj.color.toHex(obj.opacity), obj.thickness);
 			} else if (obj.obj instanceof Equation2_2) {
 				this.drawVectorField(obj.obj, obj.color.toHex(obj.opacity), obj.thickness);
+			} else if (obj.obj instanceof Equation1_1) {
+				this.drawParametricEq(
+					obj.obj.toEquation1_2([this.parent.bounds.xMin, this.parent.bounds.xMax]),
+					obj.color.toHex(obj.opacity),
+					obj.thickness
+				);
 			} else {
 				obj.obj;
 			}
