@@ -229,90 +229,98 @@
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G3D.Renderer graph={g3} class="h-full w-full" offsetRight={320} />
 
-	<GlassPane class="absolute top-4 right-4 bottom-4 w-xs overflow-y-scroll ">
-		<div class="flex min-h-full flex-col gap-4">
-			<div class="flex flex-row items-center gap-2">
-				{@html convertLatexToMarkup('f(x,y)=')}
-				<Input bind:value={fStr} />
-			</div>
+	<div
+		class="pointer-events-none absolute inset-4 grid grid-cols-[1fr_320px] gap-4 *:pointer-events-auto"
+	>
+		<GlassPane class="self-end justify-self-end">
+			<G3D.ZScaleSlider graph={g3} class="" />
+		</GlassPane>
 
-			<div class="flex flex-col gap-2">
-				<div class="flex flex-row gap-2">
-					<div class="self-center">
-						{@html convertLatexToMarkup('\\vec{C}(t)=')}
+		<GlassPane class="overflow-y-scroll ">
+			<div class="flex min-h-full flex-col gap-4">
+				<div class="flex flex-row items-center gap-2">
+					{@html convertLatexToMarkup('f(x,y)=')}
+					<Input bind:value={fStr} />
+				</div>
+
+				<div class="flex flex-col gap-2">
+					<div class="flex flex-row gap-2">
+						<div class="self-center">
+							{@html convertLatexToMarkup('\\vec{C}(t)=')}
+						</div>
+						<div class="w-1 border-y border-l border-black"></div>
+						<div class="flex grow flex-col gap-1">
+							<Input size="sm" bind:value={pathStrX} />
+							<Input size="sm" bind:value={pathStrY} />
+						</div>
+						<div class="w-1 border-y border-r border-black"></div>
 					</div>
-					<div class="w-1 border-y border-l border-black"></div>
-					<div class="flex grow flex-col gap-1">
-						<Input size="sm" bind:value={pathStrX} />
-						<Input size="sm" bind:value={pathStrY} />
+
+					<div class="gap flex flex-row items-center gap-2">
+						<NumberInput
+							bind:value={tMin}
+							min={-100}
+							max={100}
+							altStep={0.1}
+							stringify={{ fractionDigits: 2 }}
+							size="sm"
+						/>
+						{@html convertLatexToMarkup('\\le t\\le')}
+						<NumberInput
+							bind:value={tMax}
+							min={-100}
+							max={100}
+							altStep={0.1}
+							stringify={{ fractionDigits: 2 }}
+							size="sm"
+						/>
 					</div>
-					<div class="w-1 border-y border-r border-black"></div>
 				</div>
 
-				<div class="gap flex flex-row items-center gap-2">
-					<NumberInput
-						bind:value={tMin}
-						min={-100}
-						max={100}
-						altStep={0.1}
-						stringify={{ fractionDigits: 2 }}
-						size="sm"
-					/>
-					{@html convertLatexToMarkup('\\le t\\le')}
-					<NumberInput
-						bind:value={tMax}
-						min={-100}
-						max={100}
-						altStep={0.1}
-						stringify={{ fractionDigits: 2 }}
-						size="sm"
+				<div class="flex flex-row items-center gap-4">
+					<div class="">
+						{@html convertLatexToMarkup(`t=${t.toFixed(2)}`)}
+					</div>
+					<Slider
+						bind:value={t}
+						min={tMin}
+						max={tMax}
+						step={mode === 'continuous' ? 0.01 : (tMax - tMin) / N}
 					/>
 				</div>
-			</div>
 
-			<div class="flex flex-row items-center gap-4">
-				<div class="">
-					{@html convertLatexToMarkup(`t=${t.toFixed(2)}`)}
-				</div>
-				<Slider
-					bind:value={t}
-					min={tMin}
-					max={tMax}
-					step={mode === 'continuous' ? 0.01 : (tMax - tMin) / N}
+				<ButtonsSelectOne.Root bind:value={mode}>
+					<ButtonsSelectOne.Item value="riemann" class="not-aria-pressed:bg-background">
+						Riemann sum
+					</ButtonsSelectOne.Item>
+					<ButtonsSelectOne.Item value="continuous" class="not-aria-pressed:bg-background">
+						Continuous
+					</ButtonsSelectOne.Item>
+				</ButtonsSelectOne.Root>
+
+				{#if mode === 'riemann'}
+					<div class="flex flex-row items-center gap-4">
+						<div class="flex flex-col">
+							{@html convertLatexToMarkup(`N=${N}`)}
+							<div class="invisible h-0" aria-hidden="true">
+								{@html convertLatexToMarkup(`N=${nMax}`)}
+							</div>
+						</div>
+						<Slider bind:value={N} min={nMin} max={nMax} step={1} />
+					</div>
+				{/if}
+
+				<G2D.Renderer
+					graph={g2}
+					moveableView={true}
+					class="mt-auto aspect-square overflow-clip rounded-md border bg-background/50 backdrop-blur-sm"
+				/>
+
+				<G2D.Renderer
+					graph={g_unwrap}
+					class="aspect-square overflow-clip rounded-md border bg-background/50 backdrop-blur-sm"
 				/>
 			</div>
-
-			<ButtonsSelectOne.Root bind:value={mode}>
-				<ButtonsSelectOne.Item value="riemann" class="not-aria-pressed:bg-background">
-					Riemann sum
-				</ButtonsSelectOne.Item>
-				<ButtonsSelectOne.Item value="continuous" class="not-aria-pressed:bg-background">
-					Continuous
-				</ButtonsSelectOne.Item>
-			</ButtonsSelectOne.Root>
-
-			{#if mode === 'riemann'}
-				<div class="flex flex-row items-center gap-4">
-					<div class="flex flex-col">
-						{@html convertLatexToMarkup(`N=${N}`)}
-						<div class="invisible h-0" aria-hidden="true">
-							{@html convertLatexToMarkup(`N=${nMax}`)}
-						</div>
-					</div>
-					<Slider bind:value={N} min={nMin} max={nMax} step={1} />
-				</div>
-			{/if}
-
-			<G2D.Renderer
-				graph={g2}
-				moveableView={true}
-				class="mt-auto aspect-square overflow-clip rounded-md border bg-background/50 backdrop-blur-sm"
-			/>
-
-			<G2D.Renderer
-				graph={g_unwrap}
-				class="aspect-square overflow-clip rounded-md border bg-background/50 backdrop-blur-sm"
-			/>
-		</div>
-	</GlassPane>
+		</GlassPane>
+	</div>
 </div>
