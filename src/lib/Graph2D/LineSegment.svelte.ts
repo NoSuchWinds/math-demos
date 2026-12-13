@@ -1,27 +1,27 @@
 import { type FlexibleValue, FlexVal, type GetSet, gsValue } from '$lib/FlexVal.svelte';
 import { type Vec2, V2 } from '$lib/vec.svelte';
-import { Point } from './';
+import * as G2D from '.';
 
 export type LineSegment = LineSegmentPoints | LineSegmentValues;
 
 export class LineSegmentPoints {
-	private _p1: FlexVal<Point>;
-	private _p2: FlexVal<Point>;
+	private _p1: FlexVal<G2D.Point>;
+	private _p2: FlexVal<G2D.Point>;
 
-	get p1(): Point {
+	get p1(): G2D.Point {
 		return this._p1.val;
 	}
-	set p1(val: Point) {
+	set p1(val: G2D.Point) {
 		this._p1.val = val;
 	}
-	get p2(): Point {
+	get p2(): G2D.Point {
 		return this._p2.val;
 	}
-	set p2(val: Point) {
+	set p2(val: G2D.Point) {
 		this._p2.val = val;
 	}
 
-	constructor(p1: FlexibleValue<Point>, p2: FlexibleValue<Point>) {
+	constructor(p1: FlexibleValue<G2D.Point>, p2: FlexibleValue<G2D.Point>) {
 		this._p1 = new FlexVal(p1);
 		this._p2 = new FlexVal(p2);
 	}
@@ -53,6 +53,11 @@ export class LineSegmentPoints {
 
 	toVec2(): Vec2 {
 		return V2(this.dx, this.dy);
+	}
+
+	toLineLike2D(options: Omit<G2D.LineLikeGraphicProps, 'obj'> = {}): G2D.LineLikeGraphic {
+		const opt = Object.assign(options, { obj: this });
+		return new G2D.LineLikeGraphic(opt);
 	}
 }
 
@@ -99,11 +104,11 @@ export class LineSegmentValues {
 		this._y2 = new FlexVal(y2);
 	}
 
-	get p1(): Point {
-		return new Point(this.x1, this.y1);
+	get p1(): G2D.Point {
+		return new G2D.Point(this.x1, this.y1);
 	}
-	get p2(): Point {
-		return new Point(this.x2, this.y2);
+	get p2(): G2D.Point {
+		return new G2D.Point(this.x2, this.y2);
 	}
 
 	get dx(): number {
@@ -120,5 +125,10 @@ export class LineSegmentValues {
 
 	toVec2(): Vec2 {
 		return V2(this.dx, this.dy);
+	}
+
+	toLineLike2D(options: Omit<G2D.LineLikeGraphicProps, 'obj'> = {}): G2D.LineLikeGraphic {
+		const opt = Object.assign(options, { obj: this });
+		return new G2D.LineLikeGraphic(opt);
 	}
 }
