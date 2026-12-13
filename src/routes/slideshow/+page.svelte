@@ -5,25 +5,36 @@
 	import * as G3D from '$lib/Graph3D';
 	import NavWidget from './NavWidget.svelte';
 	import TitleSlide from './TitleSlide2.svelte';
+	import Riemann2D from '../demo/riemann2d/+page.svelte';
+	import Riemann3D from '../demo/riemann3d/+page.svelte';
 	import LineIntegral from '../demo/lineIntegral/+page.svelte';
+	import Partials from '../demo/partials/+page.svelte';
 
 	const slides: { slide: Snippet; title: string; image?: string }[] = [
 		{ slide: titleSlide, title: 'Title' },
-		{ slide: lineIntegral, title: 'Line integral' }
+		{ slide: riemann2d, title: '2D Riemann sum' },
+		{ slide: riemann3d, title: '3D Riemann sum' },
+		{ slide: lineIntegral, title: 'Line integral' },
+		{ slide: partials, title: 'Partials' }
 	];
 
 	let slideNum: number = $state(0);
 </script>
 
 {#snippet titleSlide()}
-	<!-- <Slide class="flex flex-col gap-10 px-[15vw] pt-[30vh]">
-		<h1 class="text-4xl font-bold">Interactive visualizations of calculus concepts</h1>
-		<div class="text-gray-400">Jane Pauley-DeLapp</div>
-	</Slide> -->
 	<TitleSlide />
+{/snippet}
+{#snippet riemann2d()}
+	<Riemann2D />
+{/snippet}
+{#snippet riemann3d()}
+	<Riemann3D />
 {/snippet}
 {#snippet lineIntegral()}
 	<LineIntegral />
+{/snippet}
+{#snippet partials()}
+	<Partials />
 {/snippet}
 
 {@render slides[slideNum].slide?.()}
