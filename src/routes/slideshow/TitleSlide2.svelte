@@ -126,11 +126,11 @@
 				{@html convertLatexToMarkup('r_{max}=')}
 				{#if phi <= cornerPhi}
 					<span class="text-red-500">
-						{@html convertLatexToMarkup('\\frac{\\cos(\\phi)}{a}')}
+						{@html convertLatexToMarkup('\\frac{a}{\\cos(\\phi)}')}
 					</span>
 				{:else}
 					<span class="text-blue-500">
-						{@html convertLatexToMarkup('\\frac{\\sin(\\phi)}{a}')}
+						{@html convertLatexToMarkup('\\frac{a}{\\sin(\\phi)}')}
 					</span>
 				{/if}
 				{@html convertLatexToMarkup(`=${rMax.toFixed(2)}`)}
