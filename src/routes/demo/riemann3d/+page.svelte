@@ -19,6 +19,7 @@
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
 	import { X } from '@nosuchwinds/unidentified-sv/icons';
+	import { approx } from '$lib/utils';
 	const π = Math.PI;
 
 	const region = new Rectangle_Bounds(0, π, 0, π);
@@ -176,25 +177,29 @@
 				</div>
 				<div class="flex flex-col gap-2">
 					{@html convertLatexToMarkup(
-						`\\Delta x = \\frac{x_{\\mathrm{max}}-x_{\\mathrm{min}}}{${numSegmentsX}} \\approx ${((region.xMax - region.xMin) / numSegmentsX).toFixed(2)}`
+						`\\Delta x = \\frac{x_{\\mathrm{max}}-x_{\\mathrm{min}}}{${numSegmentsX}} ${approx((region.xMax - region.xMin) / numSegmentsX, 2, true)}`
 					)}
 					{@html convertLatexToMarkup(
-						`\\Delta y = \\frac{y_{\\mathrm{max}}-y_{\\mathrm{min}}}{${numSegmentsY}} \\approx ${((region.yMax - region.yMin) / numSegmentsY).toFixed(2)}`
+						`\\Delta y = \\frac{y_{\\mathrm{max}}-y_{\\mathrm{min}}}{${numSegmentsY}} ${approx((region.yMax - region.yMin) / numSegmentsY, 2, true)}`
 					)}
 					{@html convertLatexToMarkup(`X_i=x_{\\mathrm{min}}+i\\Delta x`)}
 					{@html convertLatexToMarkup(`Y_y=y_{\\mathrm{min}}+y\\Delta y`)}
 					{@html convertLatexToMarkup(
-						`\\sum_{i=0}^{${numSegmentsX}} \\sum_{j=0}^{${numSegmentsY}} f(X_i,Y_j) \\Delta x \\Delta y \\approx ${(() => {
-							const dx = (region.xMax - region.xMin) / numSegmentsX;
-							const dy = (region.yMax - region.yMin) / numSegmentsY;
-							let result = 0;
-							for (let i = 0; i < numSegmentsX; i++) {
-								for (let j = 0; j < numSegmentsY; j++) {
-									result += fn.eq(region.xMin + i * dx, region.yMin + i * dy) * dx * dy;
+						`\\sum_{i=0}^{${numSegmentsX}} \\sum_{j=0}^{${numSegmentsY}} f(X_i,Y_j) \\Delta x \\Delta y ${approx(
+							(() => {
+								const dx = (region.xMax - region.xMin) / numSegmentsX;
+								const dy = (region.yMax - region.yMin) / numSegmentsY;
+								let result = 0;
+								for (let i = 0; i < numSegmentsX; i++) {
+									for (let j = 0; j < numSegmentsY; j++) {
+										result += fn.eq(region.xMin + i * dx, region.yMin + i * dy) * dx * dy;
+									}
 								}
-							}
-							return result;
-						})().toFixed(2)}`
+								return result;
+							})(),
+							2,
+							true
+						)}`
 					)}
 				</div>
 			</div>
