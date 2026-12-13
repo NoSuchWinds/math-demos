@@ -218,6 +218,54 @@
 					<MoveableRectangleRenderer {graph} {interactable} />
 				{:else if interactable instanceof G2D.MoveableCircle}
 					<MoveableCircleRenderer {graph} {interactable} />
+				{:else if interactable instanceof G2D.MoveableVerticalLine}
+					<!-- svelte-ignore a11y_no_static_element_interactions -->
+					<div
+						class="absolute h-full w-1 -translate-x-1/2 cursor-ew-resize"
+						style="left: {graph.cartToPxX(interactable.obj.x)}px;"
+						onmousedown={(e) => {
+							e.preventDefault();
+							const downPx = e.clientX;
+							const downCart = interactable.obj.x;
+
+							document.addEventListener('mousemove', handleMove);
+							document.addEventListener(
+								'mouseup',
+								() => document.removeEventListener('mousemove', handleMove),
+								{ once: true }
+							);
+
+							function handleMove(e: MouseEvent) {
+								const dx = e.clientX - downPx;
+								(interactable as G2D.MoveableVerticalLine).obj.x =
+									downCart + graph.pxToCartLengthX(dx);
+							}
+						}}
+					></div>
+				{:else if interactable instanceof G2D.MoveableHorizontalLine}
+					<!-- svelte-ignore a11y_no_static_element_interactions -->
+					<div
+						class="absolute h-1 w-full -translate-y-1/2 cursor-ns-resize"
+						style="top: {graph.cartToPxY(interactable.obj.y)}px;"
+						onmousedown={(e) => {
+							e.preventDefault();
+							const downPx = e.clientY;
+							const downCart = interactable.obj.y;
+
+							document.addEventListener('mousemove', handleMove);
+							document.addEventListener(
+								'mouseup',
+								() => document.removeEventListener('mousemove', handleMove),
+								{ once: true }
+							);
+
+							function handleMove(e: MouseEvent) {
+								const dx = e.clientY - downPx;
+								(interactable as G2D.MoveableHorizontalLine).obj.y =
+									downCart - graph.pxToCartLengthX(dx);
+							}
+						}}
+					></div>
 				{/if}
 			{/if}
 		{/each}

@@ -1,5 +1,5 @@
 import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
-import { type LineLikeGraphicProps, LineLikeGraphic } from './LineLikeGraphic.svelte';
+import * as G2D from '$lib/Graph2D';
 
 export class VerticalLine {
 	private _x: FlexVal<number>;
@@ -14,8 +14,14 @@ export class VerticalLine {
 		this._x = new FlexVal(x);
 	}
 
-	toLineLike2D(options: Omit<LineLikeGraphicProps, 'obj'> = {}): LineLikeGraphic {
-		const opt: LineLikeGraphicProps = Object.assign(options, { obj: this });
-		return new LineLikeGraphic(opt);
+	toLineLike2D(options: Omit<G2D.LineLikeGraphicProps, 'obj'> = {}): G2D.LineLikeGraphic {
+		const opt: G2D.LineLikeGraphicProps = Object.assign(options, { obj: this });
+		return new G2D.LineLikeGraphic(opt);
+	}
+	toInteractable(
+		options: Omit<G2D.MoveableVerticalLineProps, 'obj'> = {}
+	): G2D.MoveableVerticalLine {
+		const opt = Object.assign(options, { obj: this });
+		return new G2D.MoveableVerticalLine(opt);
 	}
 }
