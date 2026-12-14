@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { type Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import Slide from './Slide.svelte';
 	import * as G2D from '$lib/Graph2D';
 	import * as G3D from '$lib/Graph3D';
@@ -9,6 +9,7 @@
 	import Riemann3D from '../demo/riemann3d/+page.svelte';
 	import LineIntegral from '../demo/lineIntegral/+page.svelte';
 	import Partials from '../demo/partials/+page.svelte';
+	import { goto } from '$app/navigation';
 
 	const slides: { slide: Snippet; title: string; image?: string }[] = [
 		{ slide: titleSlide, title: 'Title' },
@@ -18,7 +19,31 @@
 		{ slide: partials, title: 'Partials' }
 	];
 
-	let slideNum: number = $state(0);
+	let slideNum: number = $state(NaN);
+
+	onMount(() => {
+		const params = new URLSearchParams(window.location.search);
+		const querySlide = params.get('slide');
+		if (querySlide !== null && !isNaN(parseInt(querySlide))) slideNum = parseInt(querySlide);
+		else slideNum = 0;
+
+		$effect(() => {
+			const querySlide = params.get('slide');
+			if (querySlide !== null && !isNaN(parseInt(querySlide))) slideNum = parseInt(querySlide);
+		});
+
+		$effect(() => {
+			params.set('slide', slideNum.toString());
+			const newUrl =
+				window.location.protocol +
+				'//' +
+				window.location.host +
+				window.location.pathname +
+				'?' +
+				params.toString();
+			goto(newUrl);
+		});
+	});
 </script>
 
 {#snippet titleSlide()}
@@ -37,6 +62,6 @@
 	<Partials />
 {/snippet}
 
-{@render slides[slideNum].slide?.()}
+{@render slides[slideNum]?.slide?.()}
 
 <NavWidget {slides} bind:slideNum />
