@@ -20,10 +20,10 @@
 		{ slide: goal, title: 'Goal' },
 		{ slide: riemann2d, title: '1D Riemann sum' },
 		{ slide: riemann3d, title: '2D Riemann sum' },
-		{ slide: substitution, title: '2D substitution' },
 		{ slide: lineIntegral, title: 'Line integral' },
 		{ slide: vecField, title: 'Vector field' },
-		{ slide: partials, title: 'Partials' }
+		{ slide: partials, title: 'Partials' },
+		{ slide: substitution, title: '2D substitution' }
 	];
 
 	let slideNum: number = $state(NaN);
