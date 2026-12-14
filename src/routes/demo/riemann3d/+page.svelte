@@ -123,7 +123,7 @@
 		<GlassPane class="col-start-2 overflow-y-scroll">
 			<div class="flex flex-col gap-4">
 				<div class="flex flex-row items-center gap-2">
-					{@html convertLatexToMarkup('f(x)=')}
+					{@html convertLatexToMarkup('f(x,y)=')}
 					<Input bind:value={eqStr} />
 				</div>
 				<div class="flex flex-col gap-2">
