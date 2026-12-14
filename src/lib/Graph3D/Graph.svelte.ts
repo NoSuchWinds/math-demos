@@ -307,11 +307,9 @@ export class Graph {
 				25
 			);
 			if (abort) {
-				// TODO: because of the other $effect below, if `graphic.visible` changes from false to true
-				// while the NaN condition is true, the object will re-appear.
 				obj.visible = false;
 				return;
-			} else obj.visible = true;
+			} else obj.visible = graphic.visible && (extraVisible?.() ?? true);
 			obj.geometry = newGeometry;
 		});
 		if (extraVisible === undefined) {
@@ -361,7 +359,7 @@ export class Graph {
 			if (abort) {
 				obj.visible = false;
 				return;
-			} else obj.visible = true;
+			} else obj.visible = graphic.visible && (extraVisible?.() ?? true);
 			obj.geometry = newGeometry;
 		});
 		if (extraVisible === undefined) {
@@ -398,7 +396,7 @@ export class Graph {
 				obj.geometry = new LineGeometry();
 				obj.visible = false;
 				return;
-			} else obj.visible = true;
+			} else obj.visible = graphic.visible && (extraVisible?.() ?? true);
 			const points = graphic.obj.geometry.map((e) => e.toThreeVector(this.z));
 			obj.geometry.setFromPoints(points);
 		});
@@ -435,7 +433,7 @@ export class Graph {
 			) {
 				obj.visible = false;
 				return;
-			} else obj.visible = true;
+			} else obj.visible = graphic.visible && (extraVisible?.() ?? true);
 			const curve = new THREE.CurvePath<THREE.Vector3>();
 			for (let i = 0; i < graphic.obj.geometry.length - 1; i++) {
 				const p1 = graphic.obj.geometry[i];
@@ -480,7 +478,7 @@ export class Graph {
 			if (points.some((point) => point.some(isNaN))) {
 				obj.visible = false;
 				return;
-			} else obj.visible = true;
+			} else obj.visible = graphic.visible && (extraVisible?.() ?? true);
 			const curve = new THREE.CurvePath<THREE.Vector3>();
 			for (let i = 0; i < points.length - 1; i++) {
 				const p1 = points[i];
@@ -572,7 +570,7 @@ export class Graph {
 			if ([p1.x, p1.y, p1.z, p2.x, p2.y, p2.z].some(isNaN)) {
 				obj.visible = false;
 				return;
-			} else obj.visible = true;
+			} else obj.visible = graphic.visible && (extraVisible?.() ?? true);
 			obj.geometry = new THREE.TubeGeometry(curve, 1, 0.02 * graphic.thickness);
 		});
 		if (extraVisible === undefined) {
@@ -611,7 +609,7 @@ export class Graph {
 			if (graphic.obj.pos.hasNaN() || graphic.obj.dir.hasNaN()) {
 				tubeObj.visible = false;
 				return;
-			} else tubeObj.visible = true;
+			} else tubeObj.visible = graphic.visible && (extraVisible?.() ?? true);
 			const norm = Math.sqrt(
 				graphic.obj.dir.x ** 2 + graphic.obj.dir.y ** 2 + this.z(graphic.obj.dir.z) ** 2
 			);
@@ -645,16 +643,18 @@ export class Graph {
 			if (graphic.obj.pos.hasNaN() || graphic.obj.dir.hasNaN()) {
 				coneObj.visible = false;
 				return;
-			} else coneObj.visible = true;
+			} else coneObj.visible = graphic.visible && (extraVisible?.() ?? true);
 			coneObj.geometry = new THREE.ConeGeometry(coneRadius(), coneHeight(), 16);
 		});
 		if (extraVisible === undefined) {
 			$effect(() => {
 				tubeObj.visible = graphic.visible;
+				coneObj.visible = graphic.visible;
 			});
 		} else {
 			$effect(() => {
 				tubeObj.visible = graphic.visible && extraVisible();
+				coneObj.visible = graphic.visible && extraVisible();
 			});
 		}
 
@@ -699,7 +699,7 @@ export class Graph {
 			) {
 				obj.visible = false;
 				return;
-			} else obj.visible = true;
+			} else obj.visible = graphic.visible && (extraVisible?.() ?? true);
 			// TODO: this doesn't consider zScale
 			obj.geometry = new THREE.PlaneGeometry(graphic.obj.width, graphic.obj.height);
 		});
@@ -758,7 +758,7 @@ export class Graph {
 			if (graphic.obj.vertices.some((e) => e.hasNaN())) {
 				obj.visible = false;
 				return;
-			} else obj.visible = true;
+			} else obj.visible = graphic.visible && (extraVisible?.() ?? true);
 			obj.geometry = geometry;
 		});
 
@@ -797,7 +797,7 @@ export class Graph {
 			if (isNaN(graphic.obj.width) || isNaN(graphic.obj.height) || isNaN(graphic.obj.depth)) {
 				obj.visible = false;
 				return;
-			} else obj.visible = true;
+			} else obj.visible = graphic.visible && (extraVisible?.() ?? true);
 			obj.geometry = new THREE.BoxGeometry(
 				graphic.obj.width,
 				this.z(graphic.obj.height), // TODO: this only works if `z` is a linear function (which it is for now)
@@ -839,7 +839,7 @@ export class Graph {
 			if (graphic.obj.hasNaN()) {
 				obj.visible = false;
 				return;
-			} else obj.visible = true;
+			} else obj.visible = graphic.visible && (extraVisible?.() ?? true);
 			obj.geometry = new THREE.SphereGeometry(0.03 * graphic.size);
 		});
 		if (extraVisible === undefined) {
