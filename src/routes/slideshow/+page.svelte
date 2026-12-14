@@ -13,6 +13,8 @@
 
 	const slides: { slide: Snippet; title: string; image?: string }[] = [
 		{ slide: titleSlide, title: 'Title' },
+		{ slide: desmosRiemann, title: 'Desmos' },
+		{ slide: architecture, title: 'Architecture' },
 		{ slide: riemann2d, title: '2D Riemann sum' },
 		{ slide: riemann3d, title: '3D Riemann sum' },
 		{ slide: lineIntegral, title: 'Line integral' },
@@ -48,6 +50,33 @@
 
 {#snippet titleSlide()}
 	<TitleSlide />
+{/snippet}
+{#snippet desmosRiemann()}
+	<Slide class="relative">
+		<div class="absolute top-0 left-0">
+			<div
+				class="rounded-br-xl bg-background px-6 py-3 text-4xl font-bold shadow-[0_0_16px_16px] shadow-background"
+			>
+				Desmos: great, but limited.
+			</div>
+		</div>
+		<iframe
+			src="https://www.desmos.com/3d/axl4s3yzjj"
+			frameborder="0"
+			class="h-full w-full"
+			title="Riemann sum 3D | Desmos"
+		></iframe>
+	</Slide>
+{/snippet}
+{#snippet architecture()}
+	<Slide class="px-[10vw] pt-[10vh]">
+		<h1 class="mb-8 text-5xl font-bold">Architecture</h1>
+		<ul class="list-inside list-disc space-y-2 pl-2 text-2xl">
+			<li>Svelte + SvelteKit with Vite</li>
+			<li>HTML Canvas API for 2D</li>
+			<li>THREE.js for 3D</li>
+		</ul>
+	</Slide>
 {/snippet}
 {#snippet riemann2d()}
 	<Riemann2D />
