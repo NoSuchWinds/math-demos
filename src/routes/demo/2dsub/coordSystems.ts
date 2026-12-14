@@ -48,7 +48,7 @@ export const hyperbolic: coordSystem = {
 	vFn: new Equation2_1((x: number, y: number) => Math.sqrt(x * y)),
 	xFnLabel: 'x=ve^u',
 	yFnLabel: 'y=ve^{-u}',
-	uFnLabel: 'u=ln\\sqrt{\\frac{x}{y}}',
+	uFnLabel: 'u=\\ln\\sqrt{\\frac{x}{y}}',
 	vFnLabel: 'v=\\sqrt{xy}',
 	xLabel: 'x',
 	yLabel: 'y',

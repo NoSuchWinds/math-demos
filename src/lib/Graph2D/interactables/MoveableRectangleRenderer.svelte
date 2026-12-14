@@ -24,6 +24,7 @@
 		<div
 			class="absolute h-full w-full cursor-move"
 			onmousedown={(e) => {
+				e.preventDefault();
 				const leftStart = graph.cartToPxX(interactable.obj.left);
 				const rightStart = graph.cartToPxX(interactable.obj.right);
 				const topStart = graph.cartToPxY(interactable.obj.top);
@@ -48,6 +49,7 @@
 		<div
 			class="absolute top-0 h-2 w-full -translate-y-1/2 cursor-ns-resize"
 			onmousedown={(e) => {
+				e.preventDefault();
 				const topStart = graph.cartToPxY(interactable.obj.top);
 				const downY = e.clientY;
 				document.addEventListener('mousemove', moveHandler);
@@ -63,6 +65,7 @@
 		<div
 			class="absolute bottom-0 h-2 w-full translate-y-1/2 cursor-ns-resize"
 			onmousedown={(e) => {
+				e.preventDefault();
 				const bottomStart = graph.cartToPxY(interactable.obj.bottom);
 				const downY = e.clientY;
 				document.addEventListener('mousemove', moveHandler);
@@ -78,6 +81,7 @@
 		<div
 			class="absolute left-0 h-full w-2 -translate-x-1/2 cursor-ew-resize"
 			onmousedown={(e) => {
+				e.preventDefault();
 				const leftStart = graph.cartToPxX(interactable.obj.left);
 				const downX = e.clientX;
 				document.addEventListener('mousemove', moveHandler);
@@ -93,6 +97,7 @@
 		<div
 			class="absolute right-0 h-full w-2 translate-x-1/2 cursor-ew-resize"
 			onmousedown={(e) => {
+				e.preventDefault();
 				const rightStart = graph.cartToPxX(interactable.obj.right);
 				const downX = e.clientX;
 				document.addEventListener('mousemove', moveHandler);
@@ -108,6 +113,7 @@
 		<div
 			class="absolute top-0 right-0 size-3 translate-x-1/2 -translate-y-1/2 cursor-nesw-resize"
 			onmousedown={(e) => {
+				e.preventDefault();
 				const rightStart = graph.cartToPxX(interactable.obj.right);
 				const topStart = graph.cartToPxY(interactable.obj.top);
 				const downX = e.clientX;
@@ -127,6 +133,7 @@
 		<div
 			class="absolute top-0 left-0 size-3 -translate-1/2 cursor-nwse-resize"
 			onmousedown={(e) => {
+				e.preventDefault();
 				const leftStart = graph.cartToPxX(interactable.obj.left);
 				const topStart = graph.cartToPxY(interactable.obj.top);
 				const downX = e.clientX;
@@ -146,6 +153,7 @@
 		<div
 			class="absolute bottom-0 left-0 size-3 -translate-x-1/2 translate-y-1/2 cursor-nesw-resize"
 			onmousedown={(e) => {
+				e.preventDefault();
 				const leftStart = graph.cartToPxX(interactable.obj.left);
 				const bottomStart = graph.cartToPxY(interactable.obj.bottom);
 				const downX = e.clientX;
@@ -165,6 +173,7 @@
 		<div
 			class="absolute right-0 bottom-0 size-3 translate-1/2 cursor-nwse-resize"
 			onmousedown={(e) => {
+				e.preventDefault();
 				const rightStart = graph.cartToPxX(interactable.obj.right);
 				const bottomStart = graph.cartToPxY(interactable.obj.bottom);
 				const downX = e.clientX;
