@@ -294,16 +294,25 @@ export class Graph {
 			const xMax = Math.min(this.bounds.xMax, graphic.clipBox?.xMax ?? Infinity);
 			const yMax = Math.min(this.bounds.yMax, graphic.clipBox?.yMax ?? Infinity);
 			obj.geometry.dispose();
-			obj.geometry = new ParametricGeometry(
+			let abort = false;
+			const newGeometry = new ParametricGeometry(
 				(u: number, v: number, target: THREE.Vector3) => {
 					const x = (xMax - xMin) * u + xMin;
 					const y = (yMax - yMin) * v + yMin;
 					const z = graphic.obj.eq(x, y);
+					if (isNaN(z)) abort = true;
 					target.set(x, this.z(z), y);
 				},
 				25,
 				25
 			);
+			if (abort) {
+				// TODO: because of the other $effect below, if `graphic.visible` changes from false to true
+				// while the NaN condition is true, the object will re-appear.
+				obj.visible = false;
+				return;
+			} else obj.visible = true;
+			obj.geometry = newGeometry;
 		});
 		if (extraVisible === undefined) {
 			$effect(() => {
@@ -337,16 +346,23 @@ export class Graph {
 			const xMax = Math.min(this.bounds.xMax, graphic.clipBox?.xMax ?? Infinity);
 			const yMax = Math.min(this.bounds.yMax, graphic.clipBox?.yMax ?? Infinity);
 			obj.geometry.dispose();
-			obj.geometry = new ParametricGeometry(
+			let abort = false;
+			const newGeometry = new ParametricGeometry(
 				(u: number, v: number, target: THREE.Vector3) => {
 					// const x = (xMax - xMin) * u + xMin;
 					// const y = (yMax - yMin) * v + yMin;
 					const point = graphic.obj.eq(u, v);
+					if (point.some(isNaN)) abort = true;
 					target.set(point[0], this.z(point[2]), point[1]);
 				},
 				25,
 				25
 			);
+			if (abort) {
+				obj.visible = false;
+				return;
+			} else obj.visible = true;
+			obj.geometry = newGeometry;
 		});
 		if (extraVisible === undefined) {
 			$effect(() => {
@@ -375,9 +391,26 @@ export class Graph {
 		this.scene.add(obj);
 
 		$effect(() => {
+			if (
+				graphic.obj.geometry.some((point) => isNaN(point.x) || isNaN(point.y) || isNaN(point.z))
+			) {
+				obj.geometry.dispose();
+				obj.geometry = new LineGeometry();
+				obj.visible = false;
+				return;
+			} else obj.visible = true;
 			const points = graphic.obj.geometry.map((e) => e.toThreeVector(this.z));
 			obj.geometry.setFromPoints(points);
 		});
+		if (extraVisible === undefined) {
+			$effect(() => {
+				obj.visible = graphic.visible;
+			});
+		} else {
+			$effect(() => {
+				obj.visible = graphic.visible && extraVisible();
+			});
+		}
 
 		return () => {
 			this.scene.remove(obj);
@@ -396,13 +429,19 @@ export class Graph {
 		this.scene.add(obj);
 
 		$effect(() => {
+			obj.geometry.dispose();
+			if (
+				graphic.obj.geometry.some((point) => isNaN(point.x) || isNaN(point.y) || isNaN(point.z))
+			) {
+				obj.visible = false;
+				return;
+			} else obj.visible = true;
 			const curve = new THREE.CurvePath<THREE.Vector3>();
 			for (let i = 0; i < graphic.obj.geometry.length - 1; i++) {
 				const p1 = graphic.obj.geometry[i];
 				const p2 = graphic.obj.geometry[i + 1];
 				curve.add(new THREE.LineCurve3(p1.toThreeVector(this.z), p2.toThreeVector(this.z)));
 			}
-			obj.geometry.dispose();
 			obj.geometry = new THREE.TubeGeometry(
 				curve,
 				graphic.obj.geometry.length - 1 + (graphic.obj.geometry.length - 2) * 6,
@@ -437,6 +476,11 @@ export class Graph {
 
 		$effect(() => {
 			const points = renderParametric3(graphic.obj.eq);
+			obj.geometry.dispose();
+			if (points.some((point) => point.some(isNaN))) {
+				obj.visible = false;
+				return;
+			} else obj.visible = true;
 			const curve = new THREE.CurvePath<THREE.Vector3>();
 			for (let i = 0; i < points.length - 1; i++) {
 				const p1 = points[i];
@@ -448,7 +492,6 @@ export class Graph {
 					)
 				);
 			}
-			obj.geometry.dispose();
 			obj.geometry = new THREE.TubeGeometry(
 				curve,
 				points.length - 1 + (points.length - 2) * 6,
@@ -526,6 +569,10 @@ export class Graph {
 
 			const curve = new THREE.LineCurve3(p1, p2);
 			obj.geometry.dispose();
+			if ([p1.x, p1.y, p1.z, p2.x, p2.y, p2.z].some(isNaN)) {
+				obj.visible = false;
+				return;
+			} else obj.visible = true;
 			obj.geometry = new THREE.TubeGeometry(curve, 1, 0.02 * graphic.thickness);
 		});
 		if (extraVisible === undefined) {
@@ -560,6 +607,11 @@ export class Graph {
 		let coneHeight = () => 0.08 * graphic.thickness;
 
 		$effect(() => {
+			tubeObj.geometry.dispose();
+			if (graphic.obj.pos.hasNaN() || graphic.obj.dir.hasNaN()) {
+				tubeObj.visible = false;
+				return;
+			} else tubeObj.visible = true;
 			const norm = Math.sqrt(
 				graphic.obj.dir.x ** 2 + graphic.obj.dir.y ** 2 + this.z(graphic.obj.dir.z) ** 2
 			);
@@ -573,7 +625,6 @@ export class Graph {
 							graphic.obj.dir.toThreeVector(this.z).multiplyScalar(1 - coneHeight() / norm)
 						)
 			);
-			tubeObj.geometry.dispose();
 			tubeObj.geometry = new THREE.TubeGeometry(curve, 1, 0.02 * graphic.thickness);
 
 			// Go to the vector origin
@@ -591,6 +642,10 @@ export class Graph {
 		});
 		$effect(() => {
 			coneObj.geometry.dispose();
+			if (graphic.obj.pos.hasNaN() || graphic.obj.dir.hasNaN()) {
+				coneObj.visible = false;
+				return;
+			} else coneObj.visible = true;
 			coneObj.geometry = new THREE.ConeGeometry(coneRadius(), coneHeight(), 16);
 		});
 		if (extraVisible === undefined) {
@@ -636,6 +691,15 @@ export class Graph {
 		});
 		$effect(() => {
 			obj.geometry.dispose();
+			if (
+				graphic.obj.v.pos.hasNaN() ||
+				graphic.obj.v.dir.hasNaN() ||
+				isNaN(graphic.obj.width) ||
+				isNaN(graphic.obj.height)
+			) {
+				obj.visible = false;
+				return;
+			} else obj.visible = true;
 			// TODO: this doesn't consider zScale
 			obj.geometry = new THREE.PlaneGeometry(graphic.obj.width, graphic.obj.height);
 		});
@@ -691,6 +755,10 @@ export class Graph {
 			geometry.computeVertexNormals();
 
 			obj.geometry.dispose();
+			if (graphic.obj.vertices.some((e) => e.hasNaN())) {
+				obj.visible = false;
+				return;
+			} else obj.visible = true;
 			obj.geometry = geometry;
 		});
 
@@ -725,13 +793,14 @@ export class Graph {
 			);
 		});
 		$effect(() => {
-			// Geometry properties cannot be updated, so we instantiate a new geometry.
-			// Another strategy would be scaling the existing geometry. I'm not sure if the
-			// current approach will end up being too expensive.
 			obj.geometry.dispose();
+			if (isNaN(graphic.obj.width) || isNaN(graphic.obj.height) || isNaN(graphic.obj.depth)) {
+				obj.visible = false;
+				return;
+			} else obj.visible = true;
 			obj.geometry = new THREE.BoxGeometry(
 				graphic.obj.width,
-				this.z(graphic.obj.height), // TODO
+				this.z(graphic.obj.height), // TODO: this only works if `z` is a linear function (which it is for now)
 				graphic.obj.depth
 			);
 		});
@@ -762,10 +831,15 @@ export class Graph {
 		this.scene.add(obj);
 
 		$effect(() => {
+			if (graphic.obj.hasNaN()) return;
 			obj.position.set(graphic.obj.x, this.z(graphic.obj.z), graphic.obj.y);
 		});
 		$effect(() => {
 			obj.geometry.dispose();
+			if (graphic.obj.hasNaN()) {
+				obj.visible = false;
+				return;
+			} else obj.visible = true;
 			obj.geometry = new THREE.SphereGeometry(0.03 * graphic.size);
 		});
 		if (extraVisible === undefined) {

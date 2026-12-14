@@ -40,4 +40,8 @@ export class Point {
 		const opt = Object.assign(options, { obj: this });
 		return new G3D.PointLikeGraphic(opt);
 	}
+
+	hasNaN(): boolean {
+		return isNaN(this.x) || isNaN(this.y) || isNaN(this.z);
+	}
 }

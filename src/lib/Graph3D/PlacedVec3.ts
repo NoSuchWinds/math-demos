@@ -49,6 +49,10 @@ class Triplet {
 			G(() => this.z)
 		);
 	}
+
+	hasNaN(): boolean {
+		return isNaN(this.x) || isNaN(this.y) || isNaN(this.z);
+	}
 }
 
 export class PlacedVec3 {
