@@ -127,7 +127,7 @@
 				{@html convertLatexToMarkup(`\\phi=${phi.toFixed(2)}`)}
 			</div>
 			<div class="flex flex-row items-center gap-1">
-				{@html convertLatexToMarkup('r_{max}=')}
+				{@html convertLatexToMarkup('r_{\\mathrm{max}}=')}
 				{#if phi <= cornerPhi}
 					<span class="text-red-500">
 						{@html convertLatexToMarkup('\\frac{a}{\\cos(\\phi)}')}
