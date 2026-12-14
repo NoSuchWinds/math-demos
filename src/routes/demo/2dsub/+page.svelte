@@ -33,11 +33,13 @@
 	}
 
 	function setSystem(systemName: string) {
+		selectedSystem = systemName;
 		const systemFound = coordSystems.find((e) => e.name === systemName);
 		if (!systemFound) return;
 		system = systemFound;
 		(recalculateXY(), recalculateUV());
 		setLines();
+		setShapes();
 	}
 
 	const spacing = 0.2;
@@ -82,12 +84,6 @@
 			xyLines.objs = lines.map((line) =>
 				convertUVtoXY(line).toLineLike2D({ color: C('#aaa'), thickness: 1, drawAboveAxes: false })
 			);
-		}
-	}
-
-	function setShapes() {
-		if (direction === 'xy-to-uv') {
-		} else {
 		}
 	}
 
@@ -181,19 +177,55 @@
 		color: C('red')
 	});
 
-	const circle = new G2D.Circle(0.6, 1, 0.2);
-	const rectangle = new G2D.Rectangle_Bounds(0.2, 0.4, 0.2, 0.4);
+	const circleXY = new G2D.Circle(0.6, 1, 0.2);
+	const rectangleXY = new G2D.Rectangle_Bounds(0.2, 0.4, 0.2, 0.4);
+	const circleUV = new G2D.Circle(0.6, 1, 0.2);
+	const rectangleUV = new G2D.Rectangle_Bounds(0.2, 0.4, 0.2, 0.4);
 
+	function setShapes() {
+		circleXY.x = 0.6;
+		circleXY.y = 1;
+		circleXY.radius = 0.2;
+
+		rectangleXY.left = 0.2;
+		rectangleXY.right = 0.4;
+		rectangleXY.bottom = 0.2;
+		rectangleXY.top = 0.4;
+
+		circleUV.x = 0.6;
+		circleUV.y = 1;
+		circleUV.radius = 0.2;
+
+		rectangleUV.left = 0.2;
+		rectangleUV.right = 0.4;
+		rectangleUV.bottom = 0.2;
+		rectangleUV.top = 0.4;
+	}
+
+	// XY -> UV rectangle
 	xyGraph.add(
-		rectangle.toAreaLike2D({ color: C('blue'), opacity: 0.5, visible: rectVisibleGetter }),
+		rectangleXY.toAreaLike2D({
+			color: C('blue'),
+			opacity: 0.5,
+			visible: G(() => RECT_VISIBLE && direction === 'xy-to-uv')
+		}),
 		1
 	);
-	xyGraph.add(rectangle.toLineLike2D({ color: C('blue'), visible: rectVisibleGetter }), 1);
+	xyGraph.add(
+		rectangleXY.toLineLike2D({
+			color: C('blue'),
+			visible: G(() => RECT_VISIBLE && direction === 'xy-to-uv')
+		}),
+		1
+	);
 	xyGraph.addInteractable(
-		new G2D.MoveableRectangle({ obj: rectangle, visible: rectVisibleGetter })
+		new G2D.MoveableRectangle({
+			obj: rectangleXY,
+			visible: G(() => RECT_VISIBLE && direction === 'xy-to-uv')
+		})
 	);
 
-	const rectEdgesUV: Equation1_2[] = rectangle.toParametric().map(
+	const rectXYEdgesUV: Equation1_2[] = rectangleXY.toParametric().map(
 		(eq) =>
 			new Equation1_2((t: number) => {
 				const [x, y] = eq.eq(t);
@@ -202,40 +234,132 @@
 				return [u, v];
 			})
 	);
-	// const colors = ['green', 'cyan', 'blue', 'purple'];
 	uvGraph.add(
-		rectEdgesUV.map(
-			(eq, i) => new G2D.LineLikeGraphic({ obj: eq, color: C('blue'), visible: rectVisibleGetter })
+		rectXYEdgesUV.map(
+			(eq, i) =>
+				new G2D.LineLikeGraphic({
+					obj: eq,
+					color: C('blue'),
+					visible: G(() => RECT_VISIBLE && direction === 'xy-to-uv')
+				})
 		),
 		1
 	);
-	// xyGraph.add(
-	// 	rectangle
-	// 		.toParametric()
-	// 		.map(
-	// 			(eq, i) =>
-	// 				new G2D.LineLikeGraphic({ obj: eq, color: C(colors[i]), visible: rectVisibleGetter })
-	// 		),
-	// 	1
-	// );
 
-	xyGraph.add(
-		circle.toAreaLike2D({ color: C('lime'), opacity: 0.5, visible: circleVisibleGetter }),
+	// UV -> XY rectangle
+	uvGraph.add(
+		rectangleUV.toAreaLike2D({
+			color: C('blue'),
+			opacity: 0.5,
+			visible: G(() => RECT_VISIBLE && direction === 'uv-to-xy')
+		}),
 		1
 	);
-	xyGraph.add(circle.toLineLike2D({ color: C('lime'), visible: circleVisibleGetter }), 1);
-	xyGraph.addInteractable(new G2D.MoveableCircle({ obj: circle, visible: circleVisibleGetter }));
+	uvGraph.add(
+		rectangleUV.toLineLike2D({
+			color: C('blue'),
+			visible: G(() => RECT_VISIBLE && direction === 'uv-to-xy')
+		}),
+		1
+	);
+	uvGraph.addInteractable(
+		new G2D.MoveableRectangle({
+			obj: rectangleUV,
+			visible: G(() => RECT_VISIBLE && direction === 'uv-to-xy')
+		})
+	);
+
+	const rectUVEdgesXY: Equation1_2[] = rectangleUV.toParametric().map(
+		(eq) =>
+			new Equation1_2((t: number) => {
+				const [u, v] = eq.eq(t);
+				const x = system.xFn.eq(u, v);
+				const y = system.yFn.eq(u, v);
+				return [x, y];
+			})
+	);
+	xyGraph.add(
+		rectUVEdgesXY.map(
+			(eq, i) =>
+				new G2D.LineLikeGraphic({
+					obj: eq,
+					color: C('blue'),
+					visible: G(() => RECT_VISIBLE && direction === 'uv-to-xy')
+				})
+		),
+		1
+	);
+
+	// XY -> UV circle
+	xyGraph.add(
+		circleXY.toAreaLike2D({
+			color: C('lime'),
+			opacity: 0.5,
+			visible: G(() => CIRCLE_VISIBLE && direction === 'xy-to-uv')
+		}),
+		1
+	);
+	xyGraph.add(
+		circleXY.toLineLike2D({
+			color: C('lime'),
+			visible: G(() => CIRCLE_VISIBLE && direction === 'xy-to-uv')
+		}),
+		1
+	);
+	xyGraph.addInteractable(
+		new G2D.MoveableCircle({
+			obj: circleXY,
+			visible: G(() => CIRCLE_VISIBLE && direction === 'xy-to-uv')
+		})
+	);
 
 	uvGraph.add(
 		new G2D.LineLikeGraphic({
 			obj: new Equation1_2((t: number) => {
-				const [x, y] = circle.toParametric().eq(t);
+				const [x, y] = circleXY.toParametric().eq(t);
 				const u = system.uFn.eq(x, y);
 				const v = system.vFn.eq(x, y);
 				return [u, v];
 			}),
 			color: C('lime'),
-			visible: circleVisibleGetter
+			visible: G(() => CIRCLE_VISIBLE && direction === 'xy-to-uv')
+		}),
+		1
+	);
+
+	// UV -> XY circle
+	uvGraph.add(
+		circleUV.toAreaLike2D({
+			color: C('lime'),
+			opacity: 0.5,
+			visible: G(() => CIRCLE_VISIBLE && direction === 'uv-to-xy')
+		}),
+		1
+	);
+	uvGraph.add(
+		circleUV.toLineLike2D({
+			color: C('lime'),
+			visible: G(() => CIRCLE_VISIBLE && direction === 'uv-to-xy')
+		}),
+		1
+	);
+	uvGraph.addInteractable(
+		new G2D.MoveableCircle({
+			obj: circleUV,
+			visible: G(() => CIRCLE_VISIBLE && direction === 'uv-to-xy')
+		})
+	);
+
+	xyGraph.add(
+		new G2D.LineLikeGraphic({
+			obj: new Equation1_2((t: number) => {
+				const [u, v] = circleUV.toParametric().eq(t);
+				const x = system.xFn.eq(u, v);
+				const y = system.yFn.eq(u, v);
+				return [x, y];
+			}),
+			color: C('lime'),
+			visible: G(() => CIRCLE_VISIBLE && direction === 'uv-to-xy')
 		}),
 		1
 	);
