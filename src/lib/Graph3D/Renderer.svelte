@@ -36,7 +36,11 @@
 
 	onMount(() => {
 		const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 50);
-		camera.position.set(graph.bounds.xMax * 2.5, graph.bounds.zMax * 2.5, graph.bounds.yMax * 2.5);
+		camera.position.set(
+			graph.bounds.xMax * 2.5,
+			graph.z(graph.bounds.zMax * 2.5),
+			graph.bounds.yMax * 2.5
+		);
 		graph.scene.add(camera);
 
 		const spot1 = new THREE.PointLight(0xffffff, 3000);
