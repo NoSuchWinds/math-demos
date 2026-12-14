@@ -26,6 +26,7 @@
 		<div
 			class="absolute h-full w-full cursor-move"
 			onmousedown={(e) => {
+				e.preventDefault();
 				const xStart = graph.cartToPxX(interactable.obj.x);
 				const yStart = graph.cartToPxY(interactable.obj.y);
 				const downX = e.clientX;
@@ -45,6 +46,7 @@
 		<div
 			class="absolute right-0 bottom-1/2 flex size-3 translate-1/2 cursor-ew-resize items-center justify-center"
 			onmousedown={(e) => {
+				e.preventDefault();
 				const radiusStart = graph.cartToPxLengthX(interactable.obj.radius);
 				const downX = e.clientX;
 				document.addEventListener('mousemove', moveHandler);
