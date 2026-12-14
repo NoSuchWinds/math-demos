@@ -3,13 +3,15 @@
 	import Slide from './Slide.svelte';
 	import * as G2D from '$lib/Graph2D';
 	import * as G3D from '$lib/Graph3D';
+	import { goto } from '$app/navigation';
 	import NavWidget from './NavWidget.svelte';
 	import TitleSlide from './TitleSlide2.svelte';
 	import Riemann2D from '../demo/riemann2d/+page.svelte';
 	import Riemann3D from '../demo/riemann3d/+page.svelte';
 	import LineIntegral from '../demo/lineIntegral/+page.svelte';
 	import Partials from '../demo/partials/+page.svelte';
-	import { goto } from '$app/navigation';
+	import Substitution from '../demo/2dsub/+page.svelte';
+	import VecField from '../demo/vecField/+page.svelte';
 
 	const slides: { slide: Snippet; title: string; image?: string }[] = [
 		{ slide: titleSlide, title: 'Title' },
@@ -17,7 +19,9 @@
 		{ slide: architecture, title: 'Architecture' },
 		{ slide: riemann2d, title: '2D Riemann sum' },
 		{ slide: riemann3d, title: '3D Riemann sum' },
+		{ slide: substitution, title: '2d substitution' },
 		{ slide: lineIntegral, title: 'Line integral' },
+		{ slide: vecField, title: 'Vector field' },
 		{ slide: partials, title: 'Partials' }
 	];
 
@@ -84,8 +88,14 @@
 {#snippet riemann3d()}
 	<Riemann3D />
 {/snippet}
+{#snippet substitution()}
+	<Substitution />
+{/snippet}
 {#snippet lineIntegral()}
 	<LineIntegral />
+{/snippet}
+{#snippet vecField()}
+	<VecField />
 {/snippet}
 {#snippet partials()}
 	<Partials />
