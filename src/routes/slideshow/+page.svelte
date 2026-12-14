@@ -17,9 +17,10 @@
 		{ slide: titleSlide, title: 'Title' },
 		{ slide: desmosRiemann, title: 'Desmos' },
 		{ slide: architecture, title: 'Architecture' },
-		{ slide: riemann2d, title: '2D Riemann sum' },
-		{ slide: riemann3d, title: '3D Riemann sum' },
-		{ slide: substitution, title: '2d substitution' },
+		{ slide: goal, title: 'Goal' },
+		{ slide: riemann2d, title: '1D Riemann sum' },
+		{ slide: riemann3d, title: '2D Riemann sum' },
+		{ slide: substitution, title: '2D substitution' },
 		{ slide: lineIntegral, title: 'Line integral' },
 		{ slide: vecField, title: 'Vector field' },
 		{ slide: partials, title: 'Partials' }
@@ -74,12 +75,25 @@
 {/snippet}
 {#snippet architecture()}
 	<Slide class="px-[10vw] pt-[10vh]">
-		<h1 class="mb-8 text-5xl font-bold">Architecture</h1>
+		<h2 class="mb-8 text-5xl font-bold">Architecture</h2>
 		<ul class="list-inside list-disc space-y-2 pl-2 text-2xl">
 			<li>Svelte + SvelteKit with Vite</li>
 			<li>HTML Canvas API for 2D</li>
 			<li>THREE.js for 3D</li>
 		</ul>
+	</Slide>
+{/snippet}
+{#snippet goal()}
+	<Slide class="px-[10vw] pt-[10vh]">
+		<h2 class="mb-8 text-5xl font-bold">The goal</h2>
+		<ul class="list-inside list-disc space-y-2 pl-2 text-2xl">
+			<li>Instructors can demo concepts in class</li>
+			<li>Students can directly manipulate on their own devices</li>
+		</ul>
+		<div class=" mt-16 w-3/4 text-3xl font-medium">
+			This project takes the form of a series of discreet demos, each demonstrating one concept a
+			student might encounter in class.
+		</div>
 	</Slide>
 {/snippet}
 {#snippet riemann2d()}

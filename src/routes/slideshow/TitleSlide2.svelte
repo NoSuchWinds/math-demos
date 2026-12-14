@@ -15,7 +15,7 @@
 		gridlines: { showNumbers: false }
 	});
 
-	const radPerSec = 0.12;
+	const radPerSec = 0.2;
 
 	let a = $state(1);
 	const geta = G(() => a);
