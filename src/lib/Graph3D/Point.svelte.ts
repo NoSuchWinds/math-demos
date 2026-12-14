@@ -33,11 +33,15 @@ export class Point {
 	}
 
 	toThreeVector(zScale: (val: number) => number = (v) => v): THREE.Vector3 {
-		return new THREE.Vector3(this.x, zScale(this.z), this.y);
+		return new THREE.Vector3(this.x, zScale(this.z), -this.y);
 	}
 
 	toPointLike3D(options: Omit<G3D.PointLikeGraphicProps, 'obj'> = {}): G3D.PointLikeGraphic {
 		const opt = Object.assign(options, { obj: this });
 		return new G3D.PointLikeGraphic(opt);
+	}
+
+	hasNaN(): boolean {
+		return isNaN(this.x) || isNaN(this.y) || isNaN(this.z);
 	}
 }

@@ -15,12 +15,15 @@
 	import 'mathlive/static.css';
 	import GlassPane from '$lib/GlassPane.svelte';
 
-	const graph3 = new G3D.Graph();
+	const graph3 = new G3D.Graph({
+		zScale: 0.1,
+		bounds: new G3D.Cuboid_Bounds(-5, -5, -50, 5, 5, 50)
+	});
 	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5), numLayers: 3 });
 
-	let fStr: string = $state('(x^2+y^2)/10');
-	let partialXStr: string = $state('x/5');
-	let partialYStr: string = $state('y/5');
+	let fStr: string = $state('');
+	let partialXStr: string = $state('');
+	let partialYStr: string = $state('');
 
 	let g2dshow: 'fn' | 'grad' | null = $state(null);
 
@@ -35,7 +38,7 @@
 			eq: f,
 			colormap: scientific.imola,
 			zMin: 0,
-			zMax: 5,
+			zMax: 50,
 			visible: G(() => g2dshow === 'fn')
 		}),
 		0

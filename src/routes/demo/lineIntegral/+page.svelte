@@ -23,15 +23,18 @@
 	const g2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-1.5, 1.5, -1.5, 1.5) });
 	const g3 = new G3D.Graph();
 
-	let fStr = $state('sin(x)+2');
+	let fStr = $state('');
 	let f = new Equation2_1(G(() => parseXY(fStr) ?? (() => NaN)));
 
-	let pathStrX = $state('cos(t)');
-	let pathStrY = $state('sin(t)');
+	let pathStrX = $state('');
+	let pathStrY = $state('');
 	let tMin = $state(0);
 	let tMax = $state(6.28);
-	// svelte-ignore state_referenced_locally
-	let t = $state(tMax / 3);
+	let t = $state(0);
+	$effect(() => {
+		if (t > tMax + 0.01) t = tMax;
+		else if (t < tMin - 0.01) t = tMin;
+	});
 
 	let mode: 'continuous' | 'riemann' = $state('continuous');
 	let N = $state(8);
@@ -318,6 +321,7 @@
 
 				<G2D.Renderer
 					graph={g_unwrap}
+					moveableView={true}
 					class="aspect-square overflow-clip rounded-md border bg-background/50 backdrop-blur-sm"
 				/>
 			</div>

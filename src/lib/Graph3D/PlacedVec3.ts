@@ -39,7 +39,7 @@ class Triplet {
 	}
 
 	toThreeVector(zScale: (val: number) => number = (v) => v): THREE.Vector3 {
-		return new THREE.Vector3(this.x, zScale(this.z), this.y);
+		return new THREE.Vector3(this.x, zScale(this.z), -this.y);
 	}
 
 	toPointReactive(): G3D.Point {
@@ -48,6 +48,10 @@ class Triplet {
 			G(() => this.y),
 			G(() => this.z)
 		);
+	}
+
+	hasNaN(): boolean {
+		return isNaN(this.x) || isNaN(this.y) || isNaN(this.z);
 	}
 }
 

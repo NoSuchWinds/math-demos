@@ -7,7 +7,7 @@ import type { Graph2DLayer } from './GraphLayer.svelte';
 
 const TRAIL_LENGTH = 30;
 const LIFETIME = 100;
-const VELOCITY = 0.01;
+const VELOCITY = 0.17;
 
 type Particle = { trail: [number, number][]; age: number };
 
@@ -17,6 +17,7 @@ export class VectorFieldVisualizer {
 	private _color: FlexVal<Color>;
 	private _visible: FlexVal<boolean>;
 	private _drawAboveAxes: FlexVal<boolean>;
+	private _targetNumParticles: FlexVal<number>;
 	private particles: Particle[] = [];
 	get graph(): Graph {
 		return this.graphLayer.parent;
@@ -27,6 +28,7 @@ export class VectorFieldVisualizer {
 		yMin: number;
 		yMax: number;
 	};
+	lastFrameTime: number = NaN;
 
 	get color(): Color {
 		return this._color.val;
@@ -46,19 +48,27 @@ export class VectorFieldVisualizer {
 	set drawAboveAxes(val: boolean) {
 		this._drawAboveAxes.val = val;
 	}
+	get targetNumParticles(): number {
+		return this._targetNumParticles.val;
+	}
+	set targetNumParticles(val: number) {
+		this._targetNumParticles.val = val;
+	}
 
 	constructor(
 		field: Equation2_2,
 		graphLayer: Graph2DLayer,
 		color: FlexibleValue<Color>,
 		visible: FlexibleValue<boolean> = true,
-		drawAboveAxes: FlexibleValue<boolean> = true
+		drawAboveAxes: FlexibleValue<boolean> = true,
+		targetNumParticles: FlexibleValue<number> = 1000
 	) {
 		this.field = field;
 		this.graphLayer = graphLayer;
 		this._color = new FlexVal(color);
 		this._visible = new FlexVal(visible);
 		this._drawAboveAxes = new FlexVal(drawAboveAxes);
+		this._targetNumParticles = new FlexVal(targetNumParticles);
 		this.bounds = {
 			xMin: this.graph.bounds.xMin,
 			xMax: this.graph.bounds.xMax,
@@ -75,7 +85,7 @@ export class VectorFieldVisualizer {
 		this.particles.push({ trail: [[xPos, yPos]], age });
 	}
 
-	increment() {
+	increment(elapsed: number) {
 		const deadIndicies: number[] = [];
 		for (let i = 0; i < this.particles.length; i++) {
 			const particle = this.particles[i];
@@ -86,18 +96,23 @@ export class VectorFieldVisualizer {
 			if (particle.age < LIFETIME) {
 				const head = particle.trail[particle.trail.length - 1];
 				const dir = this.field.eq(head[0], head[1]);
-				particle.trail.push([head[0] + dir[0] * VELOCITY, head[1] + dir[1] * VELOCITY]);
+				particle.trail.push([
+					head[0] + dir[0] * VELOCITY * elapsed,
+					head[1] + dir[1] * VELOCITY * elapsed
+				]);
 			}
 			if (particle.trail.length > TRAIL_LENGTH || particle.age >= LIFETIME) {
 				particle.trail.shift();
 			}
-			if (particle.age === LIFETIME) this.spawnParticle();
+			// if (particle.age === LIFETIME) this.spawnParticle();
 			particle.age++;
 		}
 		// console.log(this.particles.length);
 		for (const index of deadIndicies) {
 			this.particles.splice(index, 1);
+			this.spawnParticle();
 		}
+		// for (let i = this.particles.length; i < this.targetNumParticles; i++) this.spawnParticle();
 	}
 
 	draw() {
@@ -135,7 +150,7 @@ export class VectorFieldVisualizer {
 			if (-topVal[1] > topMax && -topVal[1] !== Infinity) topMax = -topVal[1];
 		}
 
-		const scale = VELOCITY * (LIFETIME + TRAIL_LENGTH);
+		const scale = VELOCITY * (60 / 1000) * (LIFETIME + TRAIL_LENGTH);
 		this.bounds = {
 			xMin: this.graph.bounds.xMin - leftMax * scale,
 			xMax: this.graph.bounds.xMax + rightMax * scale,
@@ -144,18 +159,20 @@ export class VectorFieldVisualizer {
 		};
 	}
 
-	frame() {
+	frame(t: number) {
 		if (!this.visible) return;
 		this.graphLayer.clear();
-		this.increment();
+		const elapsed = (t - this.lastFrameTime) / 1000;
+		this.lastFrameTime = t;
+		this.increment(elapsed);
 		this.draw();
-		requestAnimationFrame(() => this.frame());
+		requestAnimationFrame((t) => this.frame(t));
 	}
 
 	start(numParticles: number = 500) {
 		this.particles.length = 0;
 		this.computeBounds();
 		for (let i = 0; i < numParticles; i++) this.spawnParticle(true);
-		requestAnimationFrame(() => this.frame());
+		requestAnimationFrame((t) => this.frame(t));
 	}
 }

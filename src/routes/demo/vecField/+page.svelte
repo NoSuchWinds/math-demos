@@ -7,9 +7,10 @@
 	import { Input } from '@nosuchwinds/unidentified-sv';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
+	import GlassPane from '$lib/GlassPane.svelte';
 
 	const graph = new G2D.Graph({ numLayers: 2 });
-	// graph.setAllBounds(3);
+	graph.setAllBounds(2);
 
 	let xEqStr = $state('sin(y)');
 	let yEqStr = $state('sin(x)');
@@ -25,7 +26,7 @@
 	const vecField = new G2D.VectorFieldVisualizer(field1, graph.layers[1], C('red'));
 
 	onMount(() => {
-		vecField.start(1500);
+		vecField.start(3000);
 
 		$effect(() => {
 			vecField.computeBounds();
@@ -33,14 +34,24 @@
 	});
 </script>
 
-<div class="m-4 flex flex-col gap-4">
-	<G2D.Renderer {graph} moveableView={true} class="aspect-square w-lg rounded-md border shadow" />
+<div class="relative h-dvh w-dvw overflow-clip">
+	<G2D.Renderer {graph} class="h-full w-full" moveableView={true} resizeXtoRatio={1} />
 
-	<div class="flex flex-row items-center">
-		{@html convertLatexToMarkup('\\vec{F}=[')}
-		<Input bind:value={xEqStr} class="mx-1 w-48" />
-		<!-- {@html convertLatexToMarkup(',')} -->
-		<Input bind:value={yEqStr} class="mx-1 w-48" />
-		{@html convertLatexToMarkup(']')}
+	<div
+		class="pointer-events-none absolute inset-4 grid grid-cols-[1fr_320px] gap-4 *:pointer-events-auto"
+	>
+		<GlassPane class="col-start-2 max-h-full self-end overflow-y-scroll">
+			<div class="flex flex-row items-stretch gap-2">
+				<div class="self-center">
+					{@html convertLatexToMarkup('\\vec{F}=')}
+				</div>
+				<div class="w-1 border-y border-l border-black"></div>
+				<div class="flex grow flex-col gap-1">
+					<Input bind:value={xEqStr} class="" />
+					<Input bind:value={yEqStr} class="" />
+				</div>
+				<div class="w-1 border-y border-r border-black"></div>
+			</div>
+		</GlassPane>
 	</div>
 </div>
