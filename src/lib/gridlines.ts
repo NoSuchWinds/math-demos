@@ -27,9 +27,42 @@ export function makeGridlines(
 		else result.minor.push(pos);
 
 		if (isMajor) {
-			// TODO: floating point has a way of evading this rounding in some cases
-			const textValue = (Math.round(pos / majorSpacing) * majorSpacing).toString();
-			result.majorLabels.push(textValue);
+			let label = makeLabel();
+			if (pos < 0 && label !== '0') label = '-' + label;
+			result.majorLabels.push(label);
+
+			// TODO: scientific notation
+			function makeLabel(): string {
+				const numTens = BigInt(Math.abs(Math.round(pos / snapTo10)));
+				const power = Math.log10(snapTo10);
+				const numTensString = numTens.toString();
+				if (power === 0) return numTensString;
+				else if (power < 0) {
+					const decimalPlaces = -power;
+					const numZeroes = decimalPlaces - numTensString.length;
+					let result: string;
+					if (numZeroes >= 0) {
+						result = '0.';
+						for (let i = 0; i < numZeroes; i++) result += '0';
+						result += numTensString;
+					} else {
+						const decimalLocation = numTensString.length - decimalPlaces;
+						result =
+							numTensString.substring(0, decimalLocation) +
+							'.' +
+							numTensString.substring(decimalLocation);
+					}
+					while (result.endsWith('0') || result.endsWith('.'))
+						result = result.substring(0, result.length - 1);
+					if (result === '') result = '0';
+					return result;
+				} else {
+					if (numTensString === '0') return '0';
+					let result = numTensString;
+					for (let i = 0; i < power; i++) result += '0';
+					return result;
+				}
+			}
 		}
 	}
 
