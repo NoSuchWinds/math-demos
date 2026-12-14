@@ -259,7 +259,8 @@ export class Graph {
 			this.scene.add(xLabel);
 			this.scene.add(yLabel);
 			this.scene.add(zLabel);
-			yLabel.rotateY(-Math.PI / 2);
+			yLabel.rotateY(Math.PI / 2);
+			zLabel.rotateY(Math.PI);
 
 			let font: Font | null = $state(null);
 			(async () => {
@@ -302,10 +303,10 @@ export class Graph {
 				xLabel.position.set(this.bounds.xMax + labelSize / 4, labelSize * -0.4, 0);
 			});
 			$effect(() => {
-				yLabel.position.set(0, labelSize * -0.4, this.bounds.yMax + labelSize / 4);
+				yLabel.position.set(0, labelSize * -0.4, -this.bounds.yMax - labelSize / 4);
 			});
 			$effect(() => {
-				zLabel.position.set(labelSize * -0.3, this.bounds.zMax + labelSize / 4, 0);
+				zLabel.position.set(labelSize * 0.3, this.z(this.bounds.zMax) + labelSize / 4, 0);
 			});
 		});
 	}
