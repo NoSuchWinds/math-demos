@@ -301,7 +301,7 @@ export class Graph {
 					const y = (yMax - yMin) * v + yMin;
 					const z = graphic.obj.eq(x, y);
 					if (isNaN(z)) abort = true;
-					target.set(x, this.z(z), y);
+					target.set(x, this.z(z), -y);
 				},
 				25,
 				25
@@ -353,7 +353,7 @@ export class Graph {
 					// const y = (yMax - yMin) * v + yMin;
 					const point = graphic.obj.eq(u, v);
 					if (point.some(isNaN)) abort = true;
-					target.set(point[0], this.z(point[2]), point[1]);
+					target.set(point[0], this.z(point[2]), -point[1]);
 				},
 				25,
 				25
@@ -487,8 +487,8 @@ export class Graph {
 				const p2 = points[i + 1];
 				curve.add(
 					new THREE.LineCurve3(
-						new THREE.Vector3(p1[0], this.z(p1[2]), p1[1]),
-						new THREE.Vector3(p2[0], this.z(p2[2]), p2[1])
+						new THREE.Vector3(p1[0], this.z(p1[2]), -p1[1]),
+						new THREE.Vector3(p2[0], this.z(p2[2]), -p2[1])
 					)
 				);
 			}
@@ -548,7 +548,7 @@ export class Graph {
 			const p1 = new THREE.Vector3(
 				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest1,
 				this.z(graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest1),
-				graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest1
+				-(graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest1)
 			);
 
 			// For a [ + + + ] vector, take the [ - - - ] bondary walls, etc.
@@ -564,7 +564,7 @@ export class Graph {
 			const p2 = new THREE.Vector3(
 				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest2,
 				this.z(graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest2),
-				graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest2
+				-(graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest2)
 			);
 
 			const curve = new THREE.LineCurve3(p1, p2);
@@ -628,13 +628,13 @@ export class Graph {
 			tubeObj.geometry = new THREE.TubeGeometry(curve, 1, 0.02 * graphic.thickness);
 
 			// Go to the vector origin
-			coneObj.position.set(graphic.obj.pos.x, this.z(graphic.obj.pos.z), graphic.obj.pos.y);
+			coneObj.position.set(graphic.obj.pos.x, this.z(graphic.obj.pos.z), -graphic.obj.pos.y);
 			// Look at the tip (this points the side of the cone to the tip, so we're 90º off)
 			coneObj.lookAt(graphic.obj.focus.toThreeVector(this.z));
 			// Point the nose at the tip
 			coneObj.rotateX(Math.PI / 2);
 			// Move the center of the cone to the vector tip
-			coneObj.position.set(graphic.obj.focus.x, this.z(graphic.obj.focus.z), graphic.obj.focus.y);
+			coneObj.position.set(graphic.obj.focus.x, this.z(graphic.obj.focus.z), -graphic.obj.focus.y);
 			// Move the center of the cone to the bottom of the cone, which as the effect of
 			// moving the cone's tip to its center, which is the vector tip
 			const newPos = coneObj.localToWorld(new THREE.Vector3(0, -coneHeight() / 2, 0));
@@ -679,13 +679,13 @@ export class Graph {
 		this.scene.add(obj);
 
 		$effect(() => {
-			obj.position.set(graphic.obj.v.pos.x, this.z(graphic.obj.v.pos.z), graphic.obj.v.pos.y);
+			obj.position.set(graphic.obj.v.pos.x, this.z(graphic.obj.v.pos.z), -graphic.obj.v.pos.y);
 			obj.lookAt(
 				new THREE.Vector3(
 					graphic.obj.v.focus.x,
 					// https://www.desmos.com/calculator/tawm8y2xag (TODO: does it matter that graphic.obj.v.focus is wrong?)
 					this.z(graphic.obj.v.pos.z) + graphic.obj.v.dir.z / this.zScale,
-					graphic.obj.v.focus.y
+					-graphic.obj.v.focus.y
 				)
 			);
 		});
@@ -739,13 +739,13 @@ export class Graph {
 					const v2 = graphic.obj.vertices[i + 1 === graphic.obj.vertices.length ? 0 : i + 1];
 					yield v1.x;
 					yield z(v1.z);
-					yield v1.y;
+					yield -v1.y;
 					yield v2.x;
 					yield z(v2.z);
-					yield v2.y;
+					yield -v2.y;
 					yield graphic.obj.center.x;
 					yield z(graphic.obj.center.z);
-					yield graphic.obj.center.y;
+					yield -graphic.obj.center.y;
 				}
 			}
 
@@ -789,7 +789,7 @@ export class Graph {
 			obj.position.set(
 				graphic.obj.x + graphic.obj.width / 2,
 				graphic.obj.z + this.z(graphic.obj.height / 2),
-				graphic.obj.y + graphic.obj.depth / 2
+				-graphic.obj.y + graphic.obj.depth / 2 - graphic.obj.depth
 			);
 		});
 		$effect(() => {
@@ -832,7 +832,7 @@ export class Graph {
 
 		$effect(() => {
 			if (graphic.obj.hasNaN()) return;
-			obj.position.set(graphic.obj.x, this.z(graphic.obj.z), graphic.obj.y);
+			obj.position.set(graphic.obj.x, this.z(graphic.obj.z), -graphic.obj.y);
 		});
 		$effect(() => {
 			obj.geometry.dispose();
