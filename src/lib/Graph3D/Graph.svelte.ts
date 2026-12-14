@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+import { Font, FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { Color, C } from '$lib/Color.svelte';
 import { Equation2_1 } from '$lib/Equation2_1';
 import * as G3D from '.';
@@ -9,6 +11,7 @@ import { FlexVal, G, type FlexibleValue } from '$lib/FlexVal.svelte';
 import { Equation1_3 } from '$lib/Equation1_3';
 import { renderParametric3 } from '$lib/parametric';
 import { Equation2_3 } from '$lib/Equation2_3';
+import { onMount } from 'svelte';
 // import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
 
 // Returns a "dispose of object" callback
@@ -214,6 +217,98 @@ export class Graph {
 				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
 			);
 		}
+
+		this.add(
+			new G3D.PlacedVec3(
+				G(() => this.bounds.xMin),
+				0,
+				0,
+				G(() => this.bounds.width),
+				0,
+				0
+			).toLineLike3D({ color: C('#888'), thickness: 1.5, visible: G(() => this.axes.show) })
+		);
+		this.add(
+			new G3D.PlacedVec3(
+				0,
+				G(() => this.bounds.yMin),
+				0,
+				0,
+				G(() => this.bounds.depth),
+				0
+			).toLineLike3D({ color: C('#888'), thickness: 1.5, visible: G(() => this.axes.show) })
+		);
+		this.add(
+			new G3D.PlacedVec3(
+				0,
+				0,
+				G(() => this.bounds.zMin),
+				0,
+				0,
+				G(() => this.bounds.height)
+			).toLineLike3D({ color: C('#888'), thickness: 1.5, visible: G(() => this.axes.show) })
+		);
+
+		onMount(() => {
+			const labelSize = 0.5;
+
+			const textMaterial = G3D.newMaterial2(new G3D.Material(C('#888')));
+			const xLabel = new THREE.Mesh(undefined, textMaterial);
+			const yLabel = new THREE.Mesh(undefined, textMaterial);
+			const zLabel = new THREE.Mesh(undefined, textMaterial);
+			this.scene.add(xLabel);
+			this.scene.add(yLabel);
+			this.scene.add(zLabel);
+			yLabel.rotateY(Math.PI / 2);
+			zLabel.rotateY(Math.PI);
+
+			let font: Font | null = $state(null);
+			(async () => {
+				const loader = new FontLoader();
+				font = await loader.loadAsync('/Helvetica_Regular.json');
+				console.log(font);
+			})();
+
+			$effect(() => {
+				if (font === null) return;
+				xLabel.geometry.dispose();
+				xLabel.geometry = new TextGeometry('x', {
+					font,
+					size: labelSize,
+					depth: 0.05,
+					curveSegments: 12
+				});
+			});
+			$effect(() => {
+				if (font === null) return;
+				yLabel.geometry.dispose();
+				yLabel.geometry = new TextGeometry('y', {
+					font,
+					size: labelSize,
+					depth: 0.05,
+					curveSegments: 12
+				});
+			});
+			$effect(() => {
+				if (font === null) return;
+				zLabel.geometry.dispose();
+				zLabel.geometry = new TextGeometry('z', {
+					font,
+					size: labelSize,
+					depth: 0.05,
+					curveSegments: 12
+				});
+			});
+			$effect(() => {
+				xLabel.position.set(this.bounds.xMax + labelSize / 4, labelSize * -0.4, 0);
+			});
+			$effect(() => {
+				yLabel.position.set(0, labelSize * -0.4, -this.bounds.yMax - labelSize / 4);
+			});
+			$effect(() => {
+				zLabel.position.set(labelSize * 0.3, this.z(this.bounds.zMax) + labelSize / 4, 0);
+			});
+		});
 	}
 
 	add(obj: G3D.VisualObject) {
