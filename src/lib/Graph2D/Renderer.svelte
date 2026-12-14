@@ -29,11 +29,9 @@
 	import { cn } from '$lib/utils';
 	import { onMount } from 'svelte';
 	import * as G2D from '$lib/Graph2D';
-	import { Vec2 } from '../vec.svelte.ts';
 	import RendererLayer from './RendererLayer.svelte';
 	import MoveableRectangleRenderer from './interactables/MoveableRectangleRenderer.svelte';
 	import MoveableCircleRenderer from './interactables/MoveableCircleRenderer.svelte';
-	import { deepCloneAttribute } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 	let {
 		graph,
@@ -161,9 +159,6 @@
 				graph.bounds.xMax += dWidth * rightShare;
 				graph.bounds.yMin -= dHeight * bottomShare;
 				graph.bounds.yMax += dHeight * topShare;
-
-				console.log(graph.bounds.width, targetWidth);
-				console.log(graph.bounds.height, targetHeight);
 			});
 		}
 

@@ -25,6 +25,7 @@ import { Equation1_2 } from '$lib/Equation1_2';
 import { renderParametric2 } from '$lib/parametric';
 import { Equation2_2 } from '$lib/Equation2_2';
 import { Equation1_1 } from '$lib/Equation1_1';
+import { makeGridlines } from '$lib/gridlines';
 
 export class Graph2DLayer {
 	parent: Graph;
@@ -224,22 +225,30 @@ export class Graph2DLayer {
 	drawGridlines() {
 		if (!this.cvs || !this.ctx) throw new Error('No canvas');
 		const MAJOR_SPACING_TARGET_PX: number = 80;
+		const TEXT_PADDING = 4;
+		const MINOR_COLOR = '#ddd';
+		const MAJOR_COLOR = '#aaa';
 
 		const majorSpacingTargetCartX = this.parent.pxToCartLengthX(MAJOR_SPACING_TARGET_PX);
-		const snapTo10X = Math.pow(10, Math.floor(Math.log10(majorSpacingTargetCartX)));
-		const candidatesX = [snapTo10X * 2, snapTo10X * 5, snapTo10X * 10];
-		const majorSpacingX_i = candidatesX.findIndex((e) => e >= majorSpacingTargetCartX)!;
-		const majorSpacingX = candidatesX[majorSpacingX_i];
-
 		const majorSpacingTargetCartY = this.parent.pxToCartLengthY(MAJOR_SPACING_TARGET_PX);
-		const snapTo10Y = Math.pow(10, Math.floor(Math.log10(majorSpacingTargetCartY)));
-		const candidatesY = [snapTo10Y * 2, snapTo10Y * 5, snapTo10Y * 10];
-		const majorSpacingY_i = candidatesY.findIndex((e) => e >= majorSpacingTargetCartY)!;
-		const majorSpacingY = candidatesY[majorSpacingY_i];
+
+		const xLines = makeGridlines(
+			[this.parent.bounds.xMin, this.parent.bounds.xMax],
+			majorSpacingTargetCartX
+		);
+		const yLines = makeGridlines(
+			[this.parent.bounds.yMin, this.parent.bounds.yMax],
+			majorSpacingTargetCartY
+		);
+
+		if (this.parent.gridlines.showMinor) {
+			xLines.minor.forEach((xPos) => this.drawVerticalLine(xPos, MINOR_COLOR, 1));
+			yLines.minor.forEach((yPos) => this.drawHorizontalLine(yPos, MINOR_COLOR, 1));
+		}
+		xLines.major.forEach((xPos) => this.drawVerticalLine(xPos, MAJOR_COLOR, 1));
+		yLines.major.forEach((yPos) => this.drawHorizontalLine(yPos, MAJOR_COLOR, 1));
 
 		this.ctx.font = '14px sans-serif';
-
-		const TEXT_PADDING = 4;
 		let baselineXAxis: 'top' | 'bottom' = 'top';
 		let colorXAxis = '#999';
 		const xAxisTextPosY = ((): number => {
@@ -263,104 +272,34 @@ export class Graph2DLayer {
 			return this.parent.cartToPxX(0) - TEXT_PADDING;
 		})();
 
-		if (this.parent.gridlines.showMinor) {
-			const numMinorX = majorSpacingX_i === 0 ? 4 : 5;
-			const numMinorY = majorSpacingY_i === 0 ? 4 : 5;
-			const minorSpacingX = majorSpacingX / numMinorX;
-			const minorSpacingY = majorSpacingY / numMinorY;
-
-			let weForgotToDraw0: boolean = false;
-
-			this.ctx.textAlign = 'center';
-			this.ctx.textBaseline = baselineXAxis;
+		if (this.parent.gridlines.showNumbers) {
+			let weForgotToDraw0 = false;
 
 			this.ctx.fillStyle = colorXAxis;
-			for (
-				let i = 0, minorPosX = Math.floor(this.parent.bounds.xMin / majorSpacingX) * majorSpacingX;
-				minorPosX < this.parent.bounds.xMax;
-				i++, minorPosX += minorSpacingX
-			) {
-				if (minorPosX <= this.parent.bounds.xMin) continue;
-				const isMajor = i % numMinorX === 0;
-				const color = isMajor ? '#aaa' : '#ddd';
-				this.drawVerticalLine(minorPosX, color, 1);
-
-				if (isMajor && this.parent.gridlines.showNumbers) {
-					const posX = this.parent.cartToPxX(minorPosX);
-					// TODO: floating point has a way of evading this rounding in some cases
-					const textValue = (Math.round(minorPosX / majorSpacingX) * majorSpacingX).toString();
-					if (textValue === '0') weForgotToDraw0 = true;
-					else this.ctx.fillText(textValue, posX, xAxisTextPosY);
-				}
-			}
-
-			this.ctx.textAlign = alignYAxis;
-			this.ctx.textBaseline = 'middle';
-
-			this.ctx.fillStyle = colorYAxis;
-			for (
-				let i = 0, minorPosY = Math.floor(this.parent.bounds.yMin / majorSpacingY) * majorSpacingY;
-				minorPosY < this.parent.bounds.yMax;
-				i++, minorPosY += minorSpacingY
-			) {
-				if (minorPosY <= this.parent.bounds.yMin) continue;
-				const isMajor = i % numMinorY === 0;
-				const color = isMajor ? '#aaa' : '#ddd';
-				this.drawHorizontalLine(minorPosY, color, 1);
-
-				if (isMajor && this.parent.gridlines.showNumbers) {
-					const posY = this.parent.cartToPxY(minorPosY);
-					const textValue = (Math.round(minorPosY / majorSpacingY) * majorSpacingY).toString();
-					if (textValue === '0') weForgotToDraw0 = true;
-					else this.ctx.fillText(textValue, yAxisTextPosX, posY);
-				}
-			}
-
-			this.ctx.textBaseline = baselineXAxis;
-			if (colorXAxis !== 'black' || colorYAxis !== 'black') this.ctx.fillStyle = '#999';
-			if (weForgotToDraw0) this.ctx.fillText('0', yAxisTextPosX, xAxisTextPosY);
-		} else {
-			let weForgotToDraw0: boolean = false;
-
 			this.ctx.textAlign = 'center';
 			this.ctx.textBaseline = baselineXAxis;
-			this.ctx.fillStyle = colorXAxis;
-			for (
-				let majorPosX = (Math.floor(this.parent.bounds.xMin / majorSpacingX) + 1) * majorSpacingX;
-				majorPosX < this.parent.bounds.xMax;
-				majorPosX += majorSpacingX
-			) {
-				this.drawVerticalLine(majorPosX, '#aaaaaa', 1);
-
-				if (this.parent.gridlines.showNumbers) {
-					const posX = this.parent.cartToPxX(majorPosX);
-					const textValue = (Math.round(majorPosX / majorSpacingX) * majorSpacingX).toString();
-					if (textValue === '0') weForgotToDraw0 = true;
-					else this.ctx.fillText(textValue, posX, xAxisTextPosY);
-				}
+			for (let i = 0; i < xLines.major.length; i++) {
+				const posX = this.parent.cartToPxX(xLines.major[i]);
+				const label = xLines.majorLabels[i];
+				if (label === '0') weForgotToDraw0 = true;
+				else this.ctx.fillText(label, posX, xAxisTextPosY);
 			}
 
+			this.ctx.fillStyle = colorYAxis;
 			this.ctx.textAlign = alignYAxis;
 			this.ctx.textBaseline = 'middle';
-			this.ctx.fillStyle = colorYAxis;
-			for (
-				let majorPosY = (Math.floor(this.parent.bounds.yMin / majorSpacingY) + 1) * majorSpacingY;
-				majorPosY < this.parent.bounds.yMax;
-				majorPosY += majorSpacingY
-			) {
-				this.drawHorizontalLine(majorPosY, '#aaaaaa', 1);
-
-				if (this.parent.gridlines.showNumbers) {
-					const posY = this.parent.cartToPxY(majorPosY);
-					const textValue = (Math.round(majorPosY / majorSpacingY) * majorSpacingY).toString();
-					if (textValue === '0') weForgotToDraw0 = true;
-					else this.ctx.fillText(textValue, yAxisTextPosX, posY);
-				}
+			for (let i = 0; i < yLines.major.length; i++) {
+				const posY = this.parent.cartToPxY(yLines.major[i]);
+				const label = yLines.majorLabels[i];
+				if (label === '0') weForgotToDraw0 = true;
+				else this.ctx.fillText(label, yAxisTextPosX, posY);
 			}
 
-			this.ctx.textBaseline = baselineXAxis;
-			if (colorXAxis !== 'black' || colorYAxis !== 'black') this.ctx.fillStyle = '#999';
-			if (weForgotToDraw0) this.ctx.fillText('0', yAxisTextPosX, xAxisTextPosY);
+			if (weForgotToDraw0) {
+				this.ctx.textBaseline = baselineXAxis;
+				if (colorXAxis !== 'black' || colorYAxis !== 'black') this.ctx.fillStyle = '#999';
+				this.ctx.fillText('0', yAxisTextPosX, xAxisTextPosY);
+			}
 		}
 	}
 
