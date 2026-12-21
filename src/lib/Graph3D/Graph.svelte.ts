@@ -125,6 +125,7 @@ export class Graph {
 	scene: THREE.Scene;
 	lights: { name: string; light: THREE.Light }[] = [];
 	bounds: G3D.Cuboid_Bounds;
+	cameraPos: G3D.PlacedVec3_Spherical;
 	axes: Axes;
 	groundPlane: GroundPlane;
 	_zScale: FlexVal<number>;
@@ -159,6 +160,8 @@ export class Graph {
 			bounds.yMax,
 			bounds.zMax
 		);
+		this.cameraPos = new G3D.PlacedVec3_Spherical(0, 0, 0, 0, 0, 1);
+		this.cameraPos.lookAt(this.bounds.xMax * 2.5, this.bounds.yMax * 2.5, this.bounds.zMax * 2.5);
 		this.axes = new Axes(axes);
 		this.groundPlane = new GroundPlane(groundPlane);
 		this._zScale = new FlexVal(zScale);

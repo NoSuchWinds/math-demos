@@ -11,7 +11,7 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { cn } from '$lib/utils';
+	import { clamp, cn } from '$lib/utils';
 	import * as THREE from 'three';
 	import * as G3D from '.';
 	import { getResizeObserver } from '@nosuchwinds/juice-sv';
@@ -36,12 +36,15 @@
 
 	onMount(() => {
 		const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 50);
-		camera.position.set(
-			graph.bounds.xMax * 2.5,
-			graph.z(graph.bounds.zMax * 2.5),
-			-graph.bounds.yMax * 2.5
-		);
 		graph.scene.add(camera);
+		$effect(() => {
+			camera.position.set(
+				graph.cameraPos.focus.x,
+				graph.z(graph.cameraPos.focus.z),
+				-graph.cameraPos.focus.y
+			);
+			camera.lookAt(graph.cameraPos.pos.toThreeVector());
+		});
 
 		const spot1 = new THREE.PointLight(0xffffff, 3000);
 		camera.add(spot1);
@@ -53,8 +56,11 @@
 		const renderer = new THREE.WebGLRenderer({ antialias: true });
 		renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
-		const controls = new OrbitControls(camera, renderer.domElement);
-		controls.target.set(graph.bounds.center.x, graph.bounds.center.z, -graph.bounds.center.y);
+		// const controls = new OrbitControls(camera, renderer.domElement);
+		// controls.target.set(graph.bounds.center.x, graph.bounds.center.z, -graph.bounds.center.y);
+
+		renderer.domElement.addEventListener('mousedown', downHandler);
+		renderer.domElement.addEventListener('wheel', scrollHandler);
 
 		const composer = new EffectComposer(renderer);
 		const renderPass = new RenderPass(graph.scene, camera);
@@ -82,7 +88,7 @@
 		renderer.setAnimationLoop(animate);
 
 		function animate(time: number) {
-			controls.update();
+			// controls.update();
 			composer.render();
 		}
 
@@ -106,12 +112,47 @@
 			requestAnimationFrame(onresize);
 		});
 
+		const ORBIT_SPEED = 0.005;
+		const ZOOM_SPEED = 0.0005;
+		function downHandler(e: MouseEvent) {
+			let [lastX, lastY] = [e.clientX, e.clientY];
+			const isPan = e.shiftKey;
+
+			document.addEventListener('mousemove', moveHandler);
+			document.addEventListener(
+				'mouseup',
+				() => document.removeEventListener('mousemove', moveHandler),
+				{ once: true }
+			);
+
+			function moveHandler(e: MouseEvent) {
+				const dx = e.clientX - lastX;
+				const dy = e.clientY - lastY;
+				[lastX, lastY] = [e.clientX, e.clientY];
+				graph.cameraPos.dir.phi -= dx * ORBIT_SPEED;
+				graph.cameraPos.dir.theta = clamp(
+					0.00001, // if theta is 0, we lose information about the camera's roll
+					graph.cameraPos.dir.theta - dy * ORBIT_SPEED,
+					Math.PI
+				);
+			}
+		}
+		function scrollHandler(e: WheelEvent) {
+			e.preventDefault();
+			graph.cameraPos.dir.r = clamp(
+				0,
+				graph.cameraPos.dir.r * (1 + e.deltaY * ZOOM_SPEED),
+				Infinity
+			);
+		}
+
 		return () => {
+			renderer.domElement.removeEventListener('mousedown', downHandler);
 			renderer.dispose();
 			composer.dispose();
 			spot1.dispose();
 			spot2.dispose();
-			controls.dispose();
+			// controls.dispose();
 			camera.dispose();
 			renderPass.dispose();
 			ssaoPass.dispose();
