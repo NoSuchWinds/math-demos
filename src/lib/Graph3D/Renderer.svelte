@@ -40,7 +40,7 @@
 		$effect(() => {
 			camera.position.set(
 				graph.cameraPos.focus.x,
-				graph.z(graph.cameraPos.focus.z),
+				graph.cameraPos.focus.z,
 				-graph.cameraPos.focus.y
 			);
 			camera.lookAt(graph.cameraPos.pos.toThreeVector());
@@ -112,7 +112,7 @@
 			requestAnimationFrame(onresize);
 		});
 
-		const ORBIT_SPEED = 0.005;
+		const ORBIT_SPEED = 0.006;
 		const ZOOM_SPEED = 0.0005;
 		function downHandler(e: MouseEvent) {
 			let [lastX, lastY] = [e.clientX, e.clientY];
