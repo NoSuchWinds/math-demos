@@ -113,6 +113,7 @@
 		});
 
 		const ORBIT_SPEED = 0.006;
+		const PAN_SPEED = 0.0007;
 		const ZOOM_SPEED = 0.0005;
 		function downHandler(e: MouseEvent) {
 			let [lastX, lastY] = [e.clientX, e.clientY];
@@ -126,15 +127,30 @@
 			);
 
 			function moveHandler(e: MouseEvent) {
-				const dx = e.clientX - lastX;
-				const dy = e.clientY - lastY;
+				const dxClient = e.clientX - lastX;
+				const dyClient = e.clientY - lastY;
 				[lastX, lastY] = [e.clientX, e.clientY];
-				graph.cameraPos.dir.phi -= dx * ORBIT_SPEED;
-				graph.cameraPos.dir.theta = clamp(
-					0.00001, // if theta is 0, we lose information about the camera's roll
-					graph.cameraPos.dir.theta - dy * ORBIT_SPEED,
-					Math.PI
-				);
+				if (isPan) {
+					const dxHoriz = dxClient * Math.sin(graph.cameraPos.dir.phi);
+					const dyHoriz = dxClient * Math.cos(graph.cameraPos.dir.phi);
+
+					const dz = dyClient * Math.sin(graph.cameraPos.dir.theta);
+					const dphi = dyClient * Math.cos(graph.cameraPos.dir.theta);
+
+					const dxVert = dphi * Math.cos(graph.cameraPos.dir.phi);
+					const dyVert = dphi * Math.sin(graph.cameraPos.dir.phi);
+
+					graph.cameraPos.pos.x += (dxHoriz - dxVert) * PAN_SPEED * graph.cameraPos.dir.r;
+					graph.cameraPos.pos.y += (-dyHoriz - dyVert) * PAN_SPEED * graph.cameraPos.dir.r;
+					graph.cameraPos.pos.z += dz * PAN_SPEED * graph.cameraPos.dir.r;
+				} else {
+					graph.cameraPos.dir.phi -= dxClient * ORBIT_SPEED;
+					graph.cameraPos.dir.theta = clamp(
+						0.00001, // if theta is 0, we lose information about the camera's roll
+						graph.cameraPos.dir.theta - dyClient * ORBIT_SPEED,
+						Math.PI
+					);
+				}
 			}
 		}
 		function scrollHandler(e: WheelEvent) {
