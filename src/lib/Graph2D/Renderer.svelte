@@ -25,7 +25,7 @@
 </script>
 
 <script lang="ts">
-	import { getResizeObserver } from '@nosuchwinds/unidentified-sv';
+	import { getResizeObserver } from '@nosuchwinds/juice-sv';
 	import { cn } from '$lib/utils';
 	import { onMount } from 'svelte';
 	import * as G2D from '$lib/Graph2D';

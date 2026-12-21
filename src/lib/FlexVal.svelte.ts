@@ -1,4 +1,4 @@
-import { uuid } from '@nosuchwinds/unidentified-sv/utils';
+import { uuid } from '@nosuchwinds/juice-sv/utils';
 
 export class Getter<T> {
 	getter: () => T;

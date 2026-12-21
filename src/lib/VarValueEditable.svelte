@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-	import { NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { NumberInput } from '@nosuchwinds/juice-sv';
 	import { cn } from '$lib/utils';
 	import { type Var } from './Var.svelte';
 

@@ -11,10 +11,10 @@
 	import { onMount } from 'svelte';
 	import * as G2D from '.';
 	import FormulaEditor from './FormulaEditor.svelte';
-	import { uuid } from '@nosuchwinds/unidentified-sv/utils';
+	import { uuid } from '@nosuchwinds/juice-sv/utils';
 	import { petroff10 } from '$lib/palettes/categorical';
-	import { Button } from '@nosuchwinds/unidentified-sv';
-	import { Plus } from '@nosuchwinds/unidentified-sv/icons';
+	import { Button } from '@nosuchwinds/juice-sv';
+	import { Plus } from '@nosuchwinds/juice-sv/icons';
 
 	let { graph }: FormulaListProps = $props();
 

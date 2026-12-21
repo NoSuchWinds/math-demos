@@ -12,8 +12,8 @@
 <script lang="ts">
 	import type { LineLikeGraphic } from '$lib/Graph2D';
 	import LineLikeEditor from '$lib/Graph2D/LikeLikeStyleEditor.svelte';
-	import { Input } from '@nosuchwinds/unidentified-sv';
-	import { X } from '@nosuchwinds/unidentified-sv/icons';
+	import { Input } from '@nosuchwinds/juice-sv';
+	import { X } from '@nosuchwinds/juice-sv/icons';
 	import { onMount } from 'svelte';
 
 	let {

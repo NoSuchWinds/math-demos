@@ -4,7 +4,7 @@
 	import { C } from '$lib/Color.svelte';
 	import { NumberVar } from '$lib/Var.svelte';
 	import { G } from '$lib/FlexVal.svelte';
-	import { Input, Label, NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { Input, Label, NumberInput } from '@nosuchwinds/juice-sv';
 	import { parseX } from '$lib/formulae';
 	import GlassPane from '$lib/GlassPane.svelte';
 	import { convertLatexToMarkup } from 'mathlive/ssr';

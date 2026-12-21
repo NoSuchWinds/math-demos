@@ -12,7 +12,7 @@
 	import { renderParametric2 } from '$lib/parametric';
 	import Slider from '$lib/Slider.svelte';
 	import { convertRange } from '$lib/utils';
-	import { ButtonsSelectOne, Input, NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { ButtonsSelectOne, Input, NumberInput } from '@nosuchwinds/juice-sv';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
 	import { onMount } from 'svelte';

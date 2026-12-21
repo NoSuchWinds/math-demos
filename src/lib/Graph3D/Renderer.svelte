@@ -14,7 +14,7 @@
 	import { cn } from '$lib/utils';
 	import * as THREE from 'three';
 	import * as G3D from '.';
-	import { getResizeObserver } from '@nosuchwinds/unidentified-sv';
+	import { getResizeObserver } from '@nosuchwinds/juice-sv';
 	import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 	import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 	import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';

@@ -3,7 +3,7 @@
 	import { Equation2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
 	import * as G3D from '$lib/Graph3D';
-	import { Input, Label, NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { Input, Label, NumberInput } from '@nosuchwinds/juice-sv';
 	import { parseXY } from '$lib/formulae';
 	import { onMount } from 'svelte';
 

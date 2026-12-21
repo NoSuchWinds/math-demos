@@ -6,19 +6,13 @@
 	import * as G2D from '$lib/Graph2D';
 	import { G } from '$lib/FlexVal.svelte';
 	import { Rectangle_Bounds } from '$lib/regions';
-	import {
-		ButtonsSelectOne,
-		Input,
-		Label,
-		NumberInput,
-		SingleSelect
-	} from '@nosuchwinds/unidentified-sv';
+	import { ButtonsSelectOne, Input, Label, NumberInput, SingleSelect } from '@nosuchwinds/juice-sv';
 	import { parseXY } from '$lib/formulae';
 	import { onMount, untrack } from 'svelte';
 	import GlassPane from '$lib/GlassPane.svelte';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
-	import { X } from '@nosuchwinds/unidentified-sv/icons';
+	import { X } from '@nosuchwinds/juice-sv/icons';
 	import { approx } from '$lib/utils';
 	const π = Math.PI;
 

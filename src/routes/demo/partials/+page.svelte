@@ -1,14 +1,14 @@
 <script lang="ts">
 	import * as G3D from '$lib/Graph3D';
 	import * as G2D from '$lib/Graph2D';
-	import { Input, NumberInput, ButtonsSelectOneOrZero } from '@nosuchwinds/unidentified-sv';
+	import { Input, NumberInput, ButtonsSelectOneOrZero } from '@nosuchwinds/juice-sv';
 	import { C } from '$lib/Color.svelte';
 	import { parseXY } from '$lib/formulae';
 	import { Equation2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
 	import { viridis, scientific } from '$lib/palettes/gradients';
 	import { Vec2 } from '$lib/vec.svelte';
-	import { SquareFunction, Triangle } from '@nosuchwinds/unidentified-sv/icons';
+	import { SquareFunction, Triangle } from '@nosuchwinds/juice-sv/icons';
 	import { Equation2_2 } from '$lib/Equation2_2';
 	import { onMount } from 'svelte';
 	import { convertLatexToMarkup } from 'mathlive/ssr';

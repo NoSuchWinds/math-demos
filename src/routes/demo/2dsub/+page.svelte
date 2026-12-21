@@ -14,8 +14,8 @@
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
 	import { coordSystems, type coordSystem } from './coordSystems';
-	import { SingleSelect } from '@nosuchwinds/unidentified-sv';
-	import { ArrowRightLeft, Redo } from '@nosuchwinds/unidentified-sv/icons';
+	import { SingleSelect } from '@nosuchwinds/juice-sv';
+	import { ArrowRightLeft, Redo } from '@nosuchwinds/juice-sv/icons';
 	import { cn } from '$lib/utils';
 
 	let direction: 'xy-to-uv' | 'uv-to-xy' = $state('xy-to-uv');

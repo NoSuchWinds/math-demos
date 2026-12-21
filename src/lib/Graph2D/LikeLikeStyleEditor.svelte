@@ -6,16 +6,10 @@
 </script>
 
 <script lang="ts">
-	import {
-		Checkbox,
-		Popover,
-		NumberInput,
-		Label,
-		ButtonsSelectOne
-	} from '@nosuchwinds/unidentified-sv';
+	import { Checkbox, Popover, NumberInput, Label, ButtonsSelectOne } from '@nosuchwinds/juice-sv';
 	import { LineLikeGraphic } from '.';
 	import { cn } from '../utils';
-	import { Check } from '@nosuchwinds/unidentified-sv/icons';
+	import { Check } from '@nosuchwinds/juice-sv/icons';
 	import { petroff10 as palette } from '$lib/palettes/categorical';
 
 	let { graphic, class: className = '' }: LineLikeStyleEditorProps = $props();
