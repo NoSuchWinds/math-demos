@@ -35,45 +35,24 @@
 	const resizeObserver = getResizeObserver();
 
 	onMount(() => {
-		const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 50);
-		graph.scene.add(camera);
-		$effect(() => {
-			camera.position.set(
-				graph.cameraPos.focus.x,
-				graph.cameraPos.focus.z,
-				-graph.cameraPos.focus.y
-			);
-			camera.lookAt(graph.cameraPos.pos.toThreeVector());
-		});
-
-		const spot1 = new THREE.PointLight(0xffffff, 3000);
-		camera.add(spot1);
-		spot1.position.set(-30, 20, 0);
-		const spot2 = new THREE.PointLight(0xffffff, 3000);
-		camera.add(spot2);
-		spot2.position.set(30, -10, 0);
-
 		const renderer = new THREE.WebGLRenderer({ antialias: true });
 		renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-		// const controls = new OrbitControls(camera, renderer.domElement);
-		// controls.target.set(graph.bounds.center.x, graph.bounds.center.z, -graph.bounds.center.y);
 
 		renderer.domElement.addEventListener('mousedown', downHandler);
 		renderer.domElement.addEventListener('wheel', scrollHandler);
 
 		const composer = new EffectComposer(renderer);
-		const renderPass = new RenderPass(graph.scene, camera);
+		const renderPass = new RenderPass(graph.scene, graph.camera);
 		composer.addPass(renderPass);
 		const ssaoPass = new SSAOPass(
 			graph.scene,
-			camera,
+			graph.camera,
 			container.clientWidth,
 			container.clientHeight,
 			8
 		);
 		composer.addPass(ssaoPass);
-		// const saoPass = new SAOPass(graph.scene, camera);
+		// const saoPass = new SAOPass(graph.scene, graph.camera);
 		// composer.addPass(saoPass);
 		// saoPass.params.saoIntensity = 0.02;
 		// saoPass.params.saoBias = 0.5;
@@ -88,13 +67,12 @@
 		renderer.setAnimationLoop(animate);
 
 		function animate(time: number) {
-			// controls.update();
 			composer.render();
 		}
 
 		function onresize() {
-			camera.aspect = container.clientWidth / container.clientHeight;
-			camera.setViewOffset(
+			graph.camera.aspect = container.clientWidth / container.clientHeight;
+			graph.camera.setViewOffset(
 				container.clientWidth - offsetRight - offsetLeft,
 				container.clientHeight - offsetBottom - offsetTop,
 				-offsetLeft,
@@ -105,7 +83,7 @@
 			renderer.setSize(container.clientWidth, container.clientHeight);
 			ssaoPass.setSize(container.clientWidth, container.clientHeight);
 			composer.setSize(container.clientWidth, container.clientHeight);
-			camera.updateProjectionMatrix();
+			graph.camera.updateProjectionMatrix();
 		}
 
 		const resizeId = resizeObserver.observe(container, (e) => {
@@ -164,12 +142,9 @@
 
 		return () => {
 			renderer.domElement.removeEventListener('mousedown', downHandler);
+			renderer.domElement.removeEventListener('wheel', scrollHandler);
 			renderer.dispose();
 			composer.dispose();
-			spot1.dispose();
-			spot2.dispose();
-			// controls.dispose();
-			camera.dispose();
 			renderPass.dispose();
 			ssaoPass.dispose();
 			outputPass.dispose();

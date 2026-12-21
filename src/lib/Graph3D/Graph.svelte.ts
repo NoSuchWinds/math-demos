@@ -123,6 +123,7 @@ class GroundPlane {
 export class Graph {
 	objs: G3D.VisualObject[] = [];
 	scene: THREE.Scene;
+	camera: THREE.PerspectiveCamera;
 	lights: { name: string; light: THREE.Light }[] = [];
 	bounds: G3D.Cuboid_Bounds;
 	cameraPos: G3D.PlacedVec3_Spherical;
@@ -168,6 +169,24 @@ export class Graph {
 
 		this.scene = new THREE.Scene();
 		this.scene.background = new THREE.Color(0xffffff);
+
+		this.camera = new THREE.PerspectiveCamera(35, 1, 0.5, 50);
+		this.scene.add(this.camera);
+		$effect(() => {
+			this.camera.position.set(
+				this.cameraPos.focus.x,
+				this.cameraPos.focus.z,
+				-this.cameraPos.focus.y
+			);
+			this.camera.lookAt(this.cameraPos.pos.toThreeVector());
+		});
+
+		const spot1 = new THREE.PointLight(0xffffff, 3000);
+		this.camera.add(spot1);
+		spot1.position.set(-30, 20, 0);
+		const spot2 = new THREE.PointLight(0xffffff, 3000);
+		this.camera.add(spot2);
+		spot2.position.set(30, -10, 0);
 
 		const sky = new THREE.AmbientLight(0xffffff, 1);
 		this.lights.push({ name: 'sky', light: sky });
