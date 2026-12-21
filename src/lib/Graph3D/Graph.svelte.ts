@@ -12,6 +12,7 @@ import { Equation1_3 } from '$lib/Equation1_3';
 import { renderParametric3 } from '$lib/parametric';
 import { Equation2_3 } from '$lib/Equation2_3';
 import { onMount } from 'svelte';
+import { makeGridlines } from '$lib/gridlines';
 // import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
 
 // Returns a "dispose of object" callback
@@ -39,6 +40,11 @@ export type GraphProps = {
 		show?: FlexibleValue<boolean>;
 		opacity?: FlexibleValue<number>;
 	};
+	gridlines?: Partial<{
+		show: FlexibleValue<boolean>;
+		showMinor: FlexibleValue<boolean>;
+		showNumbers: FlexibleValue<boolean>;
+	}>;
 	zScale?: FlexibleValue<number>;
 };
 
@@ -120,6 +126,45 @@ class GroundPlane {
 	}
 }
 
+class Gridlines {
+	_show: FlexVal<boolean>;
+	_showMinor: FlexVal<boolean>;
+	_showNumbers: FlexVal<boolean>;
+	get show() {
+		return this._show.val;
+	}
+	get showMinor() {
+		return this._showMinor.val;
+	}
+	get showNumbers() {
+		return this._showNumbers.val;
+	}
+	set show(val: boolean) {
+		this._show.val = val;
+	}
+	set showMinor(val: boolean) {
+		this._showMinor.val = val;
+	}
+	set showNumbers(val: boolean) {
+		this._showNumbers.val = val;
+	}
+
+	constructor(
+		opt?: Partial<{
+			show: FlexibleValue<boolean>;
+			showMinor: FlexibleValue<boolean>;
+			showNumbers: FlexibleValue<boolean>;
+		}>
+	) {
+		const show = opt?.show ?? true;
+		const showMinor = opt?.showMinor ?? true;
+		const showNumbers = opt?.showNumbers ?? true;
+		this._show = new FlexVal(show);
+		this._showMinor = new FlexVal(showMinor);
+		this._showNumbers = new FlexVal(showNumbers);
+	}
+}
+
 export class Graph {
 	objs: G3D.VisualObject[] = [];
 	scene: THREE.Scene;
@@ -128,6 +173,7 @@ export class Graph {
 	bounds: G3D.Cuboid_Bounds;
 	cameraPos: G3D.PlacedVec3_Spherical;
 	axes: Axes;
+	gridlines: Gridlines;
 	groundPlane: GroundPlane;
 	_zScale: FlexVal<number>;
 	get zScale() {
@@ -150,6 +196,7 @@ export class Graph {
 			zMax: 5
 		},
 		axes,
+		gridlines,
 		groundPlane,
 		zScale = 1
 	}: GraphProps = {}) {
@@ -164,13 +211,15 @@ export class Graph {
 		this.cameraPos = new G3D.PlacedVec3_Spherical(0, 0, 0, 0, 0, 1);
 		this.cameraPos.lookAt(this.bounds.xMax * 2.5, this.bounds.yMax * 2.5, this.bounds.zMax * 2.5);
 		this.axes = new Axes(axes);
+		this.gridlines = new Gridlines(gridlines);
 		this.groundPlane = new GroundPlane(groundPlane);
 		this._zScale = new FlexVal(zScale);
 
 		this.scene = new THREE.Scene();
 		this.scene.background = new THREE.Color(0xffffff);
 
-		this.camera = new THREE.PerspectiveCamera(35, 1, 0.5, 50);
+		const FOV = 35;
+		this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 50);
 		this.scene.add(this.camera);
 		$effect(() => {
 			this.camera.position.set(
@@ -209,36 +258,97 @@ export class Graph {
 		});
 		this.add(groundPlaneObj);
 
-		for (let i = 0; i < 10 + 1; i++) {
-			this.add(
-				new G3D.LineSegments([
-					new G3D.Point(
-						G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
-						G(() => this.bounds.yMin),
-						0
-					),
-					new G3D.Point(
-						G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
-						G(() => this.bounds.yMax),
-						0
-					)
-				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
-			);
-			this.add(
-				new G3D.LineSegments([
-					new G3D.Point(
-						G(() => this.bounds.xMin),
-						G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
-						0
-					),
-					new G3D.Point(
-						G(() => this.bounds.xMax),
-						G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
-						0
-					)
-				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
-			);
-		}
+		[
+			new G3D.LineSegments([
+				new G3D.Point(this.bounds.xMin, this.bounds.yMin, 0),
+				new G3D.Point(this.bounds.xMin, this.bounds.yMax, 0)
+			]),
+			new G3D.LineSegments([
+				new G3D.Point(this.bounds.xMax, this.bounds.yMin, 0),
+				new G3D.Point(this.bounds.xMax, this.bounds.yMax, 0)
+			]),
+			new G3D.LineSegments([
+				new G3D.Point(this.bounds.xMin, this.bounds.yMin, 0),
+				new G3D.Point(this.bounds.xMax, this.bounds.yMin, 0)
+			]),
+			new G3D.LineSegments([
+				new G3D.Point(this.bounds.xMin, this.bounds.yMax, 0),
+				new G3D.Point(this.bounds.xMax, this.bounds.yMax, 0)
+			])
+		]
+			.map((e) => e.toBasicLineLikeGraphic({ color: C('#aaa'), thickness: 1, opacity: 0.6 }))
+			.forEach((e) => this.add(e));
+
+		const targetSpacingMultiplier = Math.tan(((FOV * 0.15) / 360) * Math.PI * 2);
+		let gridlinesX = $derived(
+			makeGridlines(
+				[this.bounds.xMin, this.bounds.xMax],
+				targetSpacingMultiplier * this.cameraPos.dir.r
+			)
+		);
+		let gridlinesY = $derived(
+			makeGridlines(
+				[this.bounds.yMin, this.bounds.yMax],
+				targetSpacingMultiplier * this.cameraPos.dir.r
+			)
+		);
+		let gridlinesZ = $derived(
+			makeGridlines(
+				[this.bounds.zMin, this.bounds.zMax],
+				(targetSpacingMultiplier * this.cameraPos.dir.r) / this.zScale
+			)
+		);
+
+		this.add(
+			new G3D.CompoundObject(
+				G(() => {
+					const result: G3D.VisualObject[] = [];
+					for (let i = 0; i < gridlinesX.major.length; i++) {
+						result.push(
+							new G3D.LineSegments([
+								new G3D.Point(gridlinesX.major[i], this.bounds.yMin, 0),
+								new G3D.Point(gridlinesX.major[i], this.bounds.yMax, 0)
+							]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
+						);
+					}
+					for (let i = 0; i < gridlinesY.major.length; i++) {
+						result.push(
+							new G3D.LineSegments([
+								new G3D.Point(this.bounds.xMin, gridlinesY.major[i], 0),
+								new G3D.Point(this.bounds.xMax, gridlinesY.major[i], 0)
+							]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
+						);
+					}
+					return result;
+				}),
+				G(() => this.gridlines.show)
+			)
+		);
+		this.add(
+			new G3D.CompoundObject(
+				G(() => {
+					const result: G3D.VisualObject[] = [];
+					for (let i = 0; i < gridlinesX.minor.length; i++) {
+						result.push(
+							new G3D.LineSegments([
+								new G3D.Point(gridlinesX.minor[i], this.bounds.yMin, 0),
+								new G3D.Point(gridlinesX.minor[i], this.bounds.yMax, 0)
+							]).toBasicLineLikeGraphic({ color: C('#aaa'), thickness: 1, opacity: 0.6 })
+						);
+					}
+					for (let i = 0; i < gridlinesY.minor.length; i++) {
+						result.push(
+							new G3D.LineSegments([
+								new G3D.Point(this.bounds.xMin, gridlinesY.minor[i], 0),
+								new G3D.Point(this.bounds.xMax, gridlinesY.minor[i], 0)
+							]).toBasicLineLikeGraphic({ color: C('#aaa'), thickness: 1, opacity: 0.6 })
+						);
+					}
+					return result;
+				}),
+				G(() => this.gridlines.show && this.gridlines.showMinor)
+			)
+		);
 
 		this.add(
 			new G3D.PlacedVec3_Cartesian(
