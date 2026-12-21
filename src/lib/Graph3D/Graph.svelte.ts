@@ -208,12 +208,23 @@ export class Graph {
 			bounds.yMax,
 			bounds.zMax
 		);
-		this.cameraPos = new G3D.PlacedVec3_Spherical(0, 0, 0, 0, 0, 1);
-		this.cameraPos.lookAt(this.bounds.xMax * 2.5, this.bounds.yMax * 2.5, this.bounds.zMax * 2.5);
+		this._zScale = new FlexVal(zScale);
+		this.cameraPos = new G3D.PlacedVec3_Spherical(
+			this.bounds.center.x,
+			this.bounds.center.y,
+			this.bounds.center.z,
+			0,
+			0,
+			1
+		);
+		this.cameraPos.lookAt(
+			this.bounds.xMax * 2.5,
+			this.bounds.yMax * 2.5,
+			this.bounds.zMax * 2.5 * this.zScale
+		);
 		this.axes = new Axes(axes);
 		this.gridlines = new Gridlines(gridlines);
 		this.groundPlane = new GroundPlane(groundPlane);
-		this._zScale = new FlexVal(zScale);
 
 		this.scene = new THREE.Scene();
 		this.scene.background = new THREE.Color(0xffffff);
