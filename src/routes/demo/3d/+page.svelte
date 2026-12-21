@@ -37,7 +37,7 @@
 	const eq2 = new Equation2_1(G(() => parseXY(equationStr) ?? (() => NaN)));
 	// graph.add(eq2.toSurfaceLike3D({ color: C('cyan') }));
 
-	const v = new G3D.PlacedVec3(0, 0, 0, 1, -1, 1);
+	const v = new G3D.PlacedVec3_Cartesian(0, 0, 0, 1, -1, 1);
 	graph.add(v.toLineLike3D({ color: C('red'), opacity: 0.5 }));
 	graph.add(new G3D.Line(1, -1, 0, 0, 0, 1).toLineLike3D({ color: C('purple') }));
 

@@ -219,7 +219,7 @@ export class Graph {
 		}
 
 		this.add(
-			new G3D.PlacedVec3(
+			new G3D.PlacedVec3_Cartesian(
 				G(() => this.bounds.xMin),
 				0,
 				0,
@@ -229,7 +229,7 @@ export class Graph {
 			).toLineLike3D({ color: C('#888'), thickness: 1.5, visible: G(() => this.axes.show) })
 		);
 		this.add(
-			new G3D.PlacedVec3(
+			new G3D.PlacedVec3_Cartesian(
 				0,
 				G(() => this.bounds.yMin),
 				0,
@@ -239,7 +239,7 @@ export class Graph {
 			).toLineLike3D({ color: C('#888'), thickness: 1.5, visible: G(() => this.axes.show) })
 		);
 		this.add(
-			new G3D.PlacedVec3(
+			new G3D.PlacedVec3_Cartesian(
 				0,
 				0,
 				G(() => this.bounds.zMin),
@@ -325,7 +325,10 @@ export class Graph {
 		} else if (obj instanceof G3D.LineLikeGraphic) {
 			if (obj.obj instanceof G3D.LineSegments) {
 				return this.drawLineSegments(obj as G3D.LineLikeGraphic<G3D.LineSegments>, extraVisible);
-			} else if (obj.obj instanceof G3D.PlacedVec3) {
+			} else if (
+				obj.obj instanceof G3D.PlacedVec3_Cartesian ||
+				obj.obj instanceof G3D.PlacedVec3_Spherical
+			) {
 				return this.drawPlacedVec3(obj as G3D.LineLikeGraphic<G3D.PlacedVec3>, extraVisible);
 			} else if (obj.obj instanceof G3D.Line) {
 				return this.drawLine(obj as G3D.LineLikeGraphic<G3D.Line>, extraVisible);

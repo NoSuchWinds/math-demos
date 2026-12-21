@@ -95,7 +95,7 @@
 	);
 	graph3.add(yPartialLine.toLineLike3D({ color: C('#e9c233') }));
 
-	const gradVector3 = new G3D.PlacedVec3(
+	const gradVector3 = new G3D.PlacedVec3_Cartesian(
 		G(() => P3.x),
 		G(() => P3.y),
 		G(() => P3.z),

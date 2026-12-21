@@ -2,7 +2,7 @@ import { type FlexibleValue } from '$lib/FlexVal.svelte';
 import * as G3D from '.';
 
 export class Line {
-	v: G3D.PlacedVec3;
+	v: G3D.PlacedVec3_Cartesian;
 
 	constructor(
 		posX: FlexibleValue<number>,
@@ -12,7 +12,7 @@ export class Line {
 		dirY: FlexibleValue<number>,
 		dirZ: FlexibleValue<number>
 	) {
-		this.v = new G3D.PlacedVec3(posX, posY, posZ, dirX, dirY, dirZ);
+		this.v = new G3D.PlacedVec3_Cartesian(posX, posY, posZ, dirX, dirY, dirZ);
 	}
 
 	toLineLike3D(options: Omit<G3D.LineLikeGraphicProps, 'obj'> = {}): G3D.LineLikeGraphic {
