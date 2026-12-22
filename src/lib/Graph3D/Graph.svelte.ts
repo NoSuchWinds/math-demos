@@ -126,10 +126,10 @@ export class Graph {
 	camera: THREE.PerspectiveCamera;
 	lights: { name: string; light: THREE.Light }[] = [];
 	bounds: G3D.Cuboid_Bounds;
-	cameraPos: G3D.PlacedVec3_Spherical;
+	cameraPos: G3D.PlacedVec3_Spherical; // if moveMode == 'orbit': `pos` is camera focus point, `focus` is camera pos. if moveMode == 'wasd': `pos` is camera position, `dir` is camera direction
 	axes: Axes;
 	groundPlane: GroundPlane;
-	_zScale: FlexVal<number>;
+	private _zScale: FlexVal<number>;
 	get zScale() {
 		return this._zScale.val;
 	}
@@ -139,6 +139,39 @@ export class Graph {
 	z = (val: number) => {
 		return val * this.zScale;
 	};
+	private _moveMode: 'orbit' | 'wasd' = $state('orbit');
+	get moveMode() {
+		return this._moveMode;
+	}
+	set moveMode(val: 'orbit' | 'wasd') {
+		if (this.moveMode === 'orbit' && val === 'wasd') {
+			const newCameraPos: [number, number, number] = [
+				this.cameraPos.focus.x,
+				this.cameraPos.focus.y,
+				this.cameraPos.focus.z
+			];
+			const newPhi = Math.PI + this.cameraPos.dir.phi;
+			const newTheta = Math.PI - this.cameraPos.dir.theta;
+			this.cameraPos.pos.set(...newCameraPos);
+			this.cameraPos.dir.phi = newPhi;
+			this.cameraPos.dir.theta = newTheta;
+			this.cameraPos.dir.r = 1;
+		} else if (this.moveMode === 'wasd' && val === 'orbit') {
+			// Set focus 10 units in front of camera. TODO: be smarter about this
+			this.cameraPos.dir.r = 10;
+			const newPos: [number, number, number] = [
+				this.cameraPos.focus.x,
+				this.cameraPos.focus.y,
+				this.cameraPos.focus.z
+			];
+			const newPhi = Math.PI + this.cameraPos.dir.phi;
+			const newTheta = Math.PI - this.cameraPos.dir.theta;
+			this.cameraPos.pos.set(...newPos);
+			this.cameraPos.dir.phi = newPhi;
+			this.cameraPos.dir.theta = newTheta;
+		}
+		this._moveMode = val;
+	}
 
 	constructor({
 		bounds = {
@@ -183,13 +216,19 @@ export class Graph {
 
 		this.camera = new THREE.PerspectiveCamera(35, 1, 0.5, 50);
 		this.scene.add(this.camera);
+
 		$effect(() => {
-			this.camera.position.set(
-				this.cameraPos.focus.x,
-				this.cameraPos.focus.z,
-				-this.cameraPos.focus.y
-			);
-			this.camera.lookAt(this.cameraPos.pos.toThreeVector());
+			if (this.moveMode === 'orbit') {
+				this.camera.position.set(
+					this.cameraPos.focus.x,
+					this.cameraPos.focus.z,
+					-this.cameraPos.focus.y
+				);
+				this.camera.lookAt(this.cameraPos.pos.toThreeVector());
+			} else {
+				this.camera.position.set(this.cameraPos.pos.x, this.cameraPos.pos.z, -this.cameraPos.pos.y);
+				this.camera.lookAt(this.cameraPos.focus.toThreeVector());
+			}
 		});
 
 		const spot1 = new THREE.PointLight(0xffffff, 3000);

@@ -32,6 +32,7 @@ import {
 import { CompoundObject } from './CompoundObject';
 import Renderer from './Renderer.svelte';
 import ZScaleSlider from './ZScaleSlider.svelte';
+import MoveModeWidget from './MoveModeWidget.svelte';
 import { newMaterial2, newLineMaterial } from './newMaterial.svelte';
 
 type VisualObject =
@@ -90,6 +91,7 @@ export {
 	type Interactable,
 	//
 	ZScaleSlider,
+	MoveModeWidget,
 	//
 	newMaterial,
 	newMaterial2,
