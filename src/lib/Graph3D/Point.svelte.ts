@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
 import * as G3D from '.';
+import { approx } from '$lib/utils';
 
 export class Point {
 	private _x: FlexVal<number>;
@@ -30,6 +31,10 @@ export class Point {
 		this._x = new FlexVal(x);
 		this._y = new FlexVal(y);
 		this._z = new FlexVal(z);
+	}
+
+	toString(): string {
+		return `P3(${approx(this.x, 2)},${approx(this.y, 2)},${approx(this.z, 2)})`;
 	}
 
 	toThreeVector(zScale: (val: number) => number = (v) => v): THREE.Vector3 {
