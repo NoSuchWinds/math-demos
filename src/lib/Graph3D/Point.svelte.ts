@@ -49,4 +49,11 @@ export class Point {
 	hasNaN(): boolean {
 		return isNaN(this.x) || isNaN(this.y) || isNaN(this.z);
 	}
+
+	distanceTo(point: Point): number {
+		const dx = this.x - point.x;
+		const dy = this.y - point.y;
+		const dz = this.z - point.z;
+		return Math.sqrt(dx ** 2 + dy ** 2 + dz ** 2);
+	}
 }
