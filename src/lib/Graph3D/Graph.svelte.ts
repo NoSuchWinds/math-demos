@@ -14,6 +14,7 @@ import { Equation2_3 } from '$lib/Equation2_3';
 import { onMount } from 'svelte';
 import { degToRad } from '$lib/utils';
 import { makeGridlines } from '$lib/gridlines';
+import { clamp } from '$lib/utils';
 // import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
 
 // Returns a "dispose of object" callback
@@ -236,6 +237,10 @@ export class Graph {
 		this.camera.updateProjectionMatrix();
 		this._fov = val;
 	}
+	get cameraPosition() {
+		if (this.moveMode === 'orbit') return this.cameraPos.focus.toPoint();
+		else return this.cameraPos.pos.toPoint();
+	}
 
 	constructor({
 		bounds = {
@@ -297,6 +302,11 @@ export class Graph {
 				this.camera.lookAt(this.cameraPos.focus.toThreeVector());
 			}
 		});
+		$effect(() => {
+			this.camera.near = clamp(0.05, this.maxBoundSize * 0.02, 1);
+			this.camera.far = this.maxBoundSize * 4; // TODO: make it based on fov
+			this.camera.updateProjectionMatrix();
+		});
 
 		const spot1 = new THREE.PointLight(0xffffff, 3000);
 		this.camera.add(spot1);
@@ -347,25 +357,31 @@ export class Graph {
 			.map((e) => e.toBasicLineLikeGraphic({ color: C('#aaa'), thickness: 1, opacity: 0.6 }))
 			.forEach((e) => this.add(e));
 
-		const targetSpacingMultiplier = Math.tan(((FOV * 0.15) / 360) * Math.PI * 2);
-		let gridlinesX = $derived(
-			makeGridlines(
-				[this.bounds.xMin, this.bounds.xMax],
-				targetSpacingMultiplier * this.cameraPos.dir.r
-			)
+		let cameraPos = $derived(
+			this.moveMode === 'orbit' ? this.cameraPos.focus.toPoint() : this.cameraPos.pos.toPoint()
 		);
-		let gridlinesY = $derived(
-			makeGridlines(
-				[this.bounds.yMin, this.bounds.yMax],
-				targetSpacingMultiplier * this.cameraPos.dir.r
-			)
+		let cameraTheta = $derived(
+			this.moveMode === 'orbit' ? Math.PI - this.cameraPos.dir.theta : this.cameraPos.dir.theta
 		);
-		let gridlinesZ = $derived(
-			makeGridlines(
-				[this.bounds.zMin, this.bounds.zMax],
-				(targetSpacingMultiplier * this.cameraPos.dir.r) / this.zScale
-			)
-		);
+		let alpha = $derived(cameraPos.z >= 0 ? Math.PI - cameraTheta : cameraTheta);
+		let extremityAlpha = $derived(alpha - degToRad(this.fov / 2));
+		let chosenRay = $derived(Math.max(extremityAlpha, 0));
+		let cameraZ = $derived(Math.abs(cameraPos.z));
+
+		const targetAngularSize = degToRad(this.fov) * 0.2;
+		let dxdtheta = $derived(cameraZ * Math.pow(Math.cos(chosenRay), -2));
+		let targetSize = $derived(Math.abs(targetAngularSize * dxdtheta));
+		let targetSizeX = $derived(Math.max(targetSize, this.bounds.width * 0.01));
+		let targetSizeY = $derived(Math.max(targetSize, this.bounds.depth * 0.01));
+
+		let gridlinesX = $derived(makeGridlines([this.bounds.xMin, this.bounds.xMax], targetSizeX));
+		let gridlinesY = $derived(makeGridlines([this.bounds.yMin, this.bounds.yMax], targetSizeY));
+		// let gridlinesZ = $derived(
+		// 	makeGridlines(
+		// 		[this.bounds.zMin, this.bounds.zMax],
+		// 		(targetSpacingMultiplier * distToPlane) / this.zScale
+		// 	)
+		// );
 
 		this.add(
 			new G3D.CompoundObject(
@@ -580,6 +596,9 @@ export class Graph {
 
 	get averageBoundSize(): number {
 		return (this.bounds.width + this.bounds.depth + this.bounds.height) / 3;
+	}
+	get maxBoundSize(): number {
+		return Math.max(this.bounds.width, this.bounds.depth, this.bounds.height);
 	}
 
 	getCameraFocus(): G3D.Point {
