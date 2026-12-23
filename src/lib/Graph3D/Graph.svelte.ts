@@ -468,6 +468,10 @@ export class Graph {
 		}
 	};
 
+	get averageBoundSize(): number {
+		return (this.bounds.width + this.bounds.depth + this.bounds.height) / 3;
+	}
+
 	getCameraFocus(): G3D.Point {
 		if (this.moveMode === 'orbit') {
 			return this.cameraPos.pos.toPoint();
@@ -479,10 +483,15 @@ export class Graph {
 				{ dir: 'y', val: 0 },
 				{ dir: 'z', val: 0 }
 			]);
-			// If that ray intersects one of the three {x,y,z}=0 planes, and does so inside the
-			// graph's bounds, the focus is at that intersection point. (Without that second check,
-			// at oblique angles `zeroIntersection` can wind up miles away.)
-			if (zeroIntersection && this.bounds.isInside(zeroIntersection)) result = zeroIntersection;
+			// If that ray intersects one of the three {x,y,z}=0 planes, the focus is at that intersection point.
+			// But if that point is outside the bounds, abort: otherwise at oblique angles `zeroIntersection` can wind up miles away.
+			// And if we're super close to that point, it's the foreground not the focus, so abort.
+			if (
+				zeroIntersection &&
+				this.bounds.isInside(zeroIntersection) &&
+				this.cameraPos.pos.toPoint().distanceTo(zeroIntersection) < this.averageBoundSize * 0.05
+			)
+				result = zeroIntersection;
 			else {
 				const boundaryIntersection = G3D.findIntersection(this.cameraPos, [
 					{ dir: 'x', val: this.bounds.xMin },
@@ -505,7 +514,7 @@ export class Graph {
 					);
 				} else {
 					// Otherwise, set the focus (1/4 the average dimensions of the boundary box) in front of the camera
-					this.cameraPos.dir.r = (this.bounds.width + this.bounds.depth + this.bounds.height) / 12;
+					this.cameraPos.dir.r = this.averageBoundSize / 4;
 					result = this.cameraPos.focus.toPoint();
 				}
 			}
