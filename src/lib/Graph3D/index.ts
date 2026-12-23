@@ -32,7 +32,10 @@ import {
 import { CompoundObject } from './CompoundObject';
 import Renderer from './Renderer.svelte';
 import ZScaleSlider from './ZScaleSlider.svelte';
+import MoveModeWidget from './MoveModeWidget.svelte';
+import CornerWidgets from './CornerWidgets.svelte';
 import { newMaterial2, newLineMaterial } from './newMaterial.svelte';
+import { findIntersection } from './utils';
 
 type VisualObject =
 	PointLikeGraphic | BasicLineLikeGraphic | LineLikeGraphic | SurfaceLikeGraphic | CompoundObject;
@@ -90,8 +93,11 @@ export {
 	type Interactable,
 	//
 	ZScaleSlider,
+	MoveModeWidget,
+	CornerWidgets,
 	//
 	newMaterial,
 	newMaterial2,
-	newLineMaterial
+	newLineMaterial,
+	findIntersection
 };

@@ -52,6 +52,10 @@ class Triplet {
 		);
 	}
 
+	toPoint(): G3D.Point {
+		return new G3D.Point(this.x, this.y, this.z);
+	}
+
 	hasNaN(): boolean {
 		return isNaN(this.x) || isNaN(this.y) || isNaN(this.z);
 	}

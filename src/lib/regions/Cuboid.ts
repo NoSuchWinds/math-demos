@@ -114,6 +114,17 @@ export class Cuboid_Dimensions {
 		const opt: G3D.SurfaceLikeGraphicProps = Object.assign(options, { obj: this });
 		return new G3D.SurfaceLikeGraphic(opt);
 	}
+
+	isInside(point: G3D.Point): boolean {
+		return (
+			point.x >= this.xMin &&
+			point.x <= this.xMax &&
+			point.y >= this.yMin &&
+			point.y <= this.yMax &&
+			point.z >= this.zMin &&
+			point.z <= this.zMax
+		);
+	}
 }
 
 export class Cuboid_Bounds {
@@ -226,5 +237,16 @@ export class Cuboid_Bounds {
 	toSurfaceLike3D(options: Omit<G3D.SurfaceLikeGraphicProps, 'obj'> = {}): G3D.SurfaceLikeGraphic {
 		const opt: G3D.SurfaceLikeGraphicProps = Object.assign(options, { obj: this });
 		return new G3D.SurfaceLikeGraphic(opt);
+	}
+
+	isInside(point: G3D.Point): boolean {
+		return (
+			point.x >= this.xMin &&
+			point.x <= this.xMax &&
+			point.y >= this.yMin &&
+			point.y <= this.yMax &&
+			point.z >= this.zMin &&
+			point.z <= this.zMax
+		);
 	}
 }

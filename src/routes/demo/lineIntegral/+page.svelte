@@ -235,9 +235,7 @@
 	<div
 		class="pointer-events-none absolute inset-4 grid grid-cols-[1fr_320px] gap-4 *:pointer-events-auto"
 	>
-		<GlassPane class="self-end justify-self-end">
-			<G3D.ZScaleSlider graph={g3} class="" />
-		</GlassPane>
+		<G3D.CornerWidgets graph={g3} />
 
 		<GlassPane class="overflow-y-scroll ">
 			<div class="flex min-h-full flex-col gap-4">
