@@ -24,13 +24,13 @@
 
 <math class={cn(className)} style="{doColor ? `color: ${variable.color.hex}; ` : ''}{style}">
 	{#if variable.type === 'number'}
-		<mn
-			>{#if decimalDigits === undefined}
+		<mn>
+			{#if decimalDigits === undefined}
 				{variable.n}
 			{:else}
 				{variable.n.toFixed(decimalDigits)}
-			{/if}</mn
-		>
+			{/if}
+		</mn>
 	{:else if variable.type === 'Vec' || variable.type === 'Vec2'}
 		<mrow>
 			<mo>[</mo>
