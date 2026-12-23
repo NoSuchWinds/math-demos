@@ -157,20 +157,73 @@ export class Graph {
 			this.cameraPos.dir.theta = newTheta;
 			this.cameraPos.dir.r = 1;
 		} else if (this.moveMode === 'wasd' && val === 'orbit') {
-			// Set focus 10 units in front of camera. TODO: be smarter about this
-			this.cameraPos.dir.r = 10;
-			const newPos: [number, number, number] = [
-				this.cameraPos.focus.x,
-				this.cameraPos.focus.y,
-				this.cameraPos.focus.z
-			];
+			/**
+			 * New plan:
+			 * There is a ray, projected from the camera's position in its direction, along
+			 * which we can place the focus.
+			 * 1. If that ray intersects one of the three {x,y,z}=0 planes, put the focus at
+			 *    that intersection point.
+			 * 2. If the camera is inside the graph's bounds, the ray will intersect one of the
+			 *    boundary walls. Put the focus halfway between the current pos and the
+			 *    intersection with that wall.
+			 * 3. If the camera is outside the bounds and the ray doesn't intersect a zero plane,
+			 *    it's not looking at the graph. In that case, just put the focus some number of
+			 *    units in front of the camera. (Choose this number relative to the bound sizes.)
+			 * TODO: If we're at certain oblique angles, step 1 could put the focus miles outside
+			 * the bounds.
+			 */
+
+			let newFocus: G3D.Point;
+			const zeroIntersection = G3D.findIntersection(this.cameraPos, [
+				{ dir: 'x', val: 0 },
+				{ dir: 'y', val: 0 },
+				{ dir: 'z', val: 0 }
+			]);
+			if (zeroIntersection && this.bounds.isInside(zeroIntersection)) newFocus = zeroIntersection;
+			else {
+				const boundaryIntersection = G3D.findIntersection(this.cameraPos, [
+					{ dir: 'x', val: this.bounds.xMin },
+					{ dir: 'y', val: this.bounds.yMin },
+					{ dir: 'z', val: this.bounds.zMin },
+					{ dir: 'x', val: this.bounds.xMax },
+					{ dir: 'y', val: this.bounds.yMax },
+					{ dir: 'z', val: this.bounds.zMax }
+				]);
+				if (boundaryIntersection && this.bounds.isInside(this.cameraPos.pos.toPoint())) {
+					newFocus = new G3D.Point(
+						(this.cameraPos.pos.x + boundaryIntersection.x) / 2,
+						(this.cameraPos.pos.y + boundaryIntersection.y) / 2,
+						(this.cameraPos.pos.z + boundaryIntersection.z) / 2
+					);
+				} else {
+					// set the focus (1/4 the average dimensions of the boundary box) in front of the camera
+					this.cameraPos.dir.r = (this.bounds.width + this.bounds.depth + this.bounds.height) / 12;
+					newFocus = this.cameraPos.focus.toPoint();
+				}
+			}
+
 			const newPhi = Math.PI + this.cameraPos.dir.phi;
 			const newTheta = Math.PI - this.cameraPos.dir.theta;
-			this.cameraPos.pos.set(...newPos);
+			const newR = Math.sqrt(
+				(newFocus.x - this.cameraPos.pos.x) ** 2 +
+					(newFocus.y - this.cameraPos.pos.y) ** 2 +
+					(newFocus.z - this.cameraPos.pos.z) ** 2
+			);
+			this.cameraPos.pos.set(newFocus.x, newFocus.y, newFocus.z);
 			this.cameraPos.dir.phi = newPhi;
 			this.cameraPos.dir.theta = newTheta;
+			this.cameraPos.dir.r = newR;
 		}
 		this._moveMode = val;
+	}
+	private _fov: number = 35;
+	get fov() {
+		return this._fov;
+	}
+	set fov(val: number) {
+		this.camera.fov = val;
+		this.camera.updateProjectionMatrix();
+		this._fov = val;
 	}
 
 	constructor({
