@@ -12,6 +12,7 @@ import { Equation1_3 } from '$lib/Equation1_3';
 import { renderParametric3 } from '$lib/parametric';
 import { Equation2_3 } from '$lib/Equation2_3';
 import { onMount } from 'svelte';
+import { degToRad } from '$lib/utils';
 // import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
 
 // Returns a "dispose of object" callback
@@ -126,7 +127,8 @@ export class Graph {
 	camera: THREE.PerspectiveCamera;
 	lights: { name: string; light: THREE.Light }[] = [];
 	bounds: G3D.Cuboid_Bounds;
-	cameraPos: G3D.PlacedVec3_Spherical; // if moveMode == 'orbit': `pos` is camera focus point, `focus` is camera pos. if moveMode == 'wasd': `pos` is camera position, `dir` is camera direction
+	// if moveMode == 'orbit': `pos` is camera focus point, `focus` is camera pos. if moveMode == 'wasd': `pos` is camera position, `dir` is camera direction
+	cameraPos: G3D.PlacedVec3_Spherical;
 	axes: Axes;
 	groundPlane: GroundPlane;
 	private _zScale: FlexVal<number>;
@@ -145,35 +147,41 @@ export class Graph {
 	}
 	set moveMode(val: 'orbit' | 'wasd') {
 		if (this.moveMode === 'orbit' && val === 'wasd') {
-			const newCameraPos: [number, number, number] = [
-				this.cameraPos.focus.x,
-				this.cameraPos.focus.y,
-				this.cameraPos.focus.z
-			];
-			const newPhi = Math.PI + this.cameraPos.dir.phi;
-			const newTheta = Math.PI - this.cameraPos.dir.theta;
-			this.cameraPos.pos.set(...newCameraPos);
-			this.cameraPos.dir.phi = newPhi;
-			this.cameraPos.dir.theta = newTheta;
-			this.cameraPos.dir.r = 1;
-		} else if (this.moveMode === 'wasd' && val === 'orbit') {
-			const newFocus = this.getCameraFocus();
+			const oldDistToFocus = this.cameraPos.focus.toPoint().distanceTo(this.getCameraFocus());
+			const newDistToFocus =
+				(oldDistToFocus * Math.tan(degToRad(this.fov / 2))) / Math.tan(degToRad(Graph.wasdFov / 2));
+			this.cameraPos.dir.r = newDistToFocus;
+
+			const newPos = this.cameraPos.focus.toPoint();
 
 			const newPhi = Math.PI + this.cameraPos.dir.phi;
 			const newTheta = Math.PI - this.cameraPos.dir.theta;
-			const newR = Math.sqrt(
-				(newFocus.x - this.cameraPos.pos.x) ** 2 +
-					(newFocus.y - this.cameraPos.pos.y) ** 2 +
-					(newFocus.z - this.cameraPos.pos.z) ** 2
-			);
+			this.cameraPos.pos.set(newPos.x, newPos.y, newPos.z);
+			this.cameraPos.dir.phi = newPhi;
+			this.cameraPos.dir.theta = newTheta;
+			this.cameraPos.dir.r = 1;
+			this.fov = Graph.wasdFov;
+		} else if (this.moveMode === 'wasd' && val === 'orbit') {
+			const newFocus = this.getCameraFocus();
+
+			const oldDistToFocus = this.cameraPos.pos.toPoint().distanceTo(newFocus);
+			const newDistToFocus =
+				(oldDistToFocus * Math.tan(degToRad(this.fov / 2))) /
+				Math.tan(degToRad(Graph.orbitFov / 2));
+
+			const newPhi = Math.PI + this.cameraPos.dir.phi;
+			const newTheta = Math.PI - this.cameraPos.dir.theta;
 			this.cameraPos.pos.set(newFocus.x, newFocus.y, newFocus.z);
 			this.cameraPos.dir.phi = newPhi;
 			this.cameraPos.dir.theta = newTheta;
-			this.cameraPos.dir.r = newR;
+			this.cameraPos.dir.r = newDistToFocus;
+			this.fov = Graph.orbitFov;
 		}
 		this._moveMode = val;
 	}
-	private _fov: number = 35;
+	static orbitFov = 40;
+	static wasdFov = 70;
+	private _fov: number = Graph.orbitFov;
 	get fov() {
 		return this._fov;
 	}
