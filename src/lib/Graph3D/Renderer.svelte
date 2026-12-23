@@ -171,7 +171,7 @@
 					graph.cameraPos.dir.theta = clamp(
 						0.00001, // if theta is 0, we lose information about the camera's roll
 						graph.cameraPos.dir.theta + dyClient * LOOKAROUND_SPEED,
-						Math.PI
+						Math.PI - 0.00001
 					);
 				}
 			}
@@ -181,7 +181,7 @@
 			e.preventDefault();
 			if (graph.moveMode === 'orbit') {
 				graph.cameraPos.dir.r = clamp(
-					0.001,
+					0.1,
 					graph.cameraPos.dir.r * (1 + e.deltaY * ZOOM_SPEED),
 					Infinity
 				);
