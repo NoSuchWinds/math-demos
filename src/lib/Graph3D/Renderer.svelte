@@ -167,10 +167,10 @@
 						);
 					}
 				} else {
-					graph.cameraPos.dir.phi += dxClient * LOOKAROUND_SPEED;
+					graph.cameraPos.dir.phi -= dxClient * LOOKAROUND_SPEED;
 					graph.cameraPos.dir.theta = clamp(
 						0.00001, // if theta is 0, we lose information about the camera's roll
-						graph.cameraPos.dir.theta - dyClient * LOOKAROUND_SPEED,
+						graph.cameraPos.dir.theta + dyClient * LOOKAROUND_SPEED,
 						Math.PI
 					);
 				}
@@ -178,13 +178,16 @@
 		}
 
 		function scrollHandler(e: WheelEvent) {
-			if (graph.moveMode === 'wasd') return;
 			e.preventDefault();
-			graph.cameraPos.dir.r = clamp(
-				0,
-				graph.cameraPos.dir.r * (1 + e.deltaY * ZOOM_SPEED),
-				Infinity
-			);
+			if (graph.moveMode === 'orbit') {
+				graph.cameraPos.dir.r = clamp(
+					0.001,
+					graph.cameraPos.dir.r * (1 + e.deltaY * ZOOM_SPEED),
+					Infinity
+				);
+			} else {
+				// graph.fov = clamp(15, graph.fov * Math.exp(0.01 * e.deltaY), 120);
+			}
 		}
 		function keydownHandler(e: KeyboardEvent) {
 			if (graph.moveMode === 'orbit') return;
