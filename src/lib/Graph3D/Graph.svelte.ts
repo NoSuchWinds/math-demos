@@ -618,7 +618,7 @@ export class Graph {
 			if (
 				zeroIntersection &&
 				this.bounds.isInside(zeroIntersection) &&
-				this.cameraPos.pos.toPoint().distanceTo(zeroIntersection) < this.averageBoundSize * 0.05
+				this.cameraPos.pos.toPoint().distanceTo(zeroIntersection) > this.averageBoundSize * 0.15
 			)
 				result = zeroIntersection;
 			else {
