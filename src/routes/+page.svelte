@@ -1,0 +1,115 @@
+<script lang="ts">
+	import { C } from '$lib/Color.svelte';
+	import { Equation2_1 } from '$lib/Equation2_1';
+	import { Equation2_2 } from '$lib/Equation2_2';
+	import { G } from '$lib/FlexVal.svelte';
+	import { parseXY } from '$lib/formulae';
+	import GlassPane from '$lib/GlassPane.svelte';
+	import * as G2D from '$lib/Graph2D';
+	import { approx } from '$lib/utils';
+	import { Input, NumberInput } from '@nosuchwinds/juice-sv';
+	import { convertLatexToMarkup } from 'mathlive/ssr';
+	import 'mathlive/static.css';
+
+	const heroGraph = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-2.5, 2.5, -2.5, 2.5) });
+	let fieldXstr = $state('y');
+	let fieldYstr = $state('-x');
+	let fieldX = $derived(parseXY(fieldXstr));
+	let fieldY = $derived(parseXY(fieldYstr));
+	const field = new Equation2_2(
+		G(() => (x: number, y: number) => [fieldX?.(x, y) ?? NaN, fieldY?.(x, y) ?? NaN])
+	);
+	heroGraph.add(field.toLineLike2D({ color: C('purple'), opacity: 0.6 }));
+	const p = new G2D.Point(0.5, 0);
+	$effect(() => {
+		if (p.x > heroGraph.bounds.xMax) p.x = heroGraph.bounds.xMax;
+		if (p.y > heroGraph.bounds.yMax) p.y = heroGraph.bounds.yMax;
+		if (p.x < heroGraph.bounds.xMin) p.x = heroGraph.bounds.xMin;
+		if (p.y < heroGraph.bounds.yMin) p.y = heroGraph.bounds.yMin;
+	});
+	heroGraph.add(p.toGraphic({ color: C('red') }));
+	heroGraph.addInteractable(new G2D.DraggablePoint({ obj: p, color: C('red') }));
+	heroGraph.add(
+		new G2D.PlacedVec2(
+			G(() => p.x),
+			G(() => p.y),
+			G(() => fieldX?.(p.x, p.y) ?? NaN),
+			G(() => fieldY?.(p.x, p.y) ?? NaN)
+		).toLineLike2D({ color: C('red') })
+	);
+</script>
+
+<svelte:head><title>Math Demos</title></svelte:head>
+
+<main class="grid grid-cols-[minmax(1rem,1fr)_minmax(0,960px)_minmax(1rem,1fr)] *:col-start-2">
+	<div class="relative col-start-1! col-end-4 grid h-120 grid-cols-subgrid overflow-clip">
+		<G2D.Renderer graph={heroGraph} class="absolute inset-0" resizeXtoRatio={1} />
+		<div
+			class="pointer-events-none absolute inset-0 col-start-2 col-end-3 flex flex-col justify-between pt-12 *:pointer-events-auto"
+		>
+			<h1 class="big-white-shadow max-w-140 text-5xl font-bold">
+				Interactive visualizations of calculus concepts
+			</h1>
+			<GlassPane class="flex flex-col gap-4 self-end rounded-b-none">
+				<div class="flex flex-row gap-2">
+					<div class="self-center">
+						{@html convertLatexToMarkup('\\vec{F}(x,y)=')}
+					</div>
+					<div class="w-1 border-y border-l border-black"></div>
+					<div class="flex grow flex-col gap-1">
+						<Input size="sm" bind:value={fieldXstr} />
+						<Input size="sm" bind:value={fieldYstr} />
+					</div>
+					<div class="w-1 border-y border-r border-black"></div>
+				</div>
+				<div class="">
+					{@html convertLatexToMarkup('P=(')}
+					<NumberInput
+						size="sm"
+						bind:value={p.x}
+						min={heroGraph.bounds.xMin}
+						max={heroGraph.bounds.xMax}
+						step={0.1}
+						shiftStep={1}
+						altStep={0.01}
+						defaultValue={0}
+						stringify={{ fractionDigits: 2 }}
+					/>
+					{@html convertLatexToMarkup(',')}
+					<NumberInput
+						size="sm"
+						bind:value={p.y}
+						min={heroGraph.bounds.yMin}
+						max={heroGraph.bounds.yMax}
+						step={0.1}
+						shiftStep={1}
+						altStep={0.01}
+						defaultValue={0}
+						stringify={{ fractionDigits: 2 }}
+					/>
+					{@html convertLatexToMarkup(')')}
+				</div>
+				{@html convertLatexToMarkup(
+					`\\vec{F}(P)=[${approx(fieldX?.(p.x, p.y) ?? NaN, 2)},${approx(fieldY?.(p.x, p.y) ?? NaN, 2)}]`
+				)}
+			</GlassPane>
+		</div>
+	</div>
+	<div class="mt-4"></div>
+</main>
+
+<style>
+	.big-white-shadow {
+		text-shadow:
+			0 0 48px white,
+			0 0 48px white,
+			0 0 32px white,
+			0 0 32px white,
+			0 0 16px white,
+			0 0 16px white,
+			0 0 8px white,
+			0 0 8px white,
+			0 0 4px white,
+			0 0 4px white;
+	}
+</style>
