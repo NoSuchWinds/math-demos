@@ -654,47 +654,29 @@ export class Graph {
 		this.scene.add(obj);
 
 		$effect(() => {
-			// How many x-components away from xMin is pos? (etc.)
-			const dx1 = (this.bounds.xMin - graphic.obj.v.pos.x) / graphic.obj.v.dir.x;
-			const dy1 = (this.bounds.yMin - graphic.obj.v.pos.y) / graphic.obj.v.dir.y;
-			const dz1 = (this.bounds.zMin - graphic.obj.v.pos.z) / graphic.obj.v.dir.z;
-			const dx2 = (this.bounds.xMax - graphic.obj.v.pos.x) / graphic.obj.v.dir.x;
-			const dy2 = (this.bounds.yMax - graphic.obj.v.pos.y) / graphic.obj.v.dir.y;
-			const dz2 = (this.bounds.zMax - graphic.obj.v.pos.z) / graphic.obj.v.dir.z;
+			// // For a [ + + + ] vector, take the [ + + + ] bondary walls, etc.
+			const p1 = G3D.findIntersection(
+				graphic.obj.v,
+				[
+					{ dir: 'x', val: graphic.obj.v.dir.x >= 0 ? this.bounds.xMax : this.bounds.xMin },
+					{ dir: 'y', val: graphic.obj.v.dir.y >= 0 ? this.bounds.yMax : this.bounds.yMin },
+					{ dir: 'z', val: graphic.obj.v.dir.z >= 0 ? this.bounds.zMax : this.bounds.zMin }
+				],
+				true
+			)?.toThreeVector(this.z);
 
-			// For a [ + + + ] vector, take the [ + + + ] bondary walls, etc.
-			const corner1 = [
-				graphic.obj.v.dir.x >= 0 ? dx2 : dx1,
-				graphic.obj.v.dir.y >= 0 ? dy2 : dy1,
-				graphic.obj.v.dir.z >= 0 ? dz2 : dz1
-			];
+			// // For a [ + + + ] vector, take the [ - - - ] bondary walls, etc.
+			const p2 = G3D.findIntersection(
+				graphic.obj.v,
+				[
+					{ dir: 'x', val: graphic.obj.v.dir.x >= 0 ? this.bounds.xMin : this.bounds.xMax },
+					{ dir: 'y', val: graphic.obj.v.dir.y >= 0 ? this.bounds.yMin : this.bounds.yMax },
+					{ dir: 'z', val: graphic.obj.v.dir.z >= 0 ? this.bounds.zMin : this.bounds.zMax }
+				],
+				true
+			)?.toThreeVector(this.z);
 
-			// The boundary wall that is closest, relative to that component of the direction
-			let closest1 = Infinity;
-			corner1.forEach((e) => {
-				if (Math.abs(e) < Math.abs(closest1)) closest1 = e;
-			});
-			const p1 = new THREE.Vector3(
-				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest1,
-				this.z(graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest1),
-				-(graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest1)
-			);
-
-			// For a [ + + + ] vector, take the [ - - - ] bondary walls, etc.
-			const corner2 = [
-				graphic.obj.v.dir.x >= 0 ? dx1 : dx2,
-				graphic.obj.v.dir.y >= 0 ? dy1 : dy2,
-				graphic.obj.v.dir.z >= 0 ? dz1 : dz2
-			];
-			let closest2 = Infinity;
-			corner2.forEach((e) => {
-				if (Math.abs(e) < Math.abs(closest2)) closest2 = e;
-			});
-			const p2 = new THREE.Vector3(
-				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest2,
-				this.z(graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest2),
-				-(graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest2)
-			);
+			if (p1 === undefined || p2 === undefined) return;
 
 			const curve = new THREE.LineCurve3(p1, p2);
 			obj.geometry.dispose();
