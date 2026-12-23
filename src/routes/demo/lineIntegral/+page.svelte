@@ -9,7 +9,6 @@
 	import GlassPane from '$lib/GlassPane.svelte';
 	import * as G2D from '$lib/Graph2D';
 	import * as G3D from '$lib/Graph3D';
-	import MoveModeWidget from '$lib/Graph3D/MoveModeWidget.svelte';
 	import { renderParametric2 } from '$lib/parametric';
 	import Slider from '$lib/Slider.svelte';
 	import { convertRange } from '$lib/utils';
@@ -236,12 +235,7 @@
 	<div
 		class="pointer-events-none absolute inset-4 grid grid-cols-[1fr_320px] gap-4 *:pointer-events-auto"
 	>
-		<div class="flex flex-col items-end gap-4 self-end justify-self-end">
-			<G3D.MoveModeWidget bind:value={g3.moveMode} orientation="vertical" class="glassy" />
-			<GlassPane class="">
-				<G3D.ZScaleSlider graph={g3} class="" />
-			</GlassPane>
-		</div>
+		<G3D.CornerWidgets graph={g3} />
 
 		<GlassPane class="overflow-y-scroll ">
 			<div class="flex min-h-full flex-col gap-4">

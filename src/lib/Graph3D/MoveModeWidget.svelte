@@ -20,10 +20,10 @@
 </script>
 
 <ButtonsSelectOne.Root bind:value {orientation} class={cn(className)}>
-	<ButtonsSelectOne.Item value="orbit" size="icon" tooltipContent="Orbit">
+	<ButtonsSelectOne.Item value="orbit" size="icon-lg" tooltipContent="Orbit">
 		<Rotate3d />
 	</ButtonsSelectOne.Item>
-	<ButtonsSelectOne.Item value="wasd" size="icon" tooltipContent="WASD">
+	<ButtonsSelectOne.Item value="wasd" size="icon-lg" tooltipContent="WASD">
 		<GamepadDirectional />
 	</ButtonsSelectOne.Item>
 </ButtonsSelectOne.Root>

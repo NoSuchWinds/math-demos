@@ -139,6 +139,8 @@
 	<div
 		class="pointer-events-none absolute inset-4 grid grid-cols-[1fr_320px] gap-4 *:pointer-events-auto"
 	>
+		<G3D.CornerWidgets {graph} />
+
 		<GlassPane class="col-start-2 overflow-y-scroll">
 			<div class="grid grid-cols-2 gap-2 self-start">
 				<Label>X</Label>

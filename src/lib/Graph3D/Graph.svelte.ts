@@ -522,6 +522,16 @@ export class Graph {
 		}
 	}
 
+	goHome() {
+		this.moveMode = 'orbit';
+		this.cameraPos.pos.set(this.bounds.center.x, this.bounds.center.y, this.bounds.center.z);
+		this.cameraPos.lookAt(
+			this.bounds.xMax * 2.5,
+			this.bounds.yMax * 2.5,
+			this.bounds.zMax * 2.5 * this.zScale
+		);
+	}
+
 	drawEq2_1: drawMethod<G3D.SurfaceLikeGraphic<Equation2_1>> = (
 		graphic: G3D.SurfaceLikeGraphic<Equation2_1>,
 		extraVisible?: () => boolean

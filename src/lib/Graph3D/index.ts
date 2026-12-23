@@ -33,6 +33,7 @@ import { CompoundObject } from './CompoundObject';
 import Renderer from './Renderer.svelte';
 import ZScaleSlider from './ZScaleSlider.svelte';
 import MoveModeWidget from './MoveModeWidget.svelte';
+import CornerWidgets from './CornerWidgets.svelte';
 import { newMaterial2, newLineMaterial } from './newMaterial.svelte';
 import { findIntersection } from './utils';
 
@@ -93,6 +94,7 @@ export {
 	//
 	ZScaleSlider,
 	MoveModeWidget,
+	CornerWidgets,
 	//
 	newMaterial,
 	newMaterial2,
