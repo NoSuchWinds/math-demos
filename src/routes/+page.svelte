@@ -7,9 +7,45 @@
 	import GlassPane from '$lib/GlassPane.svelte';
 	import * as G2D from '$lib/Graph2D';
 	import { approx } from '$lib/utils';
-	import { Input, NumberInput } from '@nosuchwinds/juice-sv';
+	import { Button, Input, NumberInput } from '@nosuchwinds/juice-sv';
+	import { MousePointer2, Newspaper } from '@nosuchwinds/juice-sv/icons';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
+
+	type demo = {
+		id: string;
+		title: string;
+		desc?: string;
+		noImage?: boolean;
+	};
+	const demos: demo[] = [
+		{
+			id: 'riemann-1d',
+			title: '1D Riemann Sum'
+		},
+		{
+			id: 'riemann-2d',
+			title: '2D Riemann Sum'
+		},
+		{
+			id: 'partials',
+			title: 'Partial Derivatives'
+		},
+		{
+			id: 'vector-field',
+			title: 'Vector Field Visualizer',
+			desc: 'Displays 2D vector fields like wind currents blowing particles.'
+		},
+		{
+			id: '2d-substitution',
+			title: '2D Substitution',
+			desc: 'For an intuitive sense of polar, hyperbolic, and parabolic coordinates.'
+		},
+		{
+			id: 'line-integral',
+			title: 'Line Integral'
+		}
+	];
 
 	const heroGraph = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-2.5, 2.5, -2.5, 2.5) });
 	let fieldXstr = $state('y');
@@ -95,7 +131,39 @@
 			</GlassPane>
 		</div>
 	</div>
-	<div class="mt-4"></div>
+	<div class="my-8">
+		<h2 class="mb-4 text-2xl font-bold">Demos</h2>
+		<div class="grid grid-cols-3 gap-4">
+			{#each demos as demo}
+				<div class="flex flex-col rounded-md border shadow has-[img:hover]:[&_h3]:underline">
+					<a href="demo/{demo.id}" class="rounded-t-md">
+						<img
+							class="rounded-t-md"
+							src="img/{demo.id}.png"
+							alt="{demo.title} image"
+							aria-hidden="true"
+						/>
+					</a>
+					<div class="flex h-full flex-col justify-between gap-2 rounded-b-md border-t p-2">
+						<a href="demo/{demo.id}" class="group">
+							<h3 class="font-medium group-hover:underline">{demo.title}</h3>
+							{#if demo.desc}
+								<div class="text-sm text-gray-600">{demo.desc}</div>
+							{/if}
+						</a>
+						<div class="flex flex-row gap-2 self-start">
+							<Button variant="outline" size="sm" href="demo/{demo.id}/info">
+								<Newspaper />Read info
+							</Button>
+							<Button variant="outline" size="sm" href="demo/{demo.id}">
+								<MousePointer2 />View Demo
+							</Button>
+						</div>
+					</div>
+				</div>
+			{/each}
+		</div>
+	</div>
 </main>
 
 <style>
