@@ -16,8 +16,7 @@
 	import GlassPane from '$lib/GlassPane.svelte';
 
 	const graph3 = new G3D.Graph({
-		zScale: 0.1,
-		bounds: new G3D.Cuboid_Bounds(-5, -5, -50, 5, 5, 50)
+		bounds: new G3D.Cuboid_Bounds(-5, -5, -5, 5, 5, 5)
 	});
 	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5), numLayers: 3 });
 
