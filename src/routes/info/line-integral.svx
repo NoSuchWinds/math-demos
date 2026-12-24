@@ -2,3 +2,13 @@
 title: Line Integral
 isDemo: true
 ---
+
+<script lang="ts">
+	import { convertLatexToMarkup } from 'mathlive/ssr';
+</script>
+
+This demo visualizes a line integral in two dimensions.
+
+In the panel on the right, you can enter a function of {@html convertLatexToMarkup('x')} and {@html convertLatexToMarkup('y')} and a parametric path with respect to {@html convertLatexToMarkup('t')} to integrate along, for example {@html convertLatexToMarkup('[\\cos(t),\\sin(t)]')} (make sure to update {@html convertLatexToMarkup('t_\\mathrm{min}')} and {@html convertLatexToMarkup('t_\\mathrm{max}')} to the appropriate values for your path).
+
+As you drag the {@html convertLatexToMarkup('t')} slider from {@html convertLatexToMarkup('t_\\mathrm{min}')} to {@html convertLatexToMarkup('t_\\mathrm{max}')}, the first 2D graph will show you walking along your parametric path, and the surface whose area the line integral finds will fill in. The bottom graph shows that surface unwrapped, with {@html convertLatexToMarkup('t')} on the horizontal axis.

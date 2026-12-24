@@ -2,3 +2,11 @@
 title: Vector Field Visualizer
 isDemo: true
 ---
+
+<script lang="ts">
+	import { convertLatexToMarkup } from 'mathlive/ssr';
+</script>
+
+This demo visualizes a 2D vector field ({@html convertLatexToMarkup('\\mathbb{R}^2 \\to \\mathbb{R}^2')}) like particles blowing in wind currents.
+
+You can enter the {@html convertLatexToMarkup('x')} and {@html convertLatexToMarkup('y')} components of the field {@html convertLatexToMarkup('\\vec{F}')} in the pane in the bottom right. View different parts of the field by dragging and scrolling on the graph.
