@@ -229,6 +229,8 @@
 	});
 </script>
 
+<svelte:head><title>Line Integral | Math Demos</title></svelte:head>
+
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G3D.Renderer graph={g3} class="h-full w-full" offsetRight={320} />
 

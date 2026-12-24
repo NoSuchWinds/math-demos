@@ -51,6 +51,8 @@
 	);
 </script>
 
+<svelte:head><title>1D Riemann Sum | Math Demos</title></svelte:head>
+
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G2D.Renderer {graph} class="h-full w-full" moveableView={true} resizeYtoRatio={1} />
 

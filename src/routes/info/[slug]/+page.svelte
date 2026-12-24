@@ -16,7 +16,7 @@
 	const { data }: Props = $props();
 </script>
 
-<svelte:head><title>{data.title} | Math Demos</title></svelte:head>
+<svelte:head><title>Info: {data.title} | Math Demos</title></svelte:head>
 
 <div class="grid grid-cols-[minmax(1rem,1fr)_minmax(0,800px)_minmax(1rem,1fr)] *:col-start-2">
 	<div class="sticky top-0 col-start-1! -col-end-1 grid grid-cols-subgrid bg-gray-100">
