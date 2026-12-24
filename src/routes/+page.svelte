@@ -155,7 +155,7 @@
 							<Button variant="outline" size="sm" href="demo/{demo.id}/info">
 								<Newspaper />Read info
 							</Button>
-							<Button variant="outline" size="sm" href="demo/{demo.id}">
+							<Button variant="outline" size="sm" href="demo/{demo.id}" target="_blank">
 								<MousePointer2 />View Demo
 							</Button>
 						</div>
