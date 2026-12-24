@@ -2,3 +2,23 @@
 title: Partial Derivatives
 isDemo: true
 ---
+
+<script lang="ts">
+	import { convertLatexToMarkup } from 'mathlive/ssr';
+</script>
+
+This demo visualizes partial {@html convertLatexToMarkup('x')} and {@html convertLatexToMarkup('y')} derivatives of a two-dimensional function {@html convertLatexToMarkup('z=f(x,y)')}. In the pane on the right, you can enter a function, enter its partials, and move around the point at which the gradient is evaluated.
+
+An example of how this demo might be used in a class:
+
+1. First, enter a function. It makes sense to start with something simple, like {@html convertLatexToMarkup('(x^2+y^2)/10')}.
+2. Now drag the red point around the 2D graph on the right; see how the point on the 3D graph stays on the surface.
+3. Next, find the partial {@html convertLatexToMarkup('x')} derivative of the function, using the blackboard if needed, and enter it below the function.
+4. Drag the point around and watch the partial line update to match. The line passes through the red point and has a slope (in the {@html convertLatexToMarkup('x')}-direction) of {@html convertLatexToMarkup('\\frac{\\partial f}{\\partial x}')}. Drag the view around to get a good look at it from different angles.
+5. Find the partial {@html convertLatexToMarkup('y')} derivative and enter it. A second partial line appears, as does the tangent plane.
+6. Drag the point around and move the view around to get a sense for how the tangent plane is related to the curvature of the function.
+
+A few functions that are interesting to try out:
+
+- {@html convertLatexToMarkup('\\sin(x) \\cdot \\sin(y)')} — This function has a lot of curvature, so the tangent plane moves around a lot.
+- {@html convertLatexToMarkup('x \\cdot y/4')} — For this function, the {@html convertLatexToMarkup('x')}-partial only contains {@html convertLatexToMarkup('y')} and the {@html convertLatexToMarkup('y')}-partial only contains {@html convertLatexToMarkup('x')}. This means that slope in the {@html convertLatexToMarkup('x')} direction is constant across all {@html convertLatexToMarkup('x')} for a fixed {@html convertLatexToMarkup('y')}, which makes it so the partial lines don't just pass through {@html convertLatexToMarkup('P')}—they are glued to the surface. (This also works for something like {@html convertLatexToMarkup('x \\cdot \\sin(y)')})
