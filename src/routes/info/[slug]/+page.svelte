@@ -34,7 +34,7 @@
 		</div>
 	</div>
 
-	<div class="prose mt-8 max-w-none lg:prose-lg">
+	<div class="prose mt-8 mb-32 max-w-none lg:prose-lg">
 		<h1>{data.title}</h1>
 
 		{#if data.isDemo}
