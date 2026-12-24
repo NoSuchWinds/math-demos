@@ -131,12 +131,13 @@
 			</GlassPane>
 		</div>
 	</div>
+
 	<div class="my-8">
 		<h2 class="mb-4 text-2xl font-bold">Demos</h2>
 		<div class="grid grid-cols-3 gap-4">
 			{#each demos as demo}
 				<div class="flex flex-col rounded-md border shadow has-[img:hover]:[&_h3]:underline">
-					<a href="demo/{demo.id}" class="rounded-t-md">
+					<a href="demo/{demo.id}" target="_blank" class="rounded-t-md">
 						<img
 							class="rounded-t-md"
 							src="img/{demo.id}.png"
@@ -145,7 +146,7 @@
 						/>
 					</a>
 					<div class="flex h-full flex-col justify-between gap-2 rounded-b-md border-t p-2">
-						<a href="demo/{demo.id}" class="group">
+						<a href="demo/{demo.id}" target="_blank" class="group">
 							<h3 class="font-medium group-hover:underline">{demo.title}</h3>
 							{#if demo.desc}
 								<div class="text-sm text-gray-600">{demo.desc}</div>
