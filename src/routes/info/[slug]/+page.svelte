@@ -14,6 +14,7 @@
 	import { Code, House, MousePointer2 } from '@nosuchwinds/juice-sv/icons';
 	import { Button } from '@nosuchwinds/juice-sv';
 	import 'mathlive/static.css';
+	import { base } from '$app/paths';
 
 	const { data }: Props = $props();
 </script>
@@ -23,7 +24,7 @@
 <div class="grid grid-cols-[minmax(1rem,1fr)_minmax(0,800px)_minmax(1rem,1fr)] *:col-start-2">
 	<div class="sticky top-0 col-start-1! -col-end-1 grid grid-cols-subgrid bg-gray-100">
 		<div class="col-start-2 flex flex-row justify-between py-2">
-			<a href="/" class="flex flex-row gap-2 font-medium"><House /> Math Demos</a>
+			<a href="{base}/" class="flex flex-row gap-2 font-medium"><House /> Math Demos</a>
 			<a href="https://github.com/NoSuchWinds/math-demos/" target="_blank">
 				<svg class="size-6" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
 					<title>GitHub</title><path
@@ -39,7 +40,7 @@
 
 		{#if data.isDemo}
 			<div class="flex flex-row gap-4">
-				<Button href="/demo/{data.slug}" target="_blank" variant="outline">
+				<Button href="{base}/demo/{data.slug}" target="_blank" variant="outline">
 					<MousePointer2 />View demo
 				</Button>
 				<Button

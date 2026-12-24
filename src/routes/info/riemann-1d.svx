@@ -5,10 +5,11 @@ isDemo: true
 
 <script lang="ts">
 	import { convertLatexToMarkup } from 'mathlive';
+	import { base } from '$app/paths';
 </script>
 
 This demo visualizes a Riemann sum for a one-dimensional function {@html convertLatexToMarkup('y=f(x)')}. In the pane on the lower-right, you can change the function, the bounds of integration, and the number of rectangles. That pane also shows the value of the area approximation calculated by the Riemann sum, which should increase in accuracy as {@html convertLatexToMarkup('N')} is increased.
 
 The bounds of integration can also be changed by dragging the purple lines on the graph left and right, and you can pan and resize the graph by dragging and scrolling.
 
-This demo might be a good jumping-off point for multivariable students being introduced to multi-dimensional Riemann sums: show them this demo to remind them of the visual interpretation of Riemann sums, then show them a [2D Riemann sum](/info/riemann-2d).
+This demo might be a good jumping-off point for multivariable students being introduced to multi-dimensional Riemann sums: show them this demo to remind them of the visual interpretation of Riemann sums, then show them a [2D Riemann sum]({base}/info/riemann-2d).

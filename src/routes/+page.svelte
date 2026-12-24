@@ -11,6 +11,7 @@
 	import { MousePointer2, Newspaper } from '@nosuchwinds/juice-sv/icons';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
+	import { base } from '$app/paths';
 
 	type demo = {
 		id: string;
@@ -152,26 +153,26 @@
 		<div class="grid grid-cols-3 gap-4">
 			{#each demos as demo}
 				<div class="flex flex-col rounded-md border shadow has-[img:hover]:[&_h3]:underline">
-					<a href="demo/{demo.id}" target="_blank" class="rounded-t-md">
+					<a href="{base}/demo/{demo.id}" target="_blank" class="rounded-t-md">
 						<img
 							class="rounded-t-md"
-							src="img/{demo.id}.png"
+							src="{base}/img/{demo.id}.png"
 							alt="{demo.title} image"
 							aria-hidden="true"
 						/>
 					</a>
 					<div class="flex h-full flex-col justify-between gap-2 rounded-b-md border-t p-2">
-						<a href="demo/{demo.id}" target="_blank" class="group">
+						<a href="{base}/demo/{demo.id}" target="_blank" class="group">
 							<h3 class="font-medium group-hover:underline">{demo.title}</h3>
 							{#if demo.desc}
 								<div class="text-sm text-gray-600">{demo.desc}</div>
 							{/if}
 						</a>
 						<div class="flex flex-row gap-2 self-start">
-							<Button variant="outline" size="sm" href="info/{demo.id}">
+							<Button variant="outline" size="sm" href="{base}/info/{demo.id}">
 								<Newspaper />Read info
 							</Button>
-							<Button variant="outline" size="sm" href="demo/{demo.id}" target="_blank">
+							<Button variant="outline" size="sm" href="{base}/demo/{demo.id}" target="_blank">
 								<MousePointer2 />View Demo
 							</Button>
 						</div>
@@ -184,8 +185,8 @@
 	<div class="">
 		<h2 class="mb-4 text-2xl font-bold">Info</h2>
 		<ul class="list-inside list-disc [&_a]:font-medium [&_a]:underline">
-			<li><a href="/info/navigating-in-3d">Navigating in 3D</a></li>
-			<li><a href="/slideshow" target="_blank">Slideshow presentation</a></li>
+			<li><a href="{base}/info/navigating-in-3d">Navigating in 3D</a></li>
+			<li><a href="{base}/slideshow" target="_blank">Slideshow presentation</a></li>
 		</ul>
 	</div>
 
