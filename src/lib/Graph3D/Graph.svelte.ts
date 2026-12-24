@@ -340,20 +340,52 @@ export class Graph {
 
 		[
 			new G3D.LineSegments([
-				new G3D.Point(this.bounds.xMin, this.bounds.yMin, 0),
-				new G3D.Point(this.bounds.xMin, this.bounds.yMax, 0)
+				new G3D.Point(
+					G(() => this.bounds.xMin),
+					G(() => this.bounds.yMin),
+					0
+				),
+				new G3D.Point(
+					G(() => this.bounds.xMin),
+					G(() => this.bounds.yMax),
+					0
+				)
 			]),
 			new G3D.LineSegments([
-				new G3D.Point(this.bounds.xMax, this.bounds.yMin, 0),
-				new G3D.Point(this.bounds.xMax, this.bounds.yMax, 0)
+				new G3D.Point(
+					G(() => this.bounds.xMax),
+					G(() => this.bounds.yMin),
+					0
+				),
+				new G3D.Point(
+					G(() => this.bounds.xMax),
+					G(() => this.bounds.yMax),
+					0
+				)
 			]),
 			new G3D.LineSegments([
-				new G3D.Point(this.bounds.xMin, this.bounds.yMin, 0),
-				new G3D.Point(this.bounds.xMax, this.bounds.yMin, 0)
+				new G3D.Point(
+					G(() => this.bounds.xMin),
+					G(() => this.bounds.yMin),
+					0
+				),
+				new G3D.Point(
+					G(() => this.bounds.xMax),
+					G(() => this.bounds.yMin),
+					0
+				)
 			]),
 			new G3D.LineSegments([
-				new G3D.Point(this.bounds.xMin, this.bounds.yMax, 0),
-				new G3D.Point(this.bounds.xMax, this.bounds.yMax, 0)
+				new G3D.Point(
+					G(() => this.bounds.xMin),
+					G(() => this.bounds.yMax),
+					0
+				),
+				new G3D.Point(
+					G(() => this.bounds.xMax),
+					G(() => this.bounds.yMax),
+					0
+				)
 			])
 		]
 			.map((e) => e.toBasicLineLikeGraphic({ color: C('#aaa'), thickness: 1, opacity: 0.6 }))

@@ -14,14 +14,14 @@
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
 	import { coordSystems, type coordSystem } from './coordSystems';
-	import { SingleSelect } from '@nosuchwinds/juice-sv';
+	import { ButtonsSelectMany, SingleSelect } from '@nosuchwinds/juice-sv';
 	import { ArrowRightLeft, Redo } from '@nosuchwinds/juice-sv/icons';
 	import { cn } from '$lib/utils';
 
 	let direction: 'xy-to-uv' | 'uv-to-xy' = $state('xy-to-uv');
 	let POINT_VISIBLE = $state(true);
-	let RECT_VISIBLE = $state(true);
-	let CIRCLE_VISIBLE = $state(true);
+	let RECT_VISIBLE = $state(false);
+	let CIRCLE_VISIBLE = $state(false);
 
 	let selectedSystem: string = $state('Polar');
 	let system: coordSystem = $state(coordSystems[0]);
@@ -390,30 +390,26 @@
 <svelte:head><title>2D Substitution | Math Demos</title></svelte:head>
 
 <div class="h-dvh w-dvw">
-	<div class="grid h-full w-full grid-rows-[16rem_1fr]">
-		<div class="flex flex-col gap-2 px-4 pt-4">
-			<SingleSelect
-				options={coordSystems.map((e) => e.name)}
-				bind:value={() => selectedSystem, setSystem}
-			/>
-			{@html convertLatexToMarkup(system.xFnLabel)}
-			{@html convertLatexToMarkup(system.yFnLabel)}
-			{@html convertLatexToMarkup(system.uFnLabel)}
-			{@html convertLatexToMarkup(system.vFnLabel)}
-			<!-- <math>
-				<mrow>
-					<VarName var={Pxy} />
-					<mo>=</mo>
-					<VarValue var={Pxy} doColor={false} fractionDigits={3} />
-				</mrow>
-			</math>
-			<math>
-				<mrow>
-					<VarName var={Puv} />
-					<mo>=</mo>
-					<VarValue var={Puv} doColor={false} fractionDigits={3} />
-				</mrow>
-			</math> -->
+	<div class="grid h-full w-full grid-rows-[14rem_1fr]">
+		<div class="flex flex-row gap-4 px-4 pt-4">
+			<div class="flex flex-col gap-2">
+				<SingleSelect
+					options={coordSystems.map((e) => e.name)}
+					bind:value={() => selectedSystem, setSystem}
+				/>
+				{@html convertLatexToMarkup(system.xFnLabel)}
+				{@html convertLatexToMarkup(system.yFnLabel)}
+				{@html convertLatexToMarkup(system.uFnLabel)}
+				{@html convertLatexToMarkup(system.vFnLabel)}
+			</div>
+			<div class="flex flex-col gap-2">
+				<div class="">Show:</div>
+				<ButtonsSelectMany.Root orientation="vertical">
+					<ButtonsSelectMany.Item bind:checked={POINT_VISIBLE}>Point</ButtonsSelectMany.Item>
+					<ButtonsSelectMany.Item bind:checked={RECT_VISIBLE}>Rectangle</ButtonsSelectMany.Item>
+					<ButtonsSelectMany.Item bind:checked={CIRCLE_VISIBLE}>Circle</ButtonsSelectMany.Item>
+				</ButtonsSelectMany.Root>
+			</div>
 		</div>
 		<div class="flex gap-4 overflow-x-scroll p-4 pt-6">
 			<div class="relative h-full">

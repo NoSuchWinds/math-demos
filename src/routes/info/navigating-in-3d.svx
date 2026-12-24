@@ -4,7 +4,8 @@ isDemo: false
 ---
 
 <script lang="ts">
-	import { Rotate3d, GamepadDirectional, House } from '@nosuchwinds/juice-sv/icons';
+	import { Rotate3d, GamepadDirectional, House, Box } from '@nosuchwinds/juice-sv/icons';
+	import { convertLatexToMarkup } from 'mathlive/ssr';
 </script>
 
 There are two ways to move around in a 3D graph: <Rotate3d class="inline" size={20} /> Orbit Mode and <GamepadDirectional class="inline" size={20} /> WASD Mode. You can switch between them with the toggle at the bottom right of the graph.
@@ -15,4 +16,6 @@ WASD Mode is better for looking at details up close. In WASD Mode, dragging the 
 
 If you ever get lost, you can click the <House class="inline" size={20} /> Home button in the bottom right.
 
-Sometimes, when features of a graph are really short or really tall, you might want to zoom in or out _vertically_ without changing your horizontal zoom. To do this, you can use the z-scale slider in the bottom right of the graph.
+To change the bounds of the graph, click the <Box class="inline" size={20} /> Bounds button in the bottom right and adjust the values in the popup.
+
+Sometimes, when features of a graph are really short or really tall, you might want to zoom in or out _vertically_ without changing your horizontal zoom. To do this, you can use the {@html convertLatexToMarkup('z')}-scale slider in the bottom right of the graph. You may also want to change the {@html convertLatexToMarkup('z')} bounds, as some elements won't render if they are outside the graph's bounds.

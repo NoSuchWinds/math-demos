@@ -78,12 +78,13 @@
 <svelte:head><title>Math Demos</title></svelte:head>
 
 <main
-	class="grid grid-cols-[minmax(1rem,1fr)_minmax(0,960px)_minmax(1rem,1fr)] gap-y-8 pb-32 *:col-start-2"
+	class="grid grid-cols-[minmax(1rem,1fr)_minmax(0,960px)_minmax(1rem,1fr)] gap-y-8 *:col-start-2"
 >
-	<div class="relative col-start-1! col-end-4 grid h-120 grid-cols-subgrid overflow-clip">
+	<div class="full-width relative h-140 overflow-clip">
 		<G2D.Renderer graph={heroGraph} class="absolute inset-0" resizeXtoRatio={1} />
+		<div class="absolute right-0 -bottom-2 left-0 h-2 shadow-[0_0_8px_#aaaaaa66]"></div>
 		<div
-			class="pointer-events-none absolute inset-0 col-start-2 col-end-3 flex flex-col justify-between pt-12"
+			class="pointer-events-none absolute inset-0 col-start-2 col-end-3 flex flex-col justify-between pt-16"
 		>
 			<div class="flex flex-col items-start gap-3">
 				<h1 class="big-white-shadow max-w-140 text-5xl font-bold">
@@ -184,11 +185,32 @@
 		<h2 class="mb-4 text-2xl font-bold">Info</h2>
 		<ul class="list-inside list-disc [&_a]:font-medium [&_a]:underline">
 			<li><a href="/info/navigating-in-3d">Navigating in 3D</a></li>
+			<li><a href="/slideshow" target="_blank">Slideshow presentation</a></li>
 		</ul>
+	</div>
+
+	<div class="full-width mt-8 bg-gray-100 pt-8 pb-16 text-gray-400">
+		<div class="col-start-2 flex flex-col gap-4">
+			<!-- <div class="flex flex-row justify-between"> -->
+			<div>© 2026 Jane Pauley-DeLapp</div>
+			<div>
+				Available under the <a href="https://mit-license.org/" class="underline">MIT License</a>
+			</div>
+			<!-- </div> -->
+			<div>
+				<a href="https://github.com/NoSuchWinds/math-demos" class="underline">View source</a>
+			</div>
+		</div>
 	</div>
 </main>
 
 <style>
+	.full-width {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+	}
+
 	.big-white-shadow {
 		text-shadow:
 			0 0 48px white,
