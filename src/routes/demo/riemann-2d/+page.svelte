@@ -112,7 +112,7 @@
 	<div
 		class="pointer-events-none absolute inset-4 grid grid-cols-[1fr_320px] gap-4 *:pointer-events-auto"
 	>
-		<G3D.CornerWidgets {graph} />
+		<G3D.CornerWidgets {graph} hideBoundsWidget={true} />
 
 		<GlassPane class="col-start-2 overflow-y-scroll">
 			<div class="flex flex-col gap-4">
