@@ -12,7 +12,7 @@ import { Equation1_3 } from '$lib/Equation1_3';
 import { renderParametric3 } from '$lib/parametric';
 import { Equation2_3 } from '$lib/Equation2_3';
 import { onMount } from 'svelte';
-import { degToRad } from '$lib/utils';
+import { degToRad, radToDeg } from '$lib/utils';
 import { makeGridlines } from '$lib/gridlines';
 import { clamp } from '$lib/utils';
 // import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
@@ -228,7 +228,7 @@ export class Graph {
 	}
 	static orbitFov = 40;
 	static wasdFov = 70;
-	private _fov: number = Graph.orbitFov;
+	private _fov: number = $state(Graph.orbitFov);
 	get fov() {
 		return this._fov;
 	}
@@ -303,8 +303,10 @@ export class Graph {
 			}
 		});
 		$effect(() => {
-			this.camera.near = clamp(0.05, this.maxBoundSize * 0.02, 1);
-			this.camera.far = this.maxBoundSize * 4; // TODO: make it based on fov
+			this.camera.near = clamp(0.05, (this.maxBoundSize * 0.1) / this.fov, 1);
+			console.log((this.maxBoundSize * 0.1) / this.fov);
+			this.camera.far = this.maxBoundSize * 4;
+			// TODO: be smarter about fov-based distances
 			this.camera.updateProjectionMatrix();
 		});
 

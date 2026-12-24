@@ -34,6 +34,8 @@
 	});
 </script>
 
+<svelte:head><title>Vector Field Visualizer | Math Demos</title></svelte:head>
+
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G2D.Renderer {graph} class="h-full w-full" moveableView={true} resizeXtoRatio={1} />
 

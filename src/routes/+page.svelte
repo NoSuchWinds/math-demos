@@ -77,16 +77,30 @@
 
 <svelte:head><title>Math Demos</title></svelte:head>
 
-<main class="grid grid-cols-[minmax(1rem,1fr)_minmax(0,960px)_minmax(1rem,1fr)] *:col-start-2">
+<main
+	class="grid grid-cols-[minmax(1rem,1fr)_minmax(0,960px)_minmax(1rem,1fr)] gap-y-8 pb-32 *:col-start-2"
+>
 	<div class="relative col-start-1! col-end-4 grid h-120 grid-cols-subgrid overflow-clip">
 		<G2D.Renderer graph={heroGraph} class="absolute inset-0" resizeXtoRatio={1} />
 		<div
-			class="pointer-events-none absolute inset-0 col-start-2 col-end-3 flex flex-col justify-between pt-12 *:pointer-events-auto"
+			class="pointer-events-none absolute inset-0 col-start-2 col-end-3 flex flex-col justify-between pt-12"
 		>
-			<h1 class="big-white-shadow max-w-140 text-5xl font-bold">
-				Interactive visualizations of calculus concepts
-			</h1>
-			<GlassPane class="flex flex-col gap-4 self-end rounded-b-none">
+			<div class="flex flex-col items-start gap-3">
+				<h1 class="big-white-shadow max-w-140 text-5xl font-bold">
+					Interactive visualizations of calculus concepts
+				</h1>
+
+				<Button
+					variant="outline"
+					size="sm"
+					href="https://github.com/NoSuchWinds/math-demos/"
+					target="_blank"
+					class="pointer-events-auto glassy bg-background/60 hover:bg-muted/60"
+				>
+					View source
+				</Button>
+			</div>
+			<GlassPane class="pointer-events-auto flex flex-col gap-4 self-end rounded-b-none">
 				<div class="flex flex-row gap-2">
 					<div class="self-center">
 						{@html convertLatexToMarkup('\\vec{F}(x,y)=')}
@@ -131,12 +145,13 @@
 			</GlassPane>
 		</div>
 	</div>
-	<div class="my-8">
+
+	<div class="">
 		<h2 class="mb-4 text-2xl font-bold">Demos</h2>
 		<div class="grid grid-cols-3 gap-4">
 			{#each demos as demo}
 				<div class="flex flex-col rounded-md border shadow has-[img:hover]:[&_h3]:underline">
-					<a href="demo/{demo.id}" class="rounded-t-md">
+					<a href="demo/{demo.id}" target="_blank" class="rounded-t-md">
 						<img
 							class="rounded-t-md"
 							src="img/{demo.id}.png"
@@ -145,7 +160,7 @@
 						/>
 					</a>
 					<div class="flex h-full flex-col justify-between gap-2 rounded-b-md border-t p-2">
-						<a href="demo/{demo.id}" class="group">
+						<a href="demo/{demo.id}" target="_blank" class="group">
 							<h3 class="font-medium group-hover:underline">{demo.title}</h3>
 							{#if demo.desc}
 								<div class="text-sm text-gray-600">{demo.desc}</div>
@@ -163,6 +178,13 @@
 				</div>
 			{/each}
 		</div>
+	</div>
+
+	<div class="">
+		<h2 class="mb-4 text-2xl font-bold">Info</h2>
+		<ul class="list-inside list-disc [&_a]:font-medium [&_a]:underline">
+			<li><a href="/info/navigating-in-3d">Navigating in 3D</a></li>
+		</ul>
 	</div>
 </main>
 

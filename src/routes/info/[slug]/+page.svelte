@@ -3,7 +3,8 @@
 		data: {
 			title: string;
 			content: Snippet;
-			id: string;
+			slug: string;
+			isDemo: string;
 		};
 	};
 </script>
@@ -12,11 +13,12 @@
 	import type { Snippet } from 'svelte';
 	import { Code, House, MousePointer2 } from '@nosuchwinds/juice-sv/icons';
 	import { Button } from '@nosuchwinds/juice-sv';
+	import 'mathlive/static.css';
 
 	const { data }: Props = $props();
 </script>
 
-<svelte:head><title>{data.title} | Math Demos</title></svelte:head>
+<svelte:head><title>{data.isDemo ? 'Info: ' : ''}{data.title} | Math Demos</title></svelte:head>
 
 <div class="grid grid-cols-[minmax(1rem,1fr)_minmax(0,800px)_minmax(1rem,1fr)] *:col-start-2">
 	<div class="sticky top-0 col-start-1! -col-end-1 grid grid-cols-subgrid bg-gray-100">
@@ -35,18 +37,20 @@
 	<div class="prose mt-8 max-w-none lg:prose-lg">
 		<h1>{data.title}</h1>
 
-		<div class="flex flex-row gap-4">
-			<Button href="/demo/{data.id}" target="_blank" variant="outline">
-				<MousePointer2 />View demo
-			</Button>
-			<Button
-				href="https://github.com/NoSuchWinds/math-demos/blob/main/src/routes/demo/{data.id}/%2Bpage.svelte"
-				target="_blank"
-				variant="outline"
-			>
-				<Code />View source
-			</Button>
-		</div>
+		{#if data.isDemo}
+			<div class="flex flex-row gap-4">
+				<Button href="/demo/{data.slug}" target="_blank" variant="outline">
+					<MousePointer2 />View demo
+				</Button>
+				<Button
+					href="https://github.com/NoSuchWinds/math-demos/blob/main/src/routes/demo/{data.slug}/%2Bpage.svelte"
+					target="_blank"
+					variant="outline"
+				>
+					<Code />View source
+				</Button>
+			</div>
+		{/if}
 
 		{@render data.content()}
 	</div>

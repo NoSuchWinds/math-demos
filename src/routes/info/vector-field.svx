@@ -1,3 +1,4 @@
 ---
 title: Vector Field Visualizer
+isDemo: true
 ---

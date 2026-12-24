@@ -123,6 +123,8 @@
 	});
 </script>
 
+<svelte:head><title>Partial Derivatives | Math Demos</title></svelte:head>
+
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G3D.Renderer graph={graph3} class="h-full w-full" offsetRight={320} />
 

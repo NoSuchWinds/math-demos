@@ -191,6 +191,8 @@
 		}
 		function keydownHandler(e: KeyboardEvent) {
 			if (graph.moveMode === 'orbit') return;
+			if (e.target && e.target instanceof Element && e.target.tagName.toLowerCase() === 'input')
+				return;
 			if (e.code === 'KeyW') keystates.w = true;
 			if (e.code === 'KeyA') keystates.a = true;
 			if (e.code === 'KeyS') keystates.s = true;
@@ -205,6 +207,10 @@
 			if (e.code === 'KeyS') keystates.s = false;
 			if (e.code === 'KeyD') keystates.d = false;
 			if (e.code === 'Space') keystates.space = false;
+			if (e.target && e.target instanceof Element && e.target.tagName.toLowerCase() === 'input') {
+				if (!e.shiftKey) keystates.shift = false;
+				return;
+			}
 			keystates.shift = e.shiftKey;
 		}
 

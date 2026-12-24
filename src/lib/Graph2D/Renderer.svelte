@@ -137,7 +137,7 @@
 				}
 			});
 
-			graphInteractions.addEventListener('wheel', (e) => {
+			container.addEventListener('wheel', (e) => {
 				const ZOOM_SPEED = 0.98;
 
 				e.preventDefault();

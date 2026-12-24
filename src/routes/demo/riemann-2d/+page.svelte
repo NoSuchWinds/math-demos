@@ -104,6 +104,8 @@
 	});
 </script>
 
+<svelte:head><title>2D Riemann Sum | Math Demos</title></svelte:head>
+
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G3D.Renderer {graph} class="h-full w-full" offsetRight={320} />
 
