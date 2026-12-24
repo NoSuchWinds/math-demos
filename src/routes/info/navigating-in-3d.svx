@@ -1,0 +1,21 @@
+---
+title: Navigating in 3D
+isDemo: false
+---
+
+<script lang="ts">
+	import { Rotate3d, GamepadDirectional, House, Box } from '@nosuchwinds/juice-sv/icons';
+	import { convertLatexToMarkup } from 'mathlive/ssr';
+</script>
+
+There are two ways to move around in a 3D graph: <Rotate3d class="inline" size={20} /> Orbit Mode and <GamepadDirectional class="inline" size={20} /> WASD Mode. You can switch between them with the toggle at the bottom right of the graph.
+
+In Orbit Mode, dragging the mouse makes the camera circle around a central point, and scrolling moves the camera closer to or further from that central point. To move the position of that central point (that is, to _pan_), allowing you to orbit around a different location, you can drag the mouse while holding <kbd>Shift</kbd>. Orbit mode is best for looking at the whole graph, from afar, because it lets you easily view the graph from different angles.
+
+WASD Mode is better for looking at details up close. In WASD Mode, dragging the mouse lets you look around, like you're moving your head, while the <kbd>W</kbd>, <kbd>A</kbd>, <kbd>S</kbd>, and <kbd>D</kbd> keys let you move forward, left, backards, and right. <kbd>Space</kbd> moves you up, and <kbd>Shift</kbd> moves you down.
+
+If you ever get lost, you can click the <House class="inline" size={20} /> Home button in the bottom right.
+
+To change the bounds of the graph, click the <Box class="inline" size={20} /> Bounds button in the bottom right and adjust the values in the popup.
+
+Sometimes, when features of a graph are really short or really tall, you might want to zoom in or out _vertically_ without changing your horizontal zoom. To do this, you can use the {@html convertLatexToMarkup('z')}-scale slider in the bottom right of the graph. You may also want to change the {@html convertLatexToMarkup('z')} bounds, as some elements won't render if they are outside the graph's bounds.

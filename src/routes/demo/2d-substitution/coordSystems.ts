@@ -102,4 +102,4 @@ export const eisenstein: coordSystem = {
 	vBounds: [-2, 2]
 };
 
-export const coordSystems: coordSystem[] = [polar, hyperbolic, parabolic, eisenstein];
+export const coordSystems: coordSystem[] = [polar, hyperbolic, parabolic];

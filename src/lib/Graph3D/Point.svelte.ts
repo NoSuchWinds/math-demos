@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FlexVal, type FlexibleValue } from '$lib/FlexVal.svelte';
 import * as G3D from '.';
+import { approx } from '$lib/utils';
 
 export class Point {
 	private _x: FlexVal<number>;
@@ -32,6 +33,10 @@ export class Point {
 		this._z = new FlexVal(z);
 	}
 
+	toString(): string {
+		return `P3(${approx(this.x, 2)},${approx(this.y, 2)},${approx(this.z, 2)})`;
+	}
+
 	toThreeVector(zScale: (val: number) => number = (v) => v): THREE.Vector3 {
 		return new THREE.Vector3(this.x, zScale(this.z), -this.y);
 	}
@@ -43,5 +48,12 @@ export class Point {
 
 	hasNaN(): boolean {
 		return isNaN(this.x) || isNaN(this.y) || isNaN(this.z);
+	}
+
+	distanceTo(point: Point): number {
+		const dx = this.x - point.x;
+		const dy = this.y - point.y;
+		const dz = this.z - point.z;
+		return Math.sqrt(dx ** 2 + dy ** 2 + dz ** 2);
 	}
 }

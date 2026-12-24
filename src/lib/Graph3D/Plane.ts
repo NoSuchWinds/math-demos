@@ -7,7 +7,7 @@ export class Plane {
 	// private _z: FlexVal<number>;
 	private _width: FlexVal<number>;
 	private _height: FlexVal<number>;
-	v: G3D.PlacedVec3;
+	v: G3D.PlacedVec3_Cartesian;
 	// get x(): number {
 	// 	return this._x.val;
 	// }
@@ -52,7 +52,7 @@ export class Plane {
 		// this._x = new FlexVal(x);
 		// this._y = new FlexVal(y);
 		// this._z = new FlexVal(z);
-		this.v = new G3D.PlacedVec3(posX, posY, posZ, dirX, dirY, dirZ);
+		this.v = new G3D.PlacedVec3_Cartesian(posX, posY, posZ, dirX, dirY, dirZ);
 		this._width = new FlexVal(width);
 		this._height = new FlexVal(height);
 	}

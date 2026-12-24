@@ -1,14 +1,14 @@
 <script lang="ts">
 	import * as G3D from '$lib/Graph3D';
 	import * as G2D from '$lib/Graph2D';
-	import { Input, NumberInput, ButtonsSelectOneOrZero } from '@nosuchwinds/unidentified-sv';
+	import { Input, NumberInput, ButtonsSelectOneOrZero } from '@nosuchwinds/juice-sv';
 	import { C } from '$lib/Color.svelte';
 	import { parseXY } from '$lib/formulae';
 	import { Equation2_1 } from '$lib/Equation2_1';
 	import { G } from '$lib/FlexVal.svelte';
 	import { viridis, scientific } from '$lib/palettes/gradients';
 	import { Vec2 } from '$lib/vec.svelte';
-	import { SquareFunction, Triangle } from '@nosuchwinds/unidentified-sv/icons';
+	import { SquareFunction, Triangle } from '@nosuchwinds/juice-sv/icons';
 	import { Equation2_2 } from '$lib/Equation2_2';
 	import { onMount } from 'svelte';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
@@ -16,8 +16,7 @@
 	import GlassPane from '$lib/GlassPane.svelte';
 
 	const graph3 = new G3D.Graph({
-		zScale: 0.1,
-		bounds: new G3D.Cuboid_Bounds(-5, -5, -50, 5, 5, 50)
+		bounds: new G3D.Cuboid_Bounds(-5, -5, -5, 5, 5, 5)
 	});
 	const graph2 = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-5, 5, -5, 5), numLayers: 3 });
 
@@ -95,7 +94,7 @@
 	);
 	graph3.add(yPartialLine.toLineLike3D({ color: C('#e9c233') }));
 
-	const gradVector3 = new G3D.PlacedVec3(
+	const gradVector3 = new G3D.PlacedVec3_Cartesian(
 		G(() => P3.x),
 		G(() => P3.y),
 		G(() => P3.z),
@@ -123,15 +122,15 @@
 	});
 </script>
 
+<svelte:head><title>Partial Derivatives | Math Demos</title></svelte:head>
+
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G3D.Renderer graph={graph3} class="h-full w-full" offsetRight={320} />
 
 	<div
 		class="pointer-events-none absolute inset-4 grid grid-cols-[1fr_320px] gap-4 *:pointer-events-auto"
 	>
-		<GlassPane class="self-end justify-self-end">
-			<G3D.ZScaleSlider graph={graph3} class="" />
-		</GlassPane>
+		<G3D.CornerWidgets graph={graph3} />
 
 		<GlassPane class="col-start-2 overflow-y-scroll">
 			<div class="flex flex-col gap-4">

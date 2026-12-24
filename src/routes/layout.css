@@ -1,6 +1,7 @@
 @import 'tailwindcss';
-@source '../../node_modules/@nosuchwinds/unidentified-sv/dist';
-@import '../../node_modules/@nosuchwinds/unidentified-sv/dist/theme.css';
+@plugin '@tailwindcss/typography';
+@source '../../node_modules/@nosuchwinds/juice-sv/dist';
+@import '../../node_modules/@nosuchwinds/juice-sv/dist/theme.css';
 
 :root {
 	--accent-hue-oklch: 259;

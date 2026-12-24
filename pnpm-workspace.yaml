@@ -2,3 +2,4 @@ allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
   - '@nosuchwinds/unidentified-sv@0.0.28 || 0.0.30'
+  - '@nosuchwinds/juice-sv@0.0.32'

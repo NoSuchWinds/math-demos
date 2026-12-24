@@ -4,7 +4,7 @@
 	import { parseXY } from '$lib/formulae';
 	import * as G2D from '$lib/Graph2D';
 	import { onMount } from 'svelte';
-	import { Input } from '@nosuchwinds/unidentified-sv';
+	import { Input } from '@nosuchwinds/juice-sv';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
 	import GlassPane from '$lib/GlassPane.svelte';
@@ -33,6 +33,8 @@
 		});
 	});
 </script>
+
+<svelte:head><title>Vector Field Visualizer | Math Demos</title></svelte:head>
 
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G2D.Renderer {graph} class="h-full w-full" moveableView={true} resizeXtoRatio={1} />

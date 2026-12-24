@@ -6,19 +6,13 @@
 	import * as G2D from '$lib/Graph2D';
 	import { G } from '$lib/FlexVal.svelte';
 	import { Rectangle_Bounds } from '$lib/regions';
-	import {
-		ButtonsSelectOne,
-		Input,
-		Label,
-		NumberInput,
-		SingleSelect
-	} from '@nosuchwinds/unidentified-sv';
+	import { ButtonsSelectOne, Input, Label, NumberInput, SingleSelect } from '@nosuchwinds/juice-sv';
 	import { parseXY } from '$lib/formulae';
 	import { onMount, untrack } from 'svelte';
 	import GlassPane from '$lib/GlassPane.svelte';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
-	import { X } from '@nosuchwinds/unidentified-sv/icons';
+	import { X } from '@nosuchwinds/juice-sv/icons';
 	import { approx } from '$lib/utils';
 	const π = Math.PI;
 
@@ -110,15 +104,15 @@
 	});
 </script>
 
+<svelte:head><title>2D Riemann Sum | Math Demos</title></svelte:head>
+
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G3D.Renderer {graph} class="h-full w-full" offsetRight={320} />
 
 	<div
 		class="pointer-events-none absolute inset-4 grid grid-cols-[1fr_320px] gap-4 *:pointer-events-auto"
 	>
-		<GlassPane class="self-end justify-self-end">
-			<G3D.ZScaleSlider {graph} class="" />
-		</GlassPane>
+		<G3D.CornerWidgets {graph} hideBoundsWidget={true} />
 
 		<GlassPane class="col-start-2 overflow-y-scroll">
 			<div class="flex flex-col gap-4">

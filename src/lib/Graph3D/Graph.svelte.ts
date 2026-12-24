@@ -12,6 +12,9 @@ import { Equation1_3 } from '$lib/Equation1_3';
 import { renderParametric3 } from '$lib/parametric';
 import { Equation2_3 } from '$lib/Equation2_3';
 import { onMount } from 'svelte';
+import { degToRad, radToDeg } from '$lib/utils';
+import { makeGridlines } from '$lib/gridlines';
+import { clamp } from '$lib/utils';
 // import { type Cuboid, Cuboid_Bounds, Cuboid_Dimensions } from '$lib/regions/Cuboid';
 
 // Returns a "dispose of object" callback
@@ -39,6 +42,11 @@ export type GraphProps = {
 		show?: FlexibleValue<boolean>;
 		opacity?: FlexibleValue<number>;
 	};
+	gridlines?: Partial<{
+		show: FlexibleValue<boolean>;
+		showMinor: FlexibleValue<boolean>;
+		showNumbers: FlexibleValue<boolean>;
+	}>;
 	zScale?: FlexibleValue<number>;
 };
 
@@ -120,14 +128,57 @@ class GroundPlane {
 	}
 }
 
+class Gridlines {
+	_show: FlexVal<boolean>;
+	_showMinor: FlexVal<boolean>;
+	_showNumbers: FlexVal<boolean>;
+	get show() {
+		return this._show.val;
+	}
+	get showMinor() {
+		return this._showMinor.val;
+	}
+	get showNumbers() {
+		return this._showNumbers.val;
+	}
+	set show(val: boolean) {
+		this._show.val = val;
+	}
+	set showMinor(val: boolean) {
+		this._showMinor.val = val;
+	}
+	set showNumbers(val: boolean) {
+		this._showNumbers.val = val;
+	}
+
+	constructor(
+		opt?: Partial<{
+			show: FlexibleValue<boolean>;
+			showMinor: FlexibleValue<boolean>;
+			showNumbers: FlexibleValue<boolean>;
+		}>
+	) {
+		const show = opt?.show ?? true;
+		const showMinor = opt?.showMinor ?? true;
+		const showNumbers = opt?.showNumbers ?? true;
+		this._show = new FlexVal(show);
+		this._showMinor = new FlexVal(showMinor);
+		this._showNumbers = new FlexVal(showNumbers);
+	}
+}
+
 export class Graph {
 	objs: G3D.VisualObject[] = [];
 	scene: THREE.Scene;
+	camera: THREE.PerspectiveCamera;
 	lights: { name: string; light: THREE.Light }[] = [];
 	bounds: G3D.Cuboid_Bounds;
+	// if moveMode == 'orbit': `pos` is camera focus point, `focus` is camera pos. if moveMode == 'wasd': `pos` is camera position, `dir` is camera direction
+	cameraPos: G3D.PlacedVec3_Spherical;
 	axes: Axes;
+	gridlines: Gridlines;
 	groundPlane: GroundPlane;
-	_zScale: FlexVal<number>;
+	private _zScale: FlexVal<number>;
 	get zScale() {
 		return this._zScale.val;
 	}
@@ -137,6 +188,59 @@ export class Graph {
 	z = (val: number) => {
 		return val * this.zScale;
 	};
+	private _moveMode: 'orbit' | 'wasd' = $state('orbit');
+	get moveMode() {
+		return this._moveMode;
+	}
+	set moveMode(val: 'orbit' | 'wasd') {
+		if (this.moveMode === 'orbit' && val === 'wasd') {
+			const oldDistToFocus = this.cameraPos.focus.toPoint().distanceTo(this.getCameraFocus());
+			const newDistToFocus =
+				(oldDistToFocus * Math.tan(degToRad(this.fov / 2))) / Math.tan(degToRad(Graph.wasdFov / 2));
+			this.cameraPos.dir.r = newDistToFocus;
+
+			const newPos = this.cameraPos.focus.toPoint();
+
+			const newPhi = Math.PI + this.cameraPos.dir.phi;
+			const newTheta = Math.PI - this.cameraPos.dir.theta;
+			this.cameraPos.pos.set(newPos.x, newPos.y, newPos.z);
+			this.cameraPos.dir.phi = newPhi;
+			this.cameraPos.dir.theta = newTheta;
+			this.cameraPos.dir.r = 1;
+			this.fov = Graph.wasdFov;
+		} else if (this.moveMode === 'wasd' && val === 'orbit') {
+			const newFocus = this.getCameraFocus();
+
+			const oldDistToFocus = this.cameraPos.pos.toPoint().distanceTo(newFocus);
+			const newDistToFocus =
+				(oldDistToFocus * Math.tan(degToRad(this.fov / 2))) /
+				Math.tan(degToRad(Graph.orbitFov / 2));
+
+			const newPhi = Math.PI + this.cameraPos.dir.phi;
+			const newTheta = Math.PI - this.cameraPos.dir.theta;
+			this.cameraPos.pos.set(newFocus.x, newFocus.y, newFocus.z);
+			this.cameraPos.dir.phi = newPhi;
+			this.cameraPos.dir.theta = newTheta;
+			this.cameraPos.dir.r = newDistToFocus;
+			this.fov = Graph.orbitFov;
+		}
+		this._moveMode = val;
+	}
+	static orbitFov = 40;
+	static wasdFov = 70;
+	private _fov: number = $state(Graph.orbitFov);
+	get fov() {
+		return this._fov;
+	}
+	set fov(val: number) {
+		this.camera.fov = val;
+		this.camera.updateProjectionMatrix();
+		this._fov = val;
+	}
+	get cameraPosition() {
+		if (this.moveMode === 'orbit') return this.cameraPos.focus.toPoint();
+		else return this.cameraPos.pos.toPoint();
+	}
 
 	constructor({
 		bounds = {
@@ -148,6 +252,7 @@ export class Graph {
 			zMax: 5
 		},
 		axes,
+		gridlines,
 		groundPlane,
 		zScale = 1
 	}: GraphProps = {}) {
@@ -159,12 +264,58 @@ export class Graph {
 			bounds.yMax,
 			bounds.zMax
 		);
-		this.axes = new Axes(axes);
-		this.groundPlane = new GroundPlane(groundPlane);
 		this._zScale = new FlexVal(zScale);
+		this.cameraPos = new G3D.PlacedVec3_Spherical(
+			this.bounds.center.x,
+			this.bounds.center.y,
+			this.bounds.center.z,
+			0,
+			0,
+			1
+		);
+		this.cameraPos.lookAt(
+			this.bounds.xMax * 2.5,
+			this.bounds.yMax * 2.5,
+			this.bounds.zMax * 2.5 * this.zScale
+		);
+		this.axes = new Axes(axes);
+		this.gridlines = new Gridlines(gridlines);
+		this.groundPlane = new GroundPlane(groundPlane);
 
 		this.scene = new THREE.Scene();
 		this.scene.background = new THREE.Color(0xffffff);
+
+		const FOV = 35;
+		this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 50);
+		this.scene.add(this.camera);
+
+		$effect(() => {
+			if (this.moveMode === 'orbit') {
+				this.camera.position.set(
+					this.cameraPos.focus.x,
+					this.cameraPos.focus.z,
+					-this.cameraPos.focus.y
+				);
+				this.camera.lookAt(this.cameraPos.pos.toThreeVector());
+			} else {
+				this.camera.position.set(this.cameraPos.pos.x, this.cameraPos.pos.z, -this.cameraPos.pos.y);
+				this.camera.lookAt(this.cameraPos.focus.toThreeVector());
+			}
+		});
+		$effect(() => {
+			this.camera.near = clamp(0.05, (this.maxBoundSize * 0.1) / this.fov, 1);
+			console.log((this.maxBoundSize * 0.1) / this.fov);
+			this.camera.far = this.maxBoundSize * 4;
+			// TODO: be smarter about fov-based distances
+			this.camera.updateProjectionMatrix();
+		});
+
+		const spot1 = new THREE.PointLight(0xffffff, 3000);
+		this.camera.add(spot1);
+		spot1.position.set(-30, 20, 0);
+		const spot2 = new THREE.PointLight(0xffffff, 3000);
+		this.camera.add(spot2);
+		spot2.position.set(30, -10, 0);
 
 		const sky = new THREE.AmbientLight(0xffffff, 1);
 		this.lights.push({ name: 'sky', light: sky });
@@ -187,39 +338,138 @@ export class Graph {
 		});
 		this.add(groundPlaneObj);
 
-		for (let i = 0; i < 10 + 1; i++) {
-			this.add(
-				new G3D.LineSegments([
-					new G3D.Point(
-						G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
-						G(() => this.bounds.yMin),
-						0
-					),
-					new G3D.Point(
-						G(() => this.bounds.xMin + (this.bounds.width * i) / 10),
-						G(() => this.bounds.yMax),
-						0
-					)
-				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
-			);
-			this.add(
-				new G3D.LineSegments([
-					new G3D.Point(
-						G(() => this.bounds.xMin),
-						G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
-						0
-					),
-					new G3D.Point(
-						G(() => this.bounds.xMax),
-						G(() => this.bounds.yMin + (this.bounds.depth * i) / 10),
-						0
-					)
-				]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
-			);
-		}
+		[
+			new G3D.LineSegments([
+				new G3D.Point(
+					G(() => this.bounds.xMin),
+					G(() => this.bounds.yMin),
+					0
+				),
+				new G3D.Point(
+					G(() => this.bounds.xMin),
+					G(() => this.bounds.yMax),
+					0
+				)
+			]),
+			new G3D.LineSegments([
+				new G3D.Point(
+					G(() => this.bounds.xMax),
+					G(() => this.bounds.yMin),
+					0
+				),
+				new G3D.Point(
+					G(() => this.bounds.xMax),
+					G(() => this.bounds.yMax),
+					0
+				)
+			]),
+			new G3D.LineSegments([
+				new G3D.Point(
+					G(() => this.bounds.xMin),
+					G(() => this.bounds.yMin),
+					0
+				),
+				new G3D.Point(
+					G(() => this.bounds.xMax),
+					G(() => this.bounds.yMin),
+					0
+				)
+			]),
+			new G3D.LineSegments([
+				new G3D.Point(
+					G(() => this.bounds.xMin),
+					G(() => this.bounds.yMax),
+					0
+				),
+				new G3D.Point(
+					G(() => this.bounds.xMax),
+					G(() => this.bounds.yMax),
+					0
+				)
+			])
+		]
+			.map((e) => e.toBasicLineLikeGraphic({ color: C('#aaa'), thickness: 1, opacity: 0.6 }))
+			.forEach((e) => this.add(e));
+
+		let cameraPos = $derived(
+			this.moveMode === 'orbit' ? this.cameraPos.focus.toPoint() : this.cameraPos.pos.toPoint()
+		);
+		let cameraTheta = $derived(
+			this.moveMode === 'orbit' ? Math.PI - this.cameraPos.dir.theta : this.cameraPos.dir.theta
+		);
+		let alpha = $derived(cameraPos.z >= 0 ? Math.PI - cameraTheta : cameraTheta);
+		let extremityAlpha = $derived(alpha - degToRad(this.fov / 2));
+		let chosenRay = $derived(Math.max(extremityAlpha, 0));
+		let cameraZ = $derived(Math.abs(cameraPos.z));
+
+		const targetAngularSize = degToRad(this.fov) * 0.2;
+		let dxdtheta = $derived(cameraZ * Math.pow(Math.cos(chosenRay), -2));
+		let targetSize = $derived(Math.abs(targetAngularSize * dxdtheta));
+		let targetSizeX = $derived(Math.max(targetSize, this.bounds.width * 0.01));
+		let targetSizeY = $derived(Math.max(targetSize, this.bounds.depth * 0.01));
+
+		let gridlinesX = $derived(makeGridlines([this.bounds.xMin, this.bounds.xMax], targetSizeX));
+		let gridlinesY = $derived(makeGridlines([this.bounds.yMin, this.bounds.yMax], targetSizeY));
+		// let gridlinesZ = $derived(
+		// 	makeGridlines(
+		// 		[this.bounds.zMin, this.bounds.zMax],
+		// 		(targetSpacingMultiplier * distToPlane) / this.zScale
+		// 	)
+		// );
 
 		this.add(
-			new G3D.PlacedVec3(
+			new G3D.CompoundObject(
+				G(() => {
+					const result: G3D.VisualObject[] = [];
+					for (let i = 0; i < gridlinesX.major.length; i++) {
+						result.push(
+							new G3D.LineSegments([
+								new G3D.Point(gridlinesX.major[i], this.bounds.yMin, 0),
+								new G3D.Point(gridlinesX.major[i], this.bounds.yMax, 0)
+							]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
+						);
+					}
+					for (let i = 0; i < gridlinesY.major.length; i++) {
+						result.push(
+							new G3D.LineSegments([
+								new G3D.Point(this.bounds.xMin, gridlinesY.major[i], 0),
+								new G3D.Point(this.bounds.xMax, gridlinesY.major[i], 0)
+							]).toBasicLineLikeGraphic({ color: C('black'), thickness: 1.5, opacity: 0.6 })
+						);
+					}
+					return result;
+				}),
+				G(() => this.gridlines.show)
+			)
+		);
+		this.add(
+			new G3D.CompoundObject(
+				G(() => {
+					const result: G3D.VisualObject[] = [];
+					for (let i = 0; i < gridlinesX.minor.length; i++) {
+						result.push(
+							new G3D.LineSegments([
+								new G3D.Point(gridlinesX.minor[i], this.bounds.yMin, 0),
+								new G3D.Point(gridlinesX.minor[i], this.bounds.yMax, 0)
+							]).toBasicLineLikeGraphic({ color: C('#aaa'), thickness: 1, opacity: 0.6 })
+						);
+					}
+					for (let i = 0; i < gridlinesY.minor.length; i++) {
+						result.push(
+							new G3D.LineSegments([
+								new G3D.Point(this.bounds.xMin, gridlinesY.minor[i], 0),
+								new G3D.Point(this.bounds.xMax, gridlinesY.minor[i], 0)
+							]).toBasicLineLikeGraphic({ color: C('#aaa'), thickness: 1, opacity: 0.6 })
+						);
+					}
+					return result;
+				}),
+				G(() => this.gridlines.show && this.gridlines.showMinor)
+			)
+		);
+
+		this.add(
+			new G3D.PlacedVec3_Cartesian(
 				G(() => this.bounds.xMin),
 				0,
 				0,
@@ -229,7 +479,7 @@ export class Graph {
 			).toLineLike3D({ color: C('#888'), thickness: 1.5, visible: G(() => this.axes.show) })
 		);
 		this.add(
-			new G3D.PlacedVec3(
+			new G3D.PlacedVec3_Cartesian(
 				0,
 				G(() => this.bounds.yMin),
 				0,
@@ -239,7 +489,7 @@ export class Graph {
 			).toLineLike3D({ color: C('#888'), thickness: 1.5, visible: G(() => this.axes.show) })
 		);
 		this.add(
-			new G3D.PlacedVec3(
+			new G3D.PlacedVec3_Cartesian(
 				0,
 				0,
 				G(() => this.bounds.zMin),
@@ -325,7 +575,10 @@ export class Graph {
 		} else if (obj instanceof G3D.LineLikeGraphic) {
 			if (obj.obj instanceof G3D.LineSegments) {
 				return this.drawLineSegments(obj as G3D.LineLikeGraphic<G3D.LineSegments>, extraVisible);
-			} else if (obj.obj instanceof G3D.PlacedVec3) {
+			} else if (
+				obj.obj instanceof G3D.PlacedVec3_Cartesian ||
+				obj.obj instanceof G3D.PlacedVec3_Spherical
+			) {
 				return this.drawPlacedVec3(obj as G3D.LineLikeGraphic<G3D.PlacedVec3>, extraVisible);
 			} else if (obj.obj instanceof G3D.Line) {
 				return this.drawLine(obj as G3D.LineLikeGraphic<G3D.Line>, extraVisible);
@@ -374,6 +627,73 @@ export class Graph {
 			return () => obj;
 		}
 	};
+
+	get averageBoundSize(): number {
+		return (this.bounds.width + this.bounds.depth + this.bounds.height) / 3;
+	}
+	get maxBoundSize(): number {
+		return Math.max(this.bounds.width, this.bounds.depth, this.bounds.height);
+	}
+
+	getCameraFocus(): G3D.Point {
+		if (this.moveMode === 'orbit') {
+			return this.cameraPos.pos.toPoint();
+		} else {
+			// There is a ray, projected from the camera's position, along its direction.
+			let result: G3D.Point;
+			const zeroIntersection = G3D.findIntersection(this.cameraPos, [
+				{ dir: 'x', val: 0 },
+				{ dir: 'y', val: 0 },
+				{ dir: 'z', val: 0 }
+			]);
+			// If that ray intersects one of the three {x,y,z}=0 planes, the focus is at that intersection point.
+			// But if that point is outside the bounds, abort: otherwise at oblique angles `zeroIntersection` can wind up miles away.
+			// And if we're super close to that point, it's the foreground not the focus, so abort.
+			if (
+				zeroIntersection &&
+				this.bounds.isInside(zeroIntersection) &&
+				this.cameraPos.pos.toPoint().distanceTo(zeroIntersection) > this.averageBoundSize * 0.15
+			)
+				result = zeroIntersection;
+			else {
+				const boundaryIntersection = G3D.findIntersection(this.cameraPos, [
+					{ dir: 'x', val: this.bounds.xMin },
+					{ dir: 'y', val: this.bounds.yMin },
+					{ dir: 'z', val: this.bounds.zMin },
+					{ dir: 'x', val: this.bounds.xMax },
+					{ dir: 'y', val: this.bounds.yMax },
+					{ dir: 'z', val: this.bounds.zMax }
+				]);
+				// If the camera is inside the graph's bounds, the focus is halfway to the nearest
+				// boundary plane.
+				if (
+					this.bounds.isInside(this.cameraPos.pos.toPoint()) &&
+					boundaryIntersection // this extra check is just to make TS happy — it should always exist if above is true
+				) {
+					result = new G3D.Point(
+						(this.cameraPos.pos.x + boundaryIntersection.x) / 2,
+						(this.cameraPos.pos.y + boundaryIntersection.y) / 2,
+						(this.cameraPos.pos.z + boundaryIntersection.z) / 2
+					);
+				} else {
+					// Otherwise, set the focus (1/4 the average dimensions of the boundary box) in front of the camera
+					this.cameraPos.dir.r = this.averageBoundSize / 4;
+					result = this.cameraPos.focus.toPoint();
+				}
+			}
+			return result;
+		}
+	}
+
+	goHome() {
+		this.moveMode = 'orbit';
+		this.cameraPos.pos.set(this.bounds.center.x, this.bounds.center.y, this.bounds.center.z);
+		this.cameraPos.lookAt(
+			this.bounds.xMax * 2.5,
+			this.bounds.yMax * 2.5,
+			this.bounds.zMax * 2.5 * this.zScale
+		);
+	}
 
 	drawEq2_1: drawMethod<G3D.SurfaceLikeGraphic<Equation2_1>> = (
 		graphic: G3D.SurfaceLikeGraphic<Equation2_1>,
@@ -618,47 +938,29 @@ export class Graph {
 		this.scene.add(obj);
 
 		$effect(() => {
-			// How many x-components away from xMin is pos? (etc.)
-			const dx1 = (this.bounds.xMin - graphic.obj.v.pos.x) / graphic.obj.v.dir.x;
-			const dy1 = (this.bounds.yMin - graphic.obj.v.pos.y) / graphic.obj.v.dir.y;
-			const dz1 = (this.bounds.zMin - graphic.obj.v.pos.z) / graphic.obj.v.dir.z;
-			const dx2 = (this.bounds.xMax - graphic.obj.v.pos.x) / graphic.obj.v.dir.x;
-			const dy2 = (this.bounds.yMax - graphic.obj.v.pos.y) / graphic.obj.v.dir.y;
-			const dz2 = (this.bounds.zMax - graphic.obj.v.pos.z) / graphic.obj.v.dir.z;
+			// // For a [ + + + ] vector, take the [ + + + ] bondary walls, etc.
+			const p1 = G3D.findIntersection(
+				graphic.obj.v,
+				[
+					{ dir: 'x', val: graphic.obj.v.dir.x >= 0 ? this.bounds.xMax : this.bounds.xMin },
+					{ dir: 'y', val: graphic.obj.v.dir.y >= 0 ? this.bounds.yMax : this.bounds.yMin },
+					{ dir: 'z', val: graphic.obj.v.dir.z >= 0 ? this.bounds.zMax : this.bounds.zMin }
+				],
+				true
+			)?.toThreeVector(this.z);
 
-			// For a [ + + + ] vector, take the [ + + + ] bondary walls, etc.
-			const corner1 = [
-				graphic.obj.v.dir.x >= 0 ? dx2 : dx1,
-				graphic.obj.v.dir.y >= 0 ? dy2 : dy1,
-				graphic.obj.v.dir.z >= 0 ? dz2 : dz1
-			];
+			// // For a [ + + + ] vector, take the [ - - - ] bondary walls, etc.
+			const p2 = G3D.findIntersection(
+				graphic.obj.v,
+				[
+					{ dir: 'x', val: graphic.obj.v.dir.x >= 0 ? this.bounds.xMin : this.bounds.xMax },
+					{ dir: 'y', val: graphic.obj.v.dir.y >= 0 ? this.bounds.yMin : this.bounds.yMax },
+					{ dir: 'z', val: graphic.obj.v.dir.z >= 0 ? this.bounds.zMin : this.bounds.zMax }
+				],
+				true
+			)?.toThreeVector(this.z);
 
-			// The boundary wall that is closest, relative to that component of the direction
-			let closest1 = Infinity;
-			corner1.forEach((e) => {
-				if (Math.abs(e) < Math.abs(closest1)) closest1 = e;
-			});
-			const p1 = new THREE.Vector3(
-				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest1,
-				this.z(graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest1),
-				-(graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest1)
-			);
-
-			// For a [ + + + ] vector, take the [ - - - ] bondary walls, etc.
-			const corner2 = [
-				graphic.obj.v.dir.x >= 0 ? dx1 : dx2,
-				graphic.obj.v.dir.y >= 0 ? dy1 : dy2,
-				graphic.obj.v.dir.z >= 0 ? dz1 : dz2
-			];
-			let closest2 = Infinity;
-			corner2.forEach((e) => {
-				if (Math.abs(e) < Math.abs(closest2)) closest2 = e;
-			});
-			const p2 = new THREE.Vector3(
-				graphic.obj.v.pos.x + graphic.obj.v.dir.x * closest2,
-				this.z(graphic.obj.v.pos.z + graphic.obj.v.dir.z * closest2),
-				-(graphic.obj.v.pos.y + graphic.obj.v.dir.y * closest2)
-			);
+			if (p1 === undefined || p2 === undefined) return;
 
 			const curve = new THREE.LineCurve3(p1, p2);
 			obj.geometry.dispose();

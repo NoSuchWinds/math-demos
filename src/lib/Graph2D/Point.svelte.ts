@@ -40,4 +40,10 @@ export class Point {
 			(val: number) => (this.y = val)
 		);
 	}
+
+	distanceTo(point: Point): number {
+		const dx = this.x - point.x;
+		const dy = this.y - point.y;
+		return Math.sqrt(dx ** 2 + dy ** 2);
+	}
 }

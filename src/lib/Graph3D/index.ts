@@ -2,7 +2,7 @@ import type { Color } from '$lib/Color.svelte';
 import * as THREE from 'three';
 import { Graph } from './Graph.svelte';
 import { Material } from './Material';
-import { PlacedVec3 } from './PlacedVec3';
+import { PlacedVec3_Cartesian, PlacedVec3_Spherical, type PlacedVec3 } from './PlacedVec3';
 import { Point } from './Point.svelte';
 import { Line } from './Line';
 import { LineSegments } from './LineSegments';
@@ -32,7 +32,10 @@ import {
 import { CompoundObject } from './CompoundObject';
 import Renderer from './Renderer.svelte';
 import ZScaleSlider from './ZScaleSlider.svelte';
+import MoveModeWidget from './MoveModeWidget.svelte';
+import CornerWidgets from './CornerWidgets.svelte';
 import { newMaterial2, newLineMaterial } from './newMaterial.svelte';
+import { findIntersection } from './utils';
 
 type VisualObject =
 	PointLikeGraphic | BasicLineLikeGraphic | LineLikeGraphic | SurfaceLikeGraphic | CompoundObject;
@@ -59,7 +62,9 @@ export {
 	Renderer,
 	Graph,
 	Material,
-	PlacedVec3,
+	PlacedVec3_Cartesian,
+	PlacedVec3_Spherical,
+	type PlacedVec3,
 	//
 	Point,
 	Line,
@@ -88,8 +93,11 @@ export {
 	type Interactable,
 	//
 	ZScaleSlider,
+	MoveModeWidget,
+	CornerWidgets,
 	//
 	newMaterial,
 	newMaterial2,
-	newLineMaterial
+	newLineMaterial,
+	findIntersection
 };

@@ -1,4 +1,4 @@
-import { Variable } from './types.ts';
+import { Num, Variable } from './types.ts';
 import { parseEquality } from './parseEquality.ts';
 import * as Operations from './operations.ts';
 import { parse } from './parse.ts';
@@ -8,7 +8,9 @@ export { Variable, parse, parseEquality };
 export function parseEqualityXY(input: string): ((x: number, y: number) => number) | null {
 	const x = new Variable('x');
 	const y = new Variable('y');
-	const r = new Operations.Sqrt(new Operations.Add(new Operations.Sqrt(x), new Operations.Sqrt(y)));
+	const r = new Operations.Sqrt(
+		new Operations.Add(new Operations.Exp(x, new Num(2)), new Operations.Exp(y, new Num(2)))
+	);
 	const theta = new Operations.Atan2(y, x);
 	const varList = { x, y, r, theta };
 	const parsed = parseEquality(input, varList, y);

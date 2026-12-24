@@ -12,7 +12,7 @@
 	import { renderParametric2 } from '$lib/parametric';
 	import Slider from '$lib/Slider.svelte';
 	import { convertRange } from '$lib/utils';
-	import { ButtonsSelectOne, Input, NumberInput } from '@nosuchwinds/unidentified-sv';
+	import { ButtonsSelectOne, Input, NumberInput } from '@nosuchwinds/juice-sv';
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
 	import { onMount } from 'svelte';
@@ -229,15 +229,15 @@
 	});
 </script>
 
+<svelte:head><title>Line Integral | Math Demos</title></svelte:head>
+
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G3D.Renderer graph={g3} class="h-full w-full" offsetRight={320} />
 
 	<div
 		class="pointer-events-none absolute inset-4 grid grid-cols-[1fr_320px] gap-4 *:pointer-events-auto"
 	>
-		<GlassPane class="self-end justify-self-end">
-			<G3D.ZScaleSlider graph={g3} class="" />
-		</GlassPane>
+		<G3D.CornerWidgets graph={g3} />
 
 		<GlassPane class="overflow-y-scroll ">
 			<div class="flex min-h-full flex-col gap-4">
