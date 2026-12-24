@@ -12,6 +12,7 @@
 	import type { Snippet } from 'svelte';
 	import { Code, House, MousePointer2 } from '@nosuchwinds/juice-sv/icons';
 	import { Button } from '@nosuchwinds/juice-sv';
+	import 'mathlive/static.css';
 
 	const { data }: Props = $props();
 </script>
