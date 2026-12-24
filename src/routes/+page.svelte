@@ -81,12 +81,24 @@
 	<div class="relative col-start-1! col-end-4 grid h-120 grid-cols-subgrid overflow-clip">
 		<G2D.Renderer graph={heroGraph} class="absolute inset-0" resizeXtoRatio={1} />
 		<div
-			class="pointer-events-none absolute inset-0 col-start-2 col-end-3 flex flex-col justify-between pt-12 *:pointer-events-auto"
+			class="pointer-events-none absolute inset-0 col-start-2 col-end-3 flex flex-col justify-between pt-12"
 		>
-			<h1 class="big-white-shadow max-w-140 text-5xl font-bold">
-				Interactive visualizations of calculus concepts
-			</h1>
-			<GlassPane class="flex flex-col gap-4 self-end rounded-b-none">
+			<div class="flex flex-col items-start gap-3">
+				<h1 class="big-white-shadow max-w-140 text-5xl font-bold">
+					Interactive visualizations of calculus concepts
+				</h1>
+
+				<Button
+					variant="outline"
+					size="sm"
+					href="https://github.com/NoSuchWinds/math-demos/"
+					target="_blank"
+					class="pointer-events-auto glassy bg-background/60 hover:bg-muted/60"
+				>
+					View source
+				</Button>
+			</div>
+			<GlassPane class="pointer-events-auto flex flex-col gap-4 self-end rounded-b-none">
 				<div class="flex flex-row gap-2">
 					<div class="self-center">
 						{@html convertLatexToMarkup('\\vec{F}(x,y)=')}
