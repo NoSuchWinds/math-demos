@@ -10,14 +10,15 @@
 	import { convertLatexToMarkup } from 'mathlive/ssr';
 	import 'mathlive/static.css';
 	import { approx } from '$lib/utils';
+	import { Equation2_1 } from '$lib/Equation2_1';
 
-	const graph = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-0.2, 4.2, -0.2, 2.2) });
+	const graph = new G2D.Graph({ bounds: new G2D.Rectangle_Bounds(-0.2, 6.5, -2, 4) });
 
-	let eqStr = $state('.2*x^2');
+	let eqStr = $state('ln(x)');
 	const fn = new Equation1_1(G(() => parseX(eqStr) ?? (() => NaN)));
-	let a = new NumberVar({ n: 1, name: 'a', color: C('purple') });
-	let b = new NumberVar({ n: 3, name: 'b', color: C('purple') });
-	let n = new NumberVar({ n: 5, name: 'n', color: C('black') });
+	let a = new NumberVar({ n: 2, name: 'a', color: C('purple') });
+	let b = new NumberVar({ n: 4, name: 'b', color: C('purple') });
+	let n = new NumberVar({ n: 6, name: 'n', color: C('black') });
 	let dx = new NumberVar({ n: G(() => (b.n - a.n) / n.n), name: 'dx', color: C('black') });
 
 	let rectangles = new G2D.CompoundObject(
@@ -44,8 +45,13 @@
 	graph.addInteractable(new G2D.VerticalLine(a.nGetSet).toInteractable());
 	graph.add(new G2D.VerticalLine(b.nGetter).toLineLike2D({ color: b.color, style: 'dashed' }));
 	graph.addInteractable(new G2D.VerticalLine(b.nGetSet).toInteractable());
-	graph.add(fn.toLineLike2D({ color: C('red') }));
+	// graph.add(fn.toLineLike2D({ color: C('red') }));
+	graph.add(
+		new Equation2_1((x: number, y: number) => y - fn.eq(x)).toLineLike2D({ color: C('red') })
+	);
 </script>
+
+<svelte:head><title>1D Riemann Sum | Math Demos</title></svelte:head>
 
 <div class="relative h-dvh w-dvw overflow-clip">
 	<G2D.Renderer {graph} class="h-full w-full" moveableView={true} resizeYtoRatio={1} />
@@ -61,25 +67,27 @@
 				</div>
 				<div class="flex flex-row items-center gap-2">
 					<NumberInput
-						min={0}
-						max={4}
+						min={graph.bounds.xMin}
+						max={b.n}
 						bind:value={a.n}
 						step={0.1}
 						altStep={0.01}
+						shiftStep={1}
 						stringify={{ fractionDigits: 2 }}
 					/>
 					{@html convertLatexToMarkup('\\leq x \\leq')}
 					<NumberInput
-						min={0}
-						max={4}
+						min={a.n}
+						max={graph.bounds.xMax}
 						bind:value={b.n}
 						step={0.1}
 						altStep={0.01}
+						shiftStep={1}
 						stringify={{ fractionDigits: 2 }}
 					/>
 				</div>
 				<div class="flex flex-row items-center gap-2">
-					<Label>Segments:</Label>
+					{@html convertLatexToMarkup('N=')}
 					<NumberInput min={1} max={100} shiftStep={10} bind:value={n.n} />
 				</div>
 				<div class="flex flex-col gap-2">

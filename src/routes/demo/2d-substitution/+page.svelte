@@ -387,6 +387,8 @@
 	}
 </script>
 
+<svelte:head><title>2D Substitution | Math Demos</title></svelte:head>
+
 <div class="h-dvh w-dvw">
 	<div class="grid h-full w-full grid-rows-[16rem_1fr]">
 		<div class="flex flex-col gap-2 px-4 pt-4">
