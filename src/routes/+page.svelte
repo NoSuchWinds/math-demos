@@ -185,6 +185,7 @@
 		<h2 class="mb-4 text-2xl font-bold">Info</h2>
 		<ul class="list-inside list-disc [&_a]:font-medium [&_a]:underline">
 			<li><a href="/info/navigating-in-3d">Navigating in 3D</a></li>
+			<li><a href="/slideshow" target="_blank">Slideshow presentation</a></li>
 		</ul>
 	</div>
 

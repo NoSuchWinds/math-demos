@@ -6,12 +6,12 @@
 	import { goto } from '$app/navigation';
 	import NavWidget from './NavWidget.svelte';
 	import TitleSlide from './TitleSlide2.svelte';
-	import Riemann2D from '../demo/riemann2d/+page.svelte';
-	import Riemann3D from '../demo/riemann3d/+page.svelte';
-	import LineIntegral from '../demo/lineIntegral/+page.svelte';
+	import Riemann2D from '../demo/riemann-1d/+page.svelte';
+	import Riemann3D from '../demo/riemann-2d/+page.svelte';
+	import LineIntegral from '../demo/line-integral/+page.svelte';
 	import Partials from '../demo/partials/+page.svelte';
-	import Substitution from '../demo/2dsub/+page.svelte';
-	import VecField from '../demo/vecField/+page.svelte';
+	import Substitution from '../demo/2d-substitution/+page.svelte';
+	import VecField from '../demo/vector-field/+page.svelte';
 
 	const slides: { slide: Snippet; title: string; image?: string }[] = [
 		{ slide: titleSlide, title: 'Title' },
@@ -52,6 +52,8 @@
 		});
 	});
 </script>
+
+<svelte:head><title>Slideshow | Math Demos</title></svelte:head>
 
 {#snippet titleSlide()}
 	<TitleSlide />
