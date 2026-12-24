@@ -152,7 +152,7 @@
 							{/if}
 						</a>
 						<div class="flex flex-row gap-2 self-start">
-							<Button variant="outline" size="sm" href="demo/{demo.id}/info">
+							<Button variant="outline" size="sm" href="info/{demo.id}">
 								<Newspaper />Read info
 							</Button>
 							<Button variant="outline" size="sm" href="demo/{demo.id}" target="_blank">

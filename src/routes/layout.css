@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@plugin '@tailwindcss/typography';
 @source '../../node_modules/@nosuchwinds/juice-sv/dist';
 @import '../../node_modules/@nosuchwinds/juice-sv/dist/theme.css';
 

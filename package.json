@@ -14,11 +14,17 @@
 		"format": "prettier --write ."
 	},
 	"devDependencies": {
+		"@mdsvex/plugin-code-blocks": "^0.1.0",
+		"@mdsvex/plugin-external-links": "^0.1.0",
+		"@mdsvex/plugin-figures": "^0.1.0",
+		"@mdsvex/prettier-plugin": "^0.1.0",
 		"@sveltejs/adapter-auto": "^7.0.1",
 		"@sveltejs/kit": "^2.70.4",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "^4.3.5",
 		"mathlive": "^0.111.4",
+		"mdsvex": "^1.0.0",
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.2.0",
 		"prettier-plugin-tailwindcss": "^0.8.1",
