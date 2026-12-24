@@ -1,5 +1,6 @@
 ---
 title: 2D Riemann Sum
+isDemo: true
 ---
 
 <script lang="ts">
@@ -10,4 +11,4 @@ This demo visualizes a Riemann sum for a two-dimensional function {@html convert
 
 When you first open the demo, you'll just see the surface. Select “Cuboids” in the pane to view the rectangular prisms used in the Riemann sum, or select “Both” to see the prisms and the surface simultaneously.
 
-Orbit around the graph by clicking and dragging, and zoom in and out with your scroll wheel.
+Orbit around the graph by clicking and dragging, and zoom in and out with your scroll wheel. (See [Navigating in 3D](/info/navigating-in-3d))

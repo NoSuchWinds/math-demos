@@ -77,7 +77,9 @@
 
 <svelte:head><title>Math Demos</title></svelte:head>
 
-<main class="grid grid-cols-[minmax(1rem,1fr)_minmax(0,960px)_minmax(1rem,1fr)] *:col-start-2">
+<main
+	class="grid grid-cols-[minmax(1rem,1fr)_minmax(0,960px)_minmax(1rem,1fr)] gap-y-8 pb-32 *:col-start-2"
+>
 	<div class="relative col-start-1! col-end-4 grid h-120 grid-cols-subgrid overflow-clip">
 		<G2D.Renderer graph={heroGraph} class="absolute inset-0" resizeXtoRatio={1} />
 		<div
@@ -144,7 +146,7 @@
 		</div>
 	</div>
 
-	<div class="my-8">
+	<div class="">
 		<h2 class="mb-4 text-2xl font-bold">Demos</h2>
 		<div class="grid grid-cols-3 gap-4">
 			{#each demos as demo}
@@ -176,6 +178,13 @@
 				</div>
 			{/each}
 		</div>
+	</div>
+
+	<div class="">
+		<h2 class="mb-4 text-2xl font-bold">Info</h2>
+		<ul class="list-inside list-disc [&_a]:font-medium [&_a]:underline">
+			<li><a href="/info/navigating-in-3d">Navigating in 3D</a></li>
+		</ul>
 	</div>
 </main>
 
