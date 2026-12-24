@@ -6,7 +6,7 @@
 </script>
 
 <script lang="ts">
-	import { ChevronLeft, ChevronRight } from '@nosuchwinds/unidentified-sv/icons';
+	import { ChevronLeft, ChevronRight } from '@nosuchwinds/juice-sv/icons';
 
 	import { onMount, type Snippet } from 'svelte';
 

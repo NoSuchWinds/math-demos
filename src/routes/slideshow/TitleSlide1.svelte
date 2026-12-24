@@ -4,7 +4,7 @@
 	import { G } from '$lib/FlexVal.svelte';
 	import * as G2D from '$lib/Graph2D';
 	import { Vec2 } from '$lib/vec.svelte';
-	import { getResizeObserver } from '@nosuchwinds/unidentified-sv';
+	import { getResizeObserver } from '@nosuchwinds/juice-sv';
 	import { onMount } from 'svelte';
 
 	const graph = new G2D.Graph({ axes: { show: false }, gridlines: { show: false } });
